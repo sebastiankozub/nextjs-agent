@@ -11,6 +11,7 @@ import { isGeneratedImageMessage } from "./chat/messages";
 import { useAgentStop, useContinuation } from "./chat/use-agent-controls";
 import { useConversation } from "./chat/use-conversation";
 import { useImageAttachment } from "./chat/use-image-attachment";
+import { needsOnboarding, onboardingGreeting } from "../lib/onboarding";
 
 type Props = {
   id: string;
@@ -25,6 +26,8 @@ type Props = {
   headerSlot?: HTMLElement | null;
   /** Imię z profilu – powitanie na starcie nowej rozmowy (lekcja 5, W3). */
   initialUserName?: string | null;
+  /** Lekcja 7: profil bez hobby → powitanie z pytaniami pierwszego wejścia. */
+  initialOnboarding?: boolean;
 };
 
 // Jeden panel czatu = jeden endpoint i własna historia rozmowy.
@@ -37,8 +40,10 @@ export default function ChatPanel({
   initialDbError = null,
   headerSlot = null,
   initialUserName = null,
+  initialOnboarding = false,
 }: Props) {
   const [userName, setUserName] = useState<string | null>(initialUserName);
+  const [onboarding, setOnboarding] = useState(initialOnboarding);
   const [showGreeting, setShowGreeting] = useState(initialMessages.length === 0);
   const [messageErrors, setMessageErrors] = useState<Record<string, string>>({});
   const [input, setInput] = useState("");
@@ -109,13 +114,19 @@ export default function ChatPanel({
     setMessageErrors({});
     setInput("");
     attachment.reset();
-    // Imię mogło się zmienić (zapiszProfil albo /profile) – pobieramy aktualne.
-    fetchUserName().then((name) => name !== undefined && setUserName(name));
+    // Imię i hobby mogły się zmienić (zapiszProfil albo /profile) – pobieramy aktualny profil.
+    fetchProfileSummary().then((summary) => {
+      if (!summary) return;
+      setUserName(summary.name);
+      setOnboarding(summary.onboarding);
+    });
   }
 
   const greeting = !showGreeting
     ? null
-    : userName
+    : onboarding
+      ? onboardingGreeting(userName)
+      : userName
       ? `Dzień dobry, ${userName}! W czym mogę dziś pomóc?`
       : "Dzień dobry! Jestem asystentem Studio Nova. Jak mam się do Ciebie zwracać?";
 
@@ -184,13 +195,18 @@ function createTransport(api: string, conversationId: () => number | null) {
   });
 }
 
-/** Imię z profilu; undefined = nie udało się pobrać (zostawiamy obecne). */
-async function fetchUserName(): Promise<string | null | undefined> {
+/** Imię i flaga pierwszego wejścia z profilu; undefined = nie udało się pobrać (zostawiamy obecne). */
+async function fetchProfileSummary(): Promise<{ name: string | null; onboarding: boolean } | undefined> {
   try {
-    const res = await fetch("/api/profile");
+    const res = await fetch("/api/profile", { cache: "no-store" });
+    // Sesja wygasła albo ktoś się wylogował w innej karcie – nie pokazujemy imienia poprzedniej osoby.
+    if (res.status === 401) {
+      window.location.replace("/login");
+      return undefined;
+    }
     if (!res.ok) return undefined;
-    const profile = (await res.json()) as { name?: string | null };
-    return profile.name ?? null;
+    const profile = (await res.json()) as { name?: string | null; preferences?: Record<string, string> };
+    return { name: profile.name ?? null, onboarding: needsOnboarding(profile.preferences ?? {}) };
   } catch {
     return undefined;
   }

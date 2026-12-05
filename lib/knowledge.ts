@@ -1,10 +1,14 @@
 // Baza wiedzy (lekcja 6) – zapis dokumentów i dzielenie na fragmenty. Tylko serwer.
 // Każdy fragment dostaje embedding (model z OPENROUTER_EMBEDDING_MODEL) – ten sam model co dla pytań.
+// Lekcja 7, W2 standard: baza wiedzy per użytkownik. Zapytania idą klientem zalogowanej osoby (getUserDb):
+// RLS pokazuje tylko jej dokumenty i fragmenty, user_id wpisuje baza (auth.uid()), match_chunks szuka
+// tylko w jej fragmentach. Klucza secret tu już nie używamy.
 import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { embed, embedMany } from "ai";
 import { describeProviderError, getEmbeddingConfig } from "./openrouter-config";
-import { DB_NOT_CONFIGURED, getSupabase } from "./supabase";
+import { AUTH_NOT_CONFIGURED } from "./supabase-config";
+import { getUserDb } from "./supabase-server";
 
 export const MAX_TITLE = 200;
 export const MAX_CONTENT = 20_000;
@@ -135,8 +139,8 @@ export type DocumentInfo = { id: number; title: string; createdAt: string; chunk
 
 /** Dokumenty w bazie: tytuł (nazwa źródła), data dodania (wersja), liczba fragmentów. Najnowsze na górze. */
 export async function listDocuments(): Promise<Result<DocumentInfo[]>> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   const { data, error } = await db
     .from("documents")
     .select("id, title, created_at, chunks(count)")
@@ -166,8 +170,8 @@ export async function findDocumentsByTitle(title: string): Promise<Result<Docume
 
 /** Usuwa dokument; fragmenty znikają kaskadowo. value = false, gdy dokumentu już nie było. */
 export async function deleteDocument(id: number): Promise<Result<boolean>> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   const { data, error } = await db.from("documents").delete().eq("id", id).select("id");
   if (error) {
     console.error("[baza wiedzy: usuwanie dokumentu]", error);
@@ -212,8 +216,8 @@ export async function importDocument(
   onStage: (stage: ImportStage) => void,
   method: ChunkMethod = "paragraphs",
 ): Promise<{ ok: true; value: ImportSuccess } | ImportFailure> {
-  const db = getSupabase();
-  if (!db) return { ok: false, stage: "save", error: DB_NOT_CONFIGURED, hint: HINT_DB };
+  const db = await getUserDb();
+  if (!db) return { ok: false, stage: "save", error: AUTH_NOT_CONFIGURED, hint: HINT_DB };
   const embeddingConfig = getEmbeddingConfig();
   if (!embeddingConfig.ok) return { ok: false, stage: "embed", error: embeddingConfig.message, hint: HINT_EMBED_CONFIG };
 
@@ -357,8 +361,8 @@ export type KnowledgeMatch = { id: number; title: string; content: string; simil
  * Zwraca najlepiej pasujące fragmenty: tytuł dokumentu, treść, podobieństwo (0–1, im więcej, tym bliżej).
  */
 export async function searchKnowledge(query: string, count = 3): Promise<Result<KnowledgeMatch[]>> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   const embeddingConfig = getEmbeddingConfig();
   if (!embeddingConfig.ok) return { ok: false, error: embeddingConfig.message };
 
@@ -417,7 +421,7 @@ function dbMessage(error: { code?: string; message?: string } | null, fallback: 
   if (code === "42P01" || /does not exist|schema cache/i.test(msg))
     return `${fallback} Brakuje tabel documents/chunks – uruchom skrypt z warsztatu 1 w Supabase (SQL Editor).`;
   if (code === "42501" || /permission denied/i.test(msg))
-    return `${fallback} Brak uprawnień do tabel – w SQL Editor uruchom: grant all on table documents, chunks to service_role;`;
+    return `${fallback} Brak uprawnień do tabel – uruchom w SQL Editor skrypt docs/lekcja-07-w2-baza-wiedzy.sql (polityki RLS dla zalogowanych).`;
   if (/fetch failed|network|ENOTFOUND|ECONNREFUSED/i.test(msg))
     return `${fallback} Brak połączenia z Supabase – sprawdź internet i SUPABASE_URL.`;
   return `${fallback} Szczegóły błędu są w terminalu serwera.`;

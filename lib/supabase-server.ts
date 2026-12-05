@@ -27,3 +27,12 @@ export async function createSupabaseServerClient() {
   });
 }
 
+/**
+ * Baza „jako zalogowana osoba” (lekcja 7, W2) – dla rozmów, wiadomości i profilu.
+ * Zapytania idą z tokenem z sesji, więc w bazie działa RLS: auth.uid() = zalogowana osoba,
+ * polityki przepuszczają tylko jej wiersze, a kolumnę user_id wypełnia baza (domyślnie auth.uid()).
+ * Bez sesji klient działa jako anonim i RLS nie zwraca żadnych wierszy.
+ */
+export async function getUserDb() {
+  return createSupabaseServerClient();
+}

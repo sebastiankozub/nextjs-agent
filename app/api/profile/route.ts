@@ -13,11 +13,12 @@ async function unauthorized() {
 }
 
 export async function GET(req: Request) {
-  const denied = await unauthorized();
-  if (denied) return denied;
+  const user = await getSessionUser();
+  if (!user) return Response.json({ error: NO_SESSION_MESSAGE }, { status: 401 });
   const result = await getProfile();
   if (!result.ok) return Response.json({ error: result.error }, { status: 500 });
-  return Response.json(result.value);
+  // email – z sesji (nie z bazy): przeglądarka sprawdza nim, czy w międzyczasie nie zmieniło się konto.
+  return Response.json({ ...result.value, email: user.email });
 }
 
 export async function PUT(req: Request) {

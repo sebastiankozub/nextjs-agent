@@ -13,7 +13,9 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
 
 ## Bezpieczeństwo
 
-- Z bazą łączy się **wyłącznie serwer**: `lib/supabase.ts` (`getSupabase()`, `import "server-only"`, klucz secret).
+- Z bazą łączy się **wyłącznie serwer**. Dane użytkownika (rozmowy, wiadomości, profil, baza wiedzy) – klientem
+  zalogowanej osoby `getUserDb()` z `lib/supabase-server.ts` (klucz publishable + sesja, pilnuje RLS).
+  `lib/supabase.ts` (`getSupabase()`, klucz secret, omija RLS) – tylko tam, gdzie świadomie trzeba (np. skrypty).
 - **Konta użytkowników: Supabase Auth** (lekcja 7, `@supabase/ssr`). Klienci: `lib/supabase-server.ts` (serwer),
   `lib/supabase-browser.ts` (tylko /login), odświeżanie sesji: `proxy.ts` → `lib/supabase-proxy.ts`.
   Zmienne `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable może trafić do przeglądarki).
@@ -22,7 +24,8 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
 - **Każdy endpoint najpierw sprawdza sesję** (`getSessionUser()`) i bez niej zwraca **401** (`NO_SESSION_MESSAGE`)
   — zanim dotknie bazy albo modelu. Strony bez sesji → `redirect("/login")`.
 - Podpis odpowiedzi asystenta: `lib/reply-signature.ts` (klucz wyprowadzony z `SUPABASE_SECRET_KEY`).
-- RLS na wszystkich tabelach zostaje włączony, bez polityk publicznych. Dostęp ma tylko `service_role`.
+- RLS na wszystkich tabelach zostaje włączony. Polityki „tylko własne wiersze” (`user_id = auth.uid()`) dla roli
+  `authenticated`; `user_id` wpisuje baza – nigdy nie przyjmujemy go z przeglądarki ani od modelu. Brak polityk dla `anon`.
 - Instrukcje agenta żyją tylko na serwerze (`lib/instructions.ts`).
 - Błędy dla użytkownika: po polsku, przez `publicMessage` / `describeProviderError` z `lib/openrouter-config.ts`
   (bez kluczy, szczegóły tylko w dev).

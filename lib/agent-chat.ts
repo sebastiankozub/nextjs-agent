@@ -9,7 +9,7 @@ import {
 } from "ai";
 import { INTERRUPTED_NOTE } from "./analysis";
 import { signReply } from "./reply-signature";
-import { ensureConversation, IMAGE_MARK, saveExchange } from "./conversations";
+import { conversationExists, ensureConversation, IMAGE_MARK, notFoundMessage, saveExchange } from "./conversations";
 import { buildLastStepRule, CHAT_AGENT_INSTRUCTIONS } from "./instructions";
 import { describeProviderError, getOpenRouterConfig } from "./openrouter-config";
 import { buildProfileContext, getProfile } from "./profile";
@@ -46,6 +46,12 @@ export async function handleChat(body: unknown, replyKey: ReplySigningKey, reque
   if (!config.ok) return textError(config.message, 500);
   const request = parseChatRequest(body, replyKey);
   if (!request.ok) return textError(request.error, 400);
+  // Cudza (albo nieistniejąca) rozmowa: „Nie znaleziono” – zanim ruszy model i zanim cokolwiek zapiszemy.
+  const requestedId = request.value.conversationId;
+  if (requestedId !== null) {
+    const exists = await conversationExists(requestedId);
+    if (exists.ok && !exists.value) return textError(notFoundMessage(requestedId), 404);
+  }
 
   const title = deferConversationTitle();
   const stream = createUIMessageStream({

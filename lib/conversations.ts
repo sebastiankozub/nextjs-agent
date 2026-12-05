@@ -1,8 +1,11 @@
 // Zapis i odczyt rozmów (tabele conversations i messages). Tylko serwer.
 // Sesję sprawdza wywołujący (endpoint albo strona) – zanim zawoła te funkcje.
+// Lekcja 7, W2: baza „jako zalogowana osoba” (getUserDb) – rozdziałem danych między kontami pilnuje RLS.
+// user_id NIE jest tu nigdzie podawany: wpisuje go baza (domyślnie auth.uid()) z tokenu sesji.
 import "server-only";
 import type { UIMessage } from "ai";
-import { DB_NOT_CONFIGURED, getSupabase } from "./supabase";
+import { AUTH_NOT_CONFIGURED } from "./supabase-config";
+import { getUserDb } from "./supabase-server";
 
 export const IMAGE_MARK = "[obraz]";
 const TITLE_MAX = 60;
@@ -40,8 +43,8 @@ export async function ensureConversation(
   requestedId: number | null,
   firstText: string,
 ): Promise<Result<number> & { created?: boolean }> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   try {
     if (requestedId !== null) {
       const { data, error } = await db.from("conversations").select("id").eq("id", requestedId).maybeSingle();
@@ -58,6 +61,27 @@ export async function ensureConversation(
 }
 
 /**
+ * Czy rozmowa o tym numerze należy do zalogowanej osoby (RLS: cudza = niewidoczna = „nie ma”).
+ * Wynik false = nie znaleziono – dla cudzej i nieistniejącej rozmowy odpowiedź jest taka sama.
+ */
+export async function conversationExists(id: number): Promise<Result<boolean>> {
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
+  try {
+    const { data, error } = await db.from("conversations").select("id").eq("id", id).maybeSingle();
+    if (error) return fail("odczyt rozmowy", error);
+    return { ok: true, value: data !== null };
+  } catch (error) {
+    return fail("odczyt rozmowy", error);
+  }
+}
+
+/** Komunikat dla cudzej albo nieistniejącej rozmowy – bez żadnych danych o niej. */
+export function notFoundMessage(id: number): string {
+  return `Nie znaleziono rozmowy nr ${id}. Kliknij „Nowa rozmowa”, żeby zacząć od nowa.`;
+}
+
+/**
  * Zapis jednej wymiany: wiadomość użytkownika, potem (jeśli jest) odpowiedź agenta.
  * Jedno polecenie insert – obie wiadomości trafiają do bazy razem i w tej kolejności (rosnące id).
  */
@@ -66,8 +90,8 @@ export async function saveExchange(
   userText: string,
   assistantText: string | null,
 ): Promise<Result<null>> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   const rows = [{ conversation_id: conversationId, role: "user", content: userText }];
   if (assistantText) rows.push({ conversation_id: conversationId, role: "assistant", content: assistantText });
   try {
@@ -83,8 +107,8 @@ export type ConversationSummary = { id: number; title: string; createdAt: string
 
 /** Lista rozmów do /history: tytuł, data, liczba wiadomości; najnowsze na górze. */
 export async function listConversations(limit = 100): Promise<Result<ConversationSummary[]>> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   try {
     // messages(count) – Supabase liczy wiadomości po relacji conversation_id → conversations.id.
     const { data, error } = await db
@@ -114,8 +138,8 @@ export async function listConversations(limit = 100): Promise<Result<Conversatio
 export async function loadConversation(
   requestedId: number | null,
 ): Promise<Result<{ id: number; messages: StoredMessage[] } | null>> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   try {
     const query = db.from("conversations").select("id");
     const { data: conversation, error } =
@@ -145,8 +169,8 @@ export async function loadConversation(
 
 /** Nowy tytuł rozmowy (np. nadany przez model po pierwszej odpowiedzi). */
 export async function renameConversation(id: number, title: string): Promise<Result<null>> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   try {
     const { error } = await db.from("conversations").update({ title: title.slice(0, TITLE_MAX) }).eq("id", id);
     if (error) return fail("zmiana tytułu", error);
@@ -161,8 +185,8 @@ export async function renameConversation(id: number, title: string): Promise<Res
  * Wynik false = takiej rozmowy nie było.
  */
 export async function deleteConversation(id: number): Promise<Result<boolean>> {
-  const db = getSupabase();
-  if (!db) return { ok: false, error: DB_NOT_CONFIGURED };
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   try {
     const { data, error } = await db.from("conversations").delete().eq("id", id).select("id");
     if (error) return fail("usuwanie rozmowy", error);

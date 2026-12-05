@@ -1,5 +1,5 @@
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../../lib/auth";
-import { deleteConversation, parseConversationId } from "../../../../lib/conversations";
+import { deleteConversation, notFoundMessage, parseConversationId } from "../../../../lib/conversations";
 
 // Usuwanie rozmowy z /history (lekcja 5, W2 – dla szybkich).
 // Wiadomości znikają razem z rozmową (ON DELETE CASCADE w bazie).
@@ -16,6 +16,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
 
   const result = await deleteConversation(id);
   if (!result.ok) return Response.json({ error: result.error }, { status: 500 });
-  if (!result.value) return Response.json({ error: "Nie ma takiej rozmowy – mogła już zostać usunięta." }, { status: 404 });
+  // RLS: cudza rozmowa jest niewidoczna, więc usunięcie nic nie zmienia → ta sama odpowiedź co dla nieistniejącej.
+  if (!result.value) return Response.json({ error: notFoundMessage(id) }, { status: 404 });
   return Response.json({ ok: true });
 }

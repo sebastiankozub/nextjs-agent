@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { UIMessage } from "ai";
 import AnalysisPanel from "./analysis";
+import AccountGuard from "./account-guard";
 import ChatPanel from "./chat-panel";
 import LogoutButton from "./logout-button";
 import ThemePicker from "./theme-picker";
@@ -23,6 +24,7 @@ export default function Chat({
   dbError = null,
   userName = null,
   userEmail = null,
+  onboarding = false,
 }: {
   modelId: string | null;
   initialConversationId?: number | null;
@@ -31,12 +33,15 @@ export default function Chat({
   userName?: string | null;
   /** E-mail zalogowanej osoby – ustala go serwer ze zweryfikowanej sesji. */
   userEmail?: string | null;
+  /** Pierwsze wejście: profil bez hobby → powitanie z pytaniami (lekcja 7). */
+  onboarding?: boolean;
 }) {
   const [mode, setMode] = useState<Mode>("chat");
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
 
   return (
     <main className="chat">
+      <AccountGuard userEmail={userEmail} />
       {/* Nagłówek przyklejony u góry razem z zakładkami trybu – nie odjeżdżają przy przewijaniu. */}
       <header className="chat-header">
         <div className="header-row">
@@ -109,6 +114,7 @@ export default function Chat({
             initialMessages={initialMessages}
             initialDbError={dbError}
             initialUserName={userName}
+            initialOnboarding={onboarding}
             headerSlot={mode === version.id ? headerSlot : null}
           />
         </div>

@@ -1,6 +1,13 @@
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { generateStudioImage } from "../../../lib/image-gen";
-import { ensureConversation, IMAGE_MARK, parseConversationId, saveExchange } from "../../../lib/conversations";
+import {
+  conversationExists,
+  ensureConversation,
+  IMAGE_MARK,
+  notFoundMessage,
+  parseConversationId,
+  saveExchange,
+} from "../../../lib/conversations";
 
 // Przycisk „Wygeneruj obraz” – szybka droga bez modelu czatu (wspólna funkcja z narzędziem generujObraz).
 export const maxDuration = 60;
@@ -21,6 +28,11 @@ export async function POST(req: Request) {
     conversationId = parseConversationId(body?.conversationId);
   } catch {
     return Response.json({ error: "Nieprawidłowe zapytanie." }, { status: 400 });
+  }
+  // Cudza (albo nieistniejąca) rozmowa: „Nie znaleziono” – zanim ruszy model.
+  if (conversationId !== null) {
+    const exists = await conversationExists(conversationId);
+    if (exists.ok && !exists.value) return Response.json({ error: notFoundMessage(conversationId) }, { status: 404 });
   }
   const result = await generateStudioImage(prompt, "api/image");
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
