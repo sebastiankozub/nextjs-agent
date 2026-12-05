@@ -1,6 +1,7 @@
 import { handleAnalyze } from "../../../lib/agent-analyze";
 import { handleChat } from "../../../lib/agent-chat";
-import { getAuthConfig, isValidSessionToken, readSessionCookie } from "../../../lib/auth";
+import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
+import { getReplySigningKey } from "../../../lib/reply-signature";
 
 // Jeden endpoint agenta (lekcja 3, W3):
 // - mode "chat":    narzędzia (w tym generowanie obrazu), streaming postępu, odpowiedź po walidacji Zod,
@@ -9,13 +10,9 @@ import { getAuthConfig, isValidSessionToken, readSessionCookie } from "../../../
 export const maxDuration = 90;
 
 export async function POST(req: Request) {
-  // 1. Sesja – bez niej żaden model nie jest wywoływany.
-  const authConfig = getAuthConfig();
-  if (!authConfig || !isValidSessionToken(readSessionCookie(req), authConfig)) {
-    return Response.json(
-      { ok: false, kind: "auth", message: "Brak dostępu: sesja wygasła lub nie wpisano hasła. Odśwież stronę i zaloguj się." },
-      { status: 401 },
-    );
+  // 1. Zweryfikowana sesja Supabase – bez niej żaden model ani baza nie są ruszane.
+  if (!(await getSessionUser())) {
+    return Response.json({ ok: false, kind: "auth", message: NO_SESSION_MESSAGE }, { status: 401 });
   }
 
   let body: unknown;
@@ -26,7 +23,17 @@ export async function POST(req: Request) {
   }
 
   const mode = (body as { mode?: unknown } | null)?.mode;
-  if (mode === "chat") return handleChat(body, authConfig, req.signal);
+  if (mode === "chat") {
+    // Klucz do podpisu odpowiedzi asystenta (ochrona historii rozmowy przed podróbką).
+    const replyKey = getReplySigningKey();
+    if (!replyKey) {
+      return Response.json(
+        { ok: false, kind: "config", message: "Brak konfiguracji serwera: uzupełnij SUPABASE_SECRET_KEY w .env.local." },
+        { status: 500 },
+      );
+    }
+    return handleChat(body, replyKey, req.signal);
+  }
   if (mode === "analyze") return handleAnalyze(body);
   return Response.json(
     { ok: false, kind: "input", message: 'Nieznany tryb. Dozwolone: "chat" albo "analyze".' },

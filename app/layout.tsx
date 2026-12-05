@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { fontVariables } from "../lib/fonts";
 import { STORED_THEMES, THEME_STORAGE_KEY } from "../lib/theme";
+import BackGuard from "./back-guard";
 
 export const metadata: Metadata = {
   title: "Studio Nova",
@@ -23,7 +24,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <BackGuard />
+        {children}
+      </body>
     </html>
   );
 }

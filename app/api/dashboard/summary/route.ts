@@ -2,7 +2,7 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { z } from "zod";
 import { neutralizeDelimiters } from "../../../../lib/analysis";
-import { getAuthConfig, isValidSessionToken, readSessionCookie } from "../../../../lib/auth";
+import { NO_SESSION_MESSAGE, getSessionUser } from "../../../../lib/auth";
 import { TRAVEL_SUMMARY_INSTRUCTIONS } from "../../../../lib/instructions";
 import { describeProviderError, getOpenRouterConfig } from "../../../../lib/openrouter-config";
 import {
@@ -34,9 +34,9 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: Request) {
-  const authConfig = getAuthConfig();
-  if (!authConfig || !isValidSessionToken(readSessionCookie(req), authConfig)) {
-    return Response.json({ ok: false, message: "Brak dostępu. Zaloguj się hasłem." }, { status: 401 });
+  // Najpierw zweryfikowana sesja – bez niej ani baza, ani model.
+  if (!(await getSessionUser())) {
+    return Response.json({ ok: false, message: NO_SESSION_MESSAGE }, { status: 401 });
   }
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));

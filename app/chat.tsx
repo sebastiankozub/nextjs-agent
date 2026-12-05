@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { UIMessage } from "ai";
 import AnalysisPanel from "./analysis";
 import ChatPanel from "./chat-panel";
+import LogoutButton from "./logout-button";
 import ThemePicker from "./theme-picker";
 
 // Wersje czatu. Każda ma własny endpoint; nowe wersje dopisujemy tutaj.
@@ -21,12 +22,15 @@ export default function Chat({
   initialMessages = [],
   dbError = null,
   userName = null,
+  userEmail = null,
 }: {
   modelId: string | null;
   initialConversationId?: number | null;
   initialMessages?: UIMessage[];
   dbError?: string | null;
   userName?: string | null;
+  /** E-mail zalogowanej osoby – ustala go serwer ze zweryfikowanej sesji. */
+  userEmail?: string | null;
 }) {
   const [mode, setMode] = useState<Mode>("chat");
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
@@ -60,11 +64,12 @@ export default function Chat({
               ✈ Asystent podróży
             </Link>
             <ThemePicker />
-            <form action="/api/logout" method="post">
-              <button type="submit" className="logout">
-                Wyjdź
-              </button>
-            </form>
+            {userEmail && (
+              <span className="user-email" title="Zalogowano jako">
+                {userEmail}
+              </span>
+            )}
+            <LogoutButton />
           </div>
         </div>
 

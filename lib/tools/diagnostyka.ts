@@ -4,7 +4,7 @@ import { teraz } from "./http";
 
 // Tylko informacja tak/nie o zmiennych środowiskowych – nigdy ich wartości.
 
-const ZMIENNE_WYMAGANE = ["OPENROUTER_API_KEY", "OPENROUTER_MODEL", "CHAT_PASSWORD", "SESSION_SECRET"] as const;
+const ZMIENNE_WYMAGANE = ["OPENROUTER_API_KEY", "OPENROUTER_MODEL", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"] as const;
 const ZMIENNE_OPCJONALNE = [
   "OPENROUTER_IMAGE_MODEL",
   "COINGECKO_DEMO_API_KEY",

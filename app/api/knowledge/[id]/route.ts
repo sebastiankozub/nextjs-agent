@@ -1,12 +1,12 @@
-import { getAuthConfig, isValidSessionToken, readSessionCookie } from "../../../../lib/auth";
+import { NO_SESSION_MESSAGE, getSessionUser } from "../../../../lib/auth";
 import { deleteDocument } from "../../../../lib/knowledge";
 
 // Usuwanie dokumentu z bazy wiedzy (/upload). Fragmenty znikają kaskadowo (ON DELETE CASCADE).
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   // Najpierw sesja – bez niej baza nie jest ruszana.
-  if (!isValidSessionToken(readSessionCookie(req), getAuthConfig())) {
+  if (!(await getSessionUser())) {
     return Response.json(
-      { error: "Brak dostępu: sesja wygasła lub nie wpisano hasła. Odśwież stronę i zaloguj się." },
+      { error: NO_SESSION_MESSAGE },
       { status: 401 },
     );
   }

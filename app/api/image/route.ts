@@ -1,4 +1,4 @@
-import { getAuthConfig, isValidSessionToken, readSessionCookie } from "../../../lib/auth";
+import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { generateStudioImage } from "../../../lib/image-gen";
 import { ensureConversation, IMAGE_MARK, parseConversationId, saveExchange } from "../../../lib/conversations";
 
@@ -7,9 +7,9 @@ export const maxDuration = 60;
 
 export async function POST(req: Request) {
   // Najpierw sesja – bez niej model nie zostanie wywołany.
-  if (!isValidSessionToken(readSessionCookie(req), getAuthConfig())) {
+  if (!(await getSessionUser())) {
     return Response.json(
-      { error: "Brak dostępu: sesja wygasła lub nie wpisano hasła. Odśwież stronę i zaloguj się." },
+      { error: NO_SESSION_MESSAGE },
       { status: 401 },
     );
   }

@@ -8,7 +8,7 @@ import {
   type UIMessageStreamWriter,
 } from "ai";
 import { INTERRUPTED_NOTE } from "./analysis";
-import { signReply } from "./auth";
+import { signReply } from "./reply-signature";
 import { ensureConversation, IMAGE_MARK, saveExchange } from "./conversations";
 import { buildLastStepRule, CHAT_AGENT_INSTRUCTIONS } from "./instructions";
 import { describeProviderError, getOpenRouterConfig } from "./openrouter-config";
@@ -17,7 +17,7 @@ import { ANSWER_TOOL, emptyAnswer, isPureAnswerStep } from "./chat/answer";
 import { deferConversationTitle, type ConversationTitleJob } from "./chat/conversation-title-job";
 import { composeFinalReply } from "./chat/final-reply";
 import { forwardProgress } from "./chat/progress";
-import { parseChatRequest, type AuthConfig, type ChatRequest } from "./chat/request";
+import { parseChatRequest, type ReplySigningKey, type ChatRequest } from "./chat/request";
 import { AgentTask } from "./chat/task";
 import { buildChatTools } from "./chat/tools";
 
@@ -32,7 +32,7 @@ type Turn = {
   request: ChatRequest;
   modelId: string;
   apiKey: string;
-  authConfig: AuthConfig;
+  replyKey: ReplySigningKey;
   title: ConversationTitleJob;
   requestSignal?: AbortSignal;
 };
@@ -41,17 +41,17 @@ type Turn = {
  * Tryb "chat" endpointu /api/agent (sesję sprawdza endpoint).
  * requestSignal – „Stop” w przeglądarce zrywa połączenie → przerywamy model i narzędzia.
  */
-export async function handleChat(body: unknown, authConfig: AuthConfig, requestSignal?: AbortSignal) {
+export async function handleChat(body: unknown, replyKey: ReplySigningKey, requestSignal?: AbortSignal) {
   const config = getOpenRouterConfig();
   if (!config.ok) return textError(config.message, 500);
-  const request = parseChatRequest(body, authConfig);
+  const request = parseChatRequest(body, replyKey);
   if (!request.ok) return textError(request.error, 400);
 
   const title = deferConversationTitle();
   const stream = createUIMessageStream({
     execute: async ({ writer }) => {
       try {
-        await runTurn({ writer, request: request.value, ...config, authConfig, title, requestSignal });
+        await runTurn({ writer, request: request.value, ...config, replyKey, title, requestSignal });
       } finally {
         title.cancel(); // każda droga wyjścia zamyka zadanie tytułu
       }
@@ -61,7 +61,7 @@ export async function handleChat(body: unknown, authConfig: AuthConfig, requestS
 }
 
 /** Jedna tura: rozmowa w bazie → pętla agenta → odpowiedź po walidacji → zapis → statystyki. */
-async function runTurn({ writer, request, modelId, apiKey, authConfig, title, requestSignal }: Turn) {
+async function runTurn({ writer, request, modelId, apiKey, replyKey, title, requestSignal }: Turn) {
   // Błąd bazy nie blokuje czatu – przeglądarka pokaże ostrzeżenie, że rozmowa nie zostanie zapisana.
   const conversation = await ensureConversation(request.conversationId, request.userTextForDb);
   const persist = async (assistantText: string | null) => {
@@ -126,7 +126,7 @@ async function runTurn({ writer, request, modelId, apiKey, authConfig, title, re
       title.schedule({ conversationId: conversation.value, userText: request.userTextForDb, reply: reply.text });
     }
     writeMetadata(writer, {
-      replySig: signReply(reply.text, authConfig), // potwierdza przy następnym zapytaniu, że to nasza odpowiedź
+      replySig: signReply(reply.text, replyKey), // potwierdza przy następnym zapytaniu, że to nasza odpowiedź
       ...(reply.continuation ? { continuation: reply.continuation } : {}),
       ...(reply.answered ? { knowledgeSources: answer.knowledgeSources } : {}),
     });

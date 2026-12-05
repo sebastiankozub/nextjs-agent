@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE, sessionCookieOptions } from "../../../lib/auth";
+import { createSupabaseServerClient } from "../../../lib/supabase-server";
 
-export async function POST() {
-  const response = new NextResponse(null, { status: 303, headers: { Location: "/" } });
-  // Usuwa ciasteczko sesji z przeglądarki.
-  response.cookies.set(SESSION_COOKIE, "", { ...sessionCookieOptions, maxAge: 0 });
+// Wylogowanie (lekcja 7): Supabase kończy sesję na tym urządzeniu i czyści swoje ciasteczka.
+// Odpowiedź: przekierowanie na /login (działa też zwykłym formularzem, bez JavaScriptu).
+export async function POST(req: Request) {
+  const supabase = await createSupabaseServerClient();
+  if (supabase) await supabase.auth.signOut({ scope: "local" });
+  const response = NextResponse.redirect(new URL("/login", req.url), 303);
+  // Clear-Site-Data: przeglądarka usuwa z pamięci podręcznej strony poprzedniej osoby.
+  response.headers.set("Clear-Site-Data", '"cache"');
+  response.headers.set("Cache-Control", "private, no-store");
   return response;
 }

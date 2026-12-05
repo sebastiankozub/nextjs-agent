@@ -1283,3 +1283,15 @@ button.stop:hover:not(:disabled) {
   line-height: 1.5;
   color: var(--text);
 }
+
+/* Lekcja 7: logowanie kontem Supabase – zakładki na /login i e-mail w nagłówku czatu. */
+.login-tabs { display: flex; width: 100%; box-sizing: border-box; }
+.login-tabs button { flex: 1 1 0; }
+.user-email {
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

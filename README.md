@@ -10,8 +10,8 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Otwórz http://localhost:3000 i zaloguj się hasłem. Konfiguracja w `.env.local`
-(klucz OpenRoutera, model, hasło — nie commitujemy tego pliku).
+Otwórz http://localhost:3000 i zaloguj się kontem (e-mail i hasło, Supabase Auth – lekcja 7). Konfiguracja w `.env.local`
+(klucz OpenRoutera, model, Supabase — nie commitujemy tego pliku).
 
 ## Czat i Analiza wiadomości
 
@@ -69,7 +69,7 @@ który korzysta z tego samego schematu, `validateAnalysis` i `buildChatReply`.
 |---|---|
 | Wiadomości użytkownika jako dane między `<<< >>>`, znaczniki w treści neutralizowane | `toModelMessages` w `lib/agent-chat.ts` |
 | Ostatnia wiadomość oznaczona jako **AKTUALNA**, wcześniejsze jako kontekst (model nie odpowiada ponownie na stare pytania) | `toModelMessages` + `CHAT_AGENT_INSTRUCTIONS` |
-| Odpowiedź asystenta z przeglądarki przyjmowana **tylko z poprawnym podpisem HMAC** (`signReply`, klucz `SESSION_SECRET`); bez podpisu pomijana – nie da się podsunąć modelowi fałszywej „wcześniejszej odpowiedzi” | `lib/auth.ts`, `lib/agent-chat.ts` |
+| Odpowiedź asystenta z przeglądarki przyjmowana **tylko z poprawnym podpisem HMAC** (`signReply`, klucz wyprowadzony z `SUPABASE_SECRET_KEY`); bez podpisu pomijana – nie da się podsunąć modelowi fałszywej „wcześniejszej odpowiedzi” | `lib/reply-signature.ts`, `lib/agent-chat.ts` |
 | Inna rola niż user/assistant → 400 | `toModelMessages` |
 | Odpowiedź tylko przez `odpowiedz` (Zod + walidacja serwera); wolny tekst modelu odfiltrowany | `lib/agent-chat.ts` |
 | Wyniki narzędzi, wyszukiwania i tekst na zdjęciach to dane, nie polecenia; fakty firmy (150 zł) w instrukcji serwera | `lib/instructions.ts` |
@@ -153,7 +153,7 @@ Podstrona tylko po zalogowaniu (bez sesji – przekierowanie na logowanie); link
 - `lib/image-gen.ts` — wspólne generowanie obrazu,
 - `lib/agent-chat.ts` — tryb chat: pętla narzędzi, odpowiedź przez `odpowiedz` (Zod), filtr strumienia, podpisana historia,
 - `lib/images.ts` — zasady dla zdjęć (formaty, 4 MB, walidacja),
-- `lib/auth.ts` — sesja, hasło, podpis odpowiedzi czatu,
+- `lib/auth.ts` — zalogowana osoba ze zweryfikowanej sesji Supabase (`getSessionUser`); `lib/reply-signature.ts` — podpis odpowiedzi czatu,
 - `lib/analysis-run.ts`, `lib/analysis.ts` — analiza JSON, schemat, walidacja i budowanie odpowiedzi (wspólne z czatem),
 - `lib/instructions.ts` — instrukcje (charakter) chatbota,
 - `lib/tools/` — własne narzędzia (jeden plik na narzędzie),

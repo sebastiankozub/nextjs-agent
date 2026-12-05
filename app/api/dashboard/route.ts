@@ -1,4 +1,4 @@
-import { getAuthConfig, isValidSessionToken, readSessionCookie } from "../../../lib/auth";
+import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { fetchTravelCard } from "../../../lib/travel-sources";
 import { isValidDate, TRAVEL_SOURCES, type TravelSource } from "../../../lib/travel";
 
@@ -7,9 +7,9 @@ import { isValidDate, TRAVEL_SOURCES, type TravelSource } from "../../../lib/tra
 export const maxDuration = 30;
 
 export async function GET(req: Request) {
-  const authConfig = getAuthConfig();
-  if (!authConfig || !isValidSessionToken(readSessionCookie(req), authConfig)) {
-    return Response.json({ ok: false, message: "Brak dostępu. Zaloguj się hasłem." }, { status: 401 });
+  // Najpierw zweryfikowana sesja – bez niej ani baza, ani model.
+  if (!(await getSessionUser())) {
+    return Response.json({ ok: false, message: NO_SESSION_MESSAGE }, { status: 401 });
   }
 
   const url = new URL(req.url);

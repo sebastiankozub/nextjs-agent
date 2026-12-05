@@ -8,3 +8,6 @@ next-env.d.ts
 .env
 .env*
 !.env.example
+
+# Pliki do ręcznego usunięcia (lekcja 7: stare logowanie hasłem)
+/_to_delete/

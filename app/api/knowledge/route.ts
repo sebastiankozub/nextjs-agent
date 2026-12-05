@@ -1,19 +1,19 @@
-import { getAuthConfig, isValidSessionToken, readSessionCookie } from "../../../lib/auth";
+import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { findDocumentsByTitle, importDocument, listDocuments, validateDocument } from "../../../lib/knowledge";
 
 // Baza wiedzy (lekcja 6, W2): lista dokumentów (GET) i import ze strony /upload (POST).
 // Każda metoda najpierw sprawdza sesję – bez niej 401, a baza i model nie są ruszane.
 
-function unauthorized(req: Request) {
-  if (isValidSessionToken(readSessionCookie(req), getAuthConfig())) return null;
+async function unauthorized() {
+  if (await getSessionUser()) return null;
   return Response.json(
-    { error: "Brak dostępu: sesja wygasła lub nie wpisano hasła. Odśwież stronę i zaloguj się." },
+    { error: NO_SESSION_MESSAGE },
     { status: 401 },
   );
 }
 
 export async function GET(req: Request) {
-  const denied = unauthorized(req);
+  const denied = await unauthorized();
   if (denied) return denied;
   const result = await listDocuments();
   if (!result.ok) return Response.json({ error: result.error }, { status: 500 });
@@ -27,7 +27,7 @@ export async function GET(req: Request) {
  *   {"type":"done", ...wynik}  albo  {"type":"error","stage":…,"error":…,"hint":…}
  */
 export async function POST(req: Request) {
-  const denied = unauthorized(req);
+  const denied = await unauthorized();
   if (denied) return denied;
 
   let body: unknown;

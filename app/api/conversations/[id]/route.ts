@@ -1,13 +1,13 @@
-import { getAuthConfig, isValidSessionToken, readSessionCookie } from "../../../../lib/auth";
+import { NO_SESSION_MESSAGE, getSessionUser } from "../../../../lib/auth";
 import { deleteConversation, parseConversationId } from "../../../../lib/conversations";
 
 // Usuwanie rozmowy z /history (lekcja 5, W2 – dla szybkich).
 // Wiadomości znikają razem z rozmową (ON DELETE CASCADE w bazie).
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   // Najpierw sesja – bez niej baza nie jest ruszana.
-  if (!isValidSessionToken(readSessionCookie(req), getAuthConfig())) {
+  if (!(await getSessionUser())) {
     return Response.json(
-      { error: "Brak dostępu: sesja wygasła lub nie wpisano hasła. Odśwież stronę i zaloguj się." },
+      { error: NO_SESSION_MESSAGE },
       { status: 401 },
     );
   }

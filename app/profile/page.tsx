@@ -1,7 +1,6 @@
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE, getAuthConfig, isValidSessionToken } from "../../lib/auth";
+import { getSessionUser } from "../../lib/auth";
 import { getProfile } from "../../lib/profile";
 import ThemePicker from "../theme-picker";
 import ProfileEditor from "./profile-editor";
@@ -11,9 +10,8 @@ import ProfileEditor from "./profile-editor";
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
-  const config = getAuthConfig();
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!config || !isValidSessionToken(token, config)) redirect("/");
+  // Zweryfikowana sesja Supabase – bez niej na /login (proxy.ts robi to samo wcześniej).
+  if (!(await getSessionUser())) redirect("/login");
 
   const result = await getProfile();
 
