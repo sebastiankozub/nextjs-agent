@@ -8,6 +8,7 @@ import type { OnboardingState } from "../lib/onboarding";
 import AccountGuard from "./account-guard";
 import ChatPanel from "./chat-panel";
 import LogoutButton from "./logout-button";
+import UserBadge from "./user-badge";
 import ThemePicker from "./theme-picker";
 
 // Wersje czatu. Każda ma własny endpoint; nowe wersje dopisujemy tutaj.
@@ -75,16 +76,7 @@ export default function Chat({
               ✈ Asystent podróży
             </Link>
             <ThemePicker />
-            {(accountName || userEmail) && (
-              <span className="user-badge" title={userEmail ? `Zalogowano jako ${userEmail}` : undefined}>
-                {avatarUrl && (
-                  // Zwykły img: zdjęcie z serwera Google, bez wysyłania adresu naszej strony (no-referrer).
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="user-avatar" src={avatarUrl} alt="" width={28} height={28} referrerPolicy="no-referrer" />
-                )}
-                <span className="user-email">{accountName ?? userEmail}</span>
-              </span>
-            )}
+            <UserBadge name={accountName} email={userEmail} avatarUrl={avatarUrl} />
             <LogoutButton />
           </div>
         </div>

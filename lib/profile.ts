@@ -8,6 +8,7 @@ import { neutralizeDelimiters } from "./analysis";
 import { HOBBY_KEY, HOBBY_NONE, onboardingState, PARAM_SEPARATOR } from "./onboarding";
 import { AUTH_NOT_CONFIGURED } from "./supabase-config";
 import { getUserDb } from "./supabase-server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Profile = {
   name: string | null;
@@ -250,4 +251,26 @@ export async function replaceProfile(input: {
 export function clearProfile(): Promise<Result<Profile>> {
   // Czysty profil = od nowa: także zgoda na pytania o parametry wraca.
   return replaceProfile({ name: null, preferences: {}, trackingDeclined: false });
+}
+
+/**
+ * Lekcja 7, W3 standard: imię z konta Google trafia do profilu, jeśli profil nie ma jeszcze imienia.
+ * Wołane w /auth/callback zaraz po wymianie kodu – klientem, który ma już nową sesję (RLS = ta osoba).
+ * Istniejącego imienia NIE nadpisujemy (użytkownik mógł je poprawić). Zwraca true, gdy zapisano.
+ */
+export async function fillProfileNameIfEmpty(db: SupabaseClient, googleName: string | null): Promise<boolean> {
+  const name = googleName ? cleanText(googleName, MAX_NAME) : "";
+  if (!name || isSensitive("imię", name)) return false;
+  try {
+    const { data, error } = await db.from("user_profiles").select("id, name").order("id", { ascending: true }).limit(1).maybeSingle();
+    if (error) return fail("imię z Google", error).ok;
+    if (data?.name) return false;
+    const { error: saveError } = data
+      ? await db.from("user_profiles").update({ name }).eq("id", data.id)
+      : await db.from("user_profiles").insert({ name, preferences: {} });
+    if (saveError) return fail("imię z Google", saveError).ok;
+    return true;
+  } catch (error) {
+    return fail("imię z Google", error).ok;
+  }
 }

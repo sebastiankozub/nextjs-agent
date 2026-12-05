@@ -24,7 +24,13 @@ export async function POST(req: Request) {
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: callback.toString(), skipBrowserRedirect: true },
+    options: {
+      redirectTo: callback.toString(),
+      skipBrowserRedirect: true,
+      // Po wylogowaniu Google pokazuje wybór konta (można zmienić konto albo zrezygnować),
+      // zamiast od razu logować tym samym kontem.
+      queryParams: { prompt: "select_account" },
+    },
   });
   if (error || !data?.url) {
     console.error("[auth/google]", error?.message ?? "brak adresu Google");

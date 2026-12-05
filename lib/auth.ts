@@ -18,6 +18,16 @@ export type SessionUser = {
 const NAME_FIELDS = ["full_name", "name"] as const;
 const AVATAR_FIELDS = ["avatar_url", "picture"] as const;
 
+/** Imię i nazwisko z user_metadata konta Google (null przy koncie e-mail). */
+export function googleFullName(meta: Record<string, unknown> | null | undefined): string | null {
+  return firstText(meta ?? {}, NAME_FIELDS, 80);
+}
+
+/** Samo imię (pierwsze słowo) – do profilu i powitania „Dzień dobry, Sebastian!”. */
+export function firstName(fullName: string | null): string | null {
+  return fullName?.trim().split(/\s+/)[0] || null;
+}
+
 function firstText(meta: Record<string, unknown>, fields: readonly string[], max: number): string | null {
   for (const field of fields) {
     const value = meta[field];

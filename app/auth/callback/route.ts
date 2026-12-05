@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { requestOrigin } from "../../../lib/request-origin";
 import { safeReturnPath } from "../../../lib/safe-return-path";
+import { firstName, googleFullName } from "../../../lib/auth";
+import { fillProfileNameIfEmpty } from "../../../lib/profile";
 import { createSupabaseServerClient } from "../../../lib/supabase-server";
 
 // Powrót z Google (lekcja 7, W3): Supabase odsyła tu z jednorazowym kodem (?code=…).
@@ -29,11 +31,14 @@ export async function GET(req: Request) {
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return toLogin("konfiguracja");
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     console.error("[auth/callback] wymiana kodu:", error.code ?? "", error.message);
     return toLogin("google");
   }
+  // Profil bez imienia → imię z konta Google (agent wita po imieniu już w pierwszej rozmowie).
+  // Ten sam klient ma już nową sesję, więc zapis idzie „jako ta osoba” (RLS). Błąd nie blokuje logowania.
+  await fillProfileNameIfEmpty(supabase, firstName(googleFullName(data.user?.user_metadata)));
   const response = NextResponse.redirect(new URL(returnTo, origin));
   response.headers.set("Cache-Control", "private, no-store");
   return response;
