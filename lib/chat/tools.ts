@@ -149,8 +149,15 @@ function saveProfileTool() {
         .max(10)
         .optional()
         .describe("Nazwy nowych preferencji do śledzenia, bez wartości, np. „dystans przebiegnięty”"),
+      nieSledzParametrow: z
+        .boolean()
+        .optional()
+        .describe(
+          "true – użytkownik JAWNIE powiedział, że nie chce śledzić parametrów swoich hobby (przestań o nie dopytywać); " +
+            "false – sam poprosił o śledzenie po wcześniejszej odmowie. Pomiń w innych przypadkach.",
+        ),
     }),
-    execute: async ({ imie, fakty = [], nowePola = [] }) => {
+    execute: async ({ imie, fakty = [], nowePola = [], nieSledzParametrow }) => {
       const safeFacts = fakty.filter((f) => !isSensitive(f.nazwa, f.wartosc));
       const facts = Object.fromEntries(safeFacts.map((f) => [f.nazwa, f.wartosc]));
       const name = imie && !isSensitive("imię", imie) ? imie : undefined;
@@ -159,17 +166,18 @@ function saveProfileTool() {
         ...fakty.filter((f) => isSensitive(f.nazwa, f.wartosc)).map((f) => f.nazwa),
         ...nowePola.filter((field) => isSensitive(field, "")),
       ];
-      if (!name && Object.keys(facts).length === 0 && newFields.length === 0) {
+      if (!name && Object.keys(facts).length === 0 && newFields.length === 0 && nieSledzParametrow === undefined) {
         // Same dane wrażliwe to nie awaria narzędzia – tylko informacja dla modelu.
         return odrzucone.length
           ? { zapisano: {}, odrzucone, uwaga: "Danych wrażliwych nie zapisuję – nic nie zapisano." }
           : { blad: "Nie zapisano niczego – brak danych do zapisania." };
       }
-      const saved = await updateProfile({ name, facts, newFields });
+      const saved = await updateProfile({ name, facts, newFields, trackingDeclined: nieSledzParametrow });
       if (!saved.ok) return { blad: saved.error };
       return {
         zapisano: { ...(name ? { imie: name } : {}), ...facts },
         ...(newFields.length ? { nowePola: newFields } : {}),
+        ...(nieSledzParametrow !== undefined ? { nieSledzParametrow } : {}),
         ...(odrzucone.length ? { odrzucone, uwaga: "Danych wrażliwych nie zapisuję." } : {}),
         profil: saved.value,
       };

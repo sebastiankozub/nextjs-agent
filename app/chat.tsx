@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { UIMessage } from "ai";
 import AnalysisPanel from "./analysis";
+import type { OnboardingState } from "../lib/onboarding";
 import AccountGuard from "./account-guard";
 import ChatPanel from "./chat-panel";
 import LogoutButton from "./logout-button";
@@ -24,7 +25,7 @@ export default function Chat({
   dbError = null,
   userName = null,
   userEmail = null,
-  onboarding = false,
+  onboarding = null,
   accountName = null,
   avatarUrl = null,
 }: {
@@ -35,8 +36,8 @@ export default function Chat({
   userName?: string | null;
   /** E-mail zalogowanej osoby – ustala go serwer ze zweryfikowanej sesji. */
   userEmail?: string | null;
-  /** Pierwsze wejście: profil bez hobby → powitanie z pytaniami (lekcja 7). */
-  onboarding?: boolean;
+  /** Pierwsze wejście (lekcja 7): etap pytań powitalnych z profilu. */
+  onboarding?: OnboardingState | null;
   /** Imię i zdjęcie z konta Google (lekcja 7, W3) – ustala je serwer z sesji. */
   accountName?: string | null;
   avatarUrl?: string | null;

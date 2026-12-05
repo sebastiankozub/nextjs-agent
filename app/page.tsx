@@ -3,7 +3,7 @@ import type { UIMessage } from "ai";
 import { getSessionUser } from "../lib/auth";
 import { getReplySigningKey, signReply } from "../lib/reply-signature";
 import { loadConversation, parseConversationId } from "../lib/conversations";
-import { needsOnboarding } from "../lib/onboarding";
+import { onboardingState } from "../lib/onboarding";
 import { getProfile } from "../lib/profile";
 import Chat from "./chat";
 
@@ -50,8 +50,8 @@ export default async function Home({
       initialMessages={initialMessages}
       dbError={dbError}
       userName={profile.ok ? profile.value.name : null}
-      // Pierwsze wejście (lekcja 7): profil bez hobby → powitanie z pytaniami. Błąd bazy = nie pytamy.
-      onboarding={profile.ok && needsOnboarding(profile.value.preferences)}
+      // Pierwsze wejście (lekcja 7): brak hobby albo hobby bez parametrów → powitanie z pytaniami. Błąd bazy = nie pytamy.
+      onboarding={profile.ok ? onboardingState(profile.value) : null}
       userEmail={user.email}
       accountName={user.name}
       avatarUrl={user.avatarUrl}

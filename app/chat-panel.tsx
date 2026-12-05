@@ -11,7 +11,7 @@ import { isGeneratedImageMessage } from "./chat/messages";
 import { useAgentStop, useContinuation } from "./chat/use-agent-controls";
 import { useConversation } from "./chat/use-conversation";
 import { useImageAttachment } from "./chat/use-image-attachment";
-import { needsOnboarding, onboardingGreeting } from "../lib/onboarding";
+import { onboardingGreeting, onboardingState, type OnboardingState } from "../lib/onboarding";
 
 type Props = {
   id: string;
@@ -26,8 +26,8 @@ type Props = {
   headerSlot?: HTMLElement | null;
   /** Imię z profilu – powitanie na starcie nowej rozmowy (lekcja 5, W3). */
   initialUserName?: string | null;
-  /** Lekcja 7: profil bez hobby → powitanie z pytaniami pierwszego wejścia. */
-  initialOnboarding?: boolean;
+  /** Lekcja 7: etap pytań powitalnych (hobby / parametry do śledzenia); null = zwykłe powitanie. */
+  initialOnboarding?: OnboardingState | null;
 };
 
 // Jeden panel czatu = jeden endpoint i własna historia rozmowy.
@@ -40,7 +40,7 @@ export default function ChatPanel({
   initialDbError = null,
   headerSlot = null,
   initialUserName = null,
-  initialOnboarding = false,
+  initialOnboarding = null,
 }: Props) {
   const [userName, setUserName] = useState<string | null>(initialUserName);
   const [onboarding, setOnboarding] = useState(initialOnboarding);
@@ -122,13 +122,15 @@ export default function ChatPanel({
     });
   }
 
+  // Powitanie pierwszego wejścia (hobby / parametry) ma pierwszeństwo przed zwykłym.
+  const onboardingText = onboarding ? onboardingGreeting(userName, onboarding) : null;
   const greeting = !showGreeting
     ? null
-    : onboarding
-      ? onboardingGreeting(userName)
+    : onboardingText
+      ? onboardingText
       : userName
-      ? `Dzień dobry, ${userName}! W czym mogę dziś pomóc?`
-      : "Dzień dobry! Jestem asystentem Studio Nova. Jak mam się do Ciebie zwracać?";
+        ? `Dzień dobry, ${userName}! W czym mogę dziś pomóc?`
+        : "Dzień dobry! Jestem asystentem Studio Nova. Jak mam się do Ciebie zwracać?";
 
   return (
     <>
@@ -196,7 +198,7 @@ function createTransport(api: string, conversationId: () => number | null) {
 }
 
 /** Imię i flaga pierwszego wejścia z profilu; undefined = nie udało się pobrać (zostawiamy obecne). */
-async function fetchProfileSummary(): Promise<{ name: string | null; onboarding: boolean } | undefined> {
+async function fetchProfileSummary(): Promise<{ name: string | null; onboarding: OnboardingState } | undefined> {
   try {
     const res = await fetch("/api/profile", { cache: "no-store" });
     // Sesja wygasła albo ktoś się wylogował w innej karcie – nie pokazujemy imienia poprzedniej osoby.
@@ -205,8 +207,12 @@ async function fetchProfileSummary(): Promise<{ name: string | null; onboarding:
       return undefined;
     }
     if (!res.ok) return undefined;
-    const profile = (await res.json()) as { name?: string | null; preferences?: Record<string, string> };
-    return { name: profile.name ?? null, onboarding: needsOnboarding(profile.preferences ?? {}) };
+    const profile = (await res.json()) as {
+      name?: string | null;
+      preferences?: Record<string, string>;
+      trackingDeclined?: boolean;
+    };
+    return { name: profile.name ?? null, onboarding: onboardingState(profile) };
   } catch {
     return undefined;
   }

@@ -5,11 +5,17 @@
 // ale jeszcze bez wartości – agent ma o nią dopytać (W3, dla szybkich).
 import "server-only";
 import { neutralizeDelimiters } from "./analysis";
-import { HOBBY_KEY, needsOnboarding } from "./onboarding";
+import { HOBBY_KEY, HOBBY_NONE, onboardingState, PARAM_SEPARATOR } from "./onboarding";
 import { AUTH_NOT_CONFIGURED } from "./supabase-config";
 import { getUserDb } from "./supabase-server";
 
-export type Profile = { name: string | null; preferences: Record<string, string> };
+export type Profile = {
+  name: string | null;
+  preferences: Record<string, string>;
+  /** Użytkownik jawnie nie chce śledzić parametrów hobby – agent przestaje dopytywać (kolumna tracking_declined). */
+  trackingDeclined: boolean;
+};
+type Row = { id: number; name: string | null; preferences: Record<string, string>; trackingDeclined: boolean };
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const MAX_KEYS = 30;
@@ -44,13 +50,14 @@ function toPreferences(value: unknown): Record<string, string> {
   return out;
 }
 
-async function readRow(): Promise<Result<{ id: number; name: string | null; preferences: Record<string, string> } | null>> {
+async function readRow(): Promise<Result<Row | null>> {
   const db = await getUserDb();
   if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   // RLS zwraca tylko wiersz zalogowanej osoby (unikalny user_id) – order/limit to tylko zabezpieczenie.
   const { data, error } = await db
     .from("user_profiles")
-    .select("id, name, preferences")
+    // "*": działa także zanim w bazie powstanie kolumna tracking_declined (wtedy = false).
+    .select("*")
     .order("id", { ascending: true })
     .limit(1)
     .maybeSingle();
@@ -58,7 +65,12 @@ async function readRow(): Promise<Result<{ id: number; name: string | null; pref
   if (!data) return { ok: true, value: null };
   return {
     ok: true,
-    value: { id: data.id as number, name: (data.name as string | null) ?? null, preferences: toPreferences(data.preferences) },
+    value: {
+      id: data.id as number,
+      name: (data.name as string | null) ?? null,
+      preferences: toPreferences(data.preferences),
+      trackingDeclined: data.tracking_declined === true,
+    },
   };
 }
 
@@ -66,7 +78,14 @@ export async function getProfile(): Promise<Result<Profile>> {
   try {
     const row = await readRow();
     if (!row.ok) return row;
-    return { ok: true, value: { name: row.value?.name ?? null, preferences: row.value?.preferences ?? {} } };
+    return {
+      ok: true,
+      value: {
+        name: row.value?.name ?? null,
+        preferences: row.value?.preferences ?? {},
+        trackingDeclined: row.value?.trackingDeclined ?? false,
+      },
+    };
   } catch (error) {
     return fail("odczyt", error);
   }
@@ -81,6 +100,8 @@ export async function updateProfile(input: {
   facts?: Record<string, string>;
   /** Nowe preferencje do śledzenia, jeszcze bez wartości (np. „dystans przebiegnięty”). */
   newFields?: string[];
+  /** true = użytkownik jawnie nie chce śledzić parametrów hobby (agent przestaje dopytywać). */
+  trackingDeclined?: boolean;
 }): Promise<Result<Profile>> {
   const db = await getUserDb();
   if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
@@ -102,11 +123,18 @@ export async function updateProfile(input: {
     if (Object.keys(preferences).length > MAX_KEYS) {
       return { ok: false, error: `Profil może mieć najwyżej ${MAX_KEYS} faktów.` };
     }
+    const trackingDeclined = input.trackingDeclined ?? row.value?.trackingDeclined ?? false;
+    // Kolumnę tracking_declined zapisujemy tylko, gdy się zmienia (działa też przed jej dodaniem w bazie).
+    const payload = {
+      name,
+      preferences,
+      ...(input.trackingDeclined !== undefined ? { tracking_declined: input.trackingDeclined } : {}),
+    };
     const { error } = row.value
-      ? await db.from("user_profiles").update({ name, preferences }).eq("id", row.value.id)
-      : await db.from("user_profiles").insert({ name, preferences });
+      ? await db.from("user_profiles").update(payload).eq("id", row.value.id)
+      : await db.from("user_profiles").insert(payload);
     if (error) return fail("zapis", error);
-    return { ok: true, value: { name, preferences } };
+    return { ok: true, value: { name, preferences, trackingDeclined } };
   } catch (error) {
     return fail("zapis", error);
   }
@@ -119,7 +147,14 @@ export function buildProfileContext(profile: Profile | null): string {
   for (const [key, value] of Object.entries(profile?.preferences ?? {})) {
     lines.push(value ? `${key}: ${value}` : `${key}: (brak wartości – dopytaj użytkownika)`);
   }
-  const rules = needsOnboarding(profile?.preferences) ? ONBOARDING_RULES : HOBBY_RULES;
+  const state = onboardingState(profile);
+  if (profile?.trackingDeclined) lines.push("śledzenie parametrów hobby: użytkownik NIE chce (nie proponuj)");
+  const rules =
+    state.stage === "hobby"
+      ? ONBOARDING_RULES
+      : state.stage === "parametry"
+        ? `${paramsRules(state.missing)}\n\n${HOBBY_RULES}`
+        : HOBBY_RULES;
   if (lines.length === 0) {
     return `Informacje o użytkowniku (z bazy): brak – nic jeszcze o nim nie wiesz.\n\n${rules}`;
   }
@@ -132,6 +167,10 @@ ${rules}`;
 }
 
 // Lekcja 7, W2 dla szybkich: pierwsze wejście – hobby i parametry do śledzenia (temat: rozwój osobisty).
+const DECLINE_RULE = `- Gdy użytkownik JAWNIE mówi, że nie chce śledzić parametrów (np. „nie chcę”, „nie pytaj o to”, „bez parametrów”):
+  wywołaj zapiszProfil z nieSledzParametrow = true, potwierdź krótko i więcej o parametry nie pytaj.
+  Brak odpowiedzi albo zmiana tematu to NIE jest odmowa.`;
+
 const ONBOARDING_RULES = `PIERWSZE WEJŚCIE – profil nie ma jeszcze parametru „${HOBBY_KEY}”.
 Aplikacja przywitała użytkownika: powiedziała, że pomagasz w rozwoju osobistym (rozwijanie pasji, śledzenie postępów),
 i zapytała o hobby (może być kilka). Prowadź rozmowę dalej:
@@ -140,14 +179,27 @@ i zapytała o hobby (może być kilka). Prowadź rozmowę dalej:
 - W tej samej odpowiedzi zaproponuj dla KAŻDEGO hobby dokładnie 2 parametry do śledzenia, dopasowane do hobby,
   z jednostką (np. bieganie: „dystans (km)” i „tempo (min/km)”; gitara: „czas ćwiczeń (min/tydz.)” i „opanowane utwory”),
   i zapytaj, które ma śledzić (można przyjąć propozycje, zmienić albo podać własne).
-- Gdy użytkownik wybierze: zapisz wybrane przez zapiszProfil w nowePola z nazwą „<hobby> – <parametr>”
-  (np. „bieganie – dystans (km)”). Gdy od razu poda wartość – zapisz ją też w fakty pod tą samą nazwą.
-- Gdy użytkownik nie chce podać hobby: zapisz „${HOBBY_KEY}” = „nie podano” i więcej o to nie pytaj.
+- Gdy użytkownik wybierze: zapisz wybrane przez zapiszProfil w nowePola z nazwą „<hobby>${PARAM_SEPARATOR}<parametr>”
+  (np. „bieganie${PARAM_SEPARATOR}dystans (km)”). Gdy od razu poda wartość – zapisz ją też w fakty pod tą samą nazwą.
+${DECLINE_RULE}
+- Gdy użytkownik nie chce podać hobby: zapisz „${HOBBY_KEY}” = „${HOBBY_NONE}” i więcej o to nie pytaj.
 - Gdy pierwsza wiadomość dotyczy czegoś innego – najpierw pomóż w tej sprawie, a na końcu jednym zdaniem wróć do pytania o hobby.`;
 
+/** Hobby są, ale bez parametrów do śledzenia, a użytkownik nie odmówił → dopytuj. */
+function paramsRules(missing: string[]): string {
+  return `DOPYTAJ O PARAMETRY – hobby bez parametrów do śledzenia: ${missing.join(", ")}.
+Aplikacja w powitaniu nowej rozmowy zapytała, czy zaproponować parametry.
+- Jeśli w TEJ rozmowie jeszcze ich nie proponowałeś: na końcu odpowiedzi (po załatwieniu sprawy użytkownika)
+  zaproponuj dla każdego z tych hobby dokładnie 2 parametry z jednostką i zapytaj, które śledzić. Jeśli już proponowałeś
+  i użytkownik nie odpowiedział – nie powtarzaj w każdej wiadomości (najwyżej raz na kilka wiadomości, jednym zdaniem).
+- Gdy wybierze: zapisz przez zapiszProfil w nowePola z nazwą „<hobby>${PARAM_SEPARATOR}<parametr>”.
+${DECLINE_RULE}`;
+}
+
 const HOBBY_RULES = `Hobby i parametry: hobby użytkownika są w parametrze „${HOBBY_KEY}” – NIE pytaj o nie ponownie.
-Gdy wspomni o NOWYM hobby: zapisz „${HOBBY_KEY}” z PEŁNĄ listą (stare + nowe, po przecinku) i zaproponuj dla nowego
-dokładnie 2 parametry do śledzenia (nazwa „<hobby> – <parametr>”).`;
+Gdy wspomni o NOWYM hobby: zapisz „${HOBBY_KEY}” z PEŁNĄ listą (stare + nowe, po przecinku) i – jeśli użytkownik
+nie odmówił śledzenia parametrów – zaproponuj dla nowego dokładnie 2 parametry (nazwa „<hobby>${PARAM_SEPARATOR}<parametr>”).
+Gdy użytkownik, który wcześniej odmówił, sam poprosi o śledzenie – dodaj parametry i zapisz nieSledzParametrow = false.`;
 
 /**
  * Zapis całego profilu ze strony /profile (poprawki i usunięcia pozycji).
@@ -156,6 +208,8 @@ dokładnie 2 parametry do śledzenia (nazwa „<hobby> – <parametr>”).`;
 export async function replaceProfile(input: {
   name: string | null;
   preferences: Record<string, string>;
+  /** Podane = nadpisuje flagę „nie pytaj o parametry”; brak = zostaje jak w bazie. */
+  trackingDeclined?: boolean;
 }): Promise<Result<Profile>> {
   const db = await getUserDb();
   if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
@@ -176,11 +230,17 @@ export async function replaceProfile(input: {
   try {
     const row = await readRow();
     if (!row.ok) return row;
+    const trackingDeclined = input.trackingDeclined ?? row.value?.trackingDeclined ?? false;
+    const payload = {
+      name,
+      preferences,
+      ...(input.trackingDeclined !== undefined ? { tracking_declined: input.trackingDeclined } : {}),
+    };
     const { error } = row.value
-      ? await db.from("user_profiles").update({ name, preferences }).eq("id", row.value.id)
-      : await db.from("user_profiles").insert({ name, preferences });
+      ? await db.from("user_profiles").update(payload).eq("id", row.value.id)
+      : await db.from("user_profiles").insert(payload);
     if (error) return fail("zapis", error);
-    return { ok: true, value: { name, preferences } };
+    return { ok: true, value: { name, preferences, trackingDeclined } };
   } catch (error) {
     return fail("zapis", error);
   }
@@ -188,5 +248,6 @@ export async function replaceProfile(input: {
 
 /** Czyści profil: ten sam wiersz zostaje, ale bez imienia i preferencji. */
 export function clearProfile(): Promise<Result<Profile>> {
-  return replaceProfile({ name: null, preferences: {} });
+  // Czysty profil = od nowa: także zgoda na pytania o parametry wraca.
+  return replaceProfile({ name: null, preferences: {}, trackingDeclined: false });
 }
