@@ -53,6 +53,8 @@ export default async function Home({
       // Pierwsze wejście (lekcja 7): profil bez hobby → powitanie z pytaniami. Błąd bazy = nie pytamy.
       onboarding={profile.ok && needsOnboarding(profile.value.preferences)}
       userEmail={user.email}
+      accountName={user.name}
+      avatarUrl={user.avatarUrl}
     />
   );
 }

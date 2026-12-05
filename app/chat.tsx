@@ -25,6 +25,8 @@ export default function Chat({
   userName = null,
   userEmail = null,
   onboarding = false,
+  accountName = null,
+  avatarUrl = null,
 }: {
   modelId: string | null;
   initialConversationId?: number | null;
@@ -35,6 +37,9 @@ export default function Chat({
   userEmail?: string | null;
   /** Pierwsze wejście: profil bez hobby → powitanie z pytaniami (lekcja 7). */
   onboarding?: boolean;
+  /** Imię i zdjęcie z konta Google (lekcja 7, W3) – ustala je serwer z sesji. */
+  accountName?: string | null;
+  avatarUrl?: string | null;
 }) {
   const [mode, setMode] = useState<Mode>("chat");
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
@@ -69,9 +74,14 @@ export default function Chat({
               ✈ Asystent podróży
             </Link>
             <ThemePicker />
-            {userEmail && (
-              <span className="user-email" title="Zalogowano jako">
-                {userEmail}
+            {(accountName || userEmail) && (
+              <span className="user-badge" title={userEmail ? `Zalogowano jako ${userEmail}` : undefined}>
+                {avatarUrl && (
+                  // Zwykły img: zdjęcie z serwera Google, bez wysyłania adresu naszej strony (no-referrer).
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="user-avatar" src={avatarUrl} alt="" width={28} height={28} referrerPolicy="no-referrer" />
+                )}
+                <span className="user-email">{accountName ?? userEmail}</span>
               </span>
             )}
             <LogoutButton />

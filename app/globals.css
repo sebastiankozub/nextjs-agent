@@ -1295,3 +1295,10 @@ button.stop:hover:not(:disabled) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Lekcja 7, W3: logowanie przez Google i imię + avatar w nagłówku. */
+.google-form { display: flex; width: 100%; }
+.google-button { flex: 1 1 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.google-g { font-weight: 700; }
+.user-badge { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.user-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }

@@ -5,15 +5,24 @@ import { getSupabasePublicConfig } from "../../lib/supabase-config";
 import ThemePicker from "../theme-picker";
 import LoginForm from "./login-form";
 
-// Strona logowania (lekcja 7): konto e-mail + hasło w Supabase Auth.
+const LOGIN_ERRORS: Record<string, string> = {
+  google: "Nie udało się zalogować przez Google. Spróbuj ponownie albo zaloguj się e-mailem.",
+  "google-anulowane": "Logowanie przez Google zostało anulowane.",
+  konfiguracja: "Logowanie nie jest jeszcze skonfigurowane. Spróbuj później.",
+};
+
+// Strona logowania (lekcja 7): konto e-mail + hasło albo konto Google (Supabase Auth).
 // Zalogowany nie ma tu czego szukać – od razu do czatu.
 export default async function LoginPage({
   searchParams,
 }: {
   // powrot=<ścieżka> – dokąd ktoś chciał wejść przed zalogowaniem (dopisuje proxy.ts).
-  searchParams: Promise<{ powrot?: string }>;
+  // blad=<kod> – nieudane logowanie przez Google (ustawia /auth/callback).
+  searchParams: Promise<{ powrot?: string; blad?: string }>;
 }) {
-  const returnTo = safeReturnPath((await searchParams).powrot);
+  const params = await searchParams;
+  const returnTo = safeReturnPath(params.powrot);
+  const loginError = params.blad ? (LOGIN_ERRORS[params.blad] ?? LOGIN_ERRORS.google) : null;
   if (await getSessionUser()) redirect(returnTo);
   const configured = getSupabasePublicConfig() !== null;
 
@@ -30,7 +39,7 @@ export default async function LoginPage({
             <p className="tagline">Asystent obsługi klientów. Zaloguj się albo załóż konto.</p>
           </div>
         </div>
-        <LoginForm configured={configured} returnTo={returnTo} />
+        <LoginForm configured={configured} returnTo={returnTo} initialError={loginError} />
       </div>
     </main>
   );

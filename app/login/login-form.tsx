@@ -36,11 +36,20 @@ function polishError(error: { code?: string; message?: string }): string {
   return "Nie udało się. Spróbuj ponownie za chwilę.";
 }
 
-export default function LoginForm({ configured, returnTo }: { configured: boolean; returnTo: string }) {
+export default function LoginForm({
+  configured,
+  returnTo,
+  initialError = null,
+}: {
+  configured: boolean;
+  returnTo: string;
+  /** Komunikat po nieudanym logowaniu przez Google (z /auth/callback). */
+  initialError?: string | null;
+}) {
   const [tab, setTab] = useState<Tab>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -132,6 +141,13 @@ export default function LoginForm({ configured, returnTo }: { configured: boolea
         />
         <button type="submit" disabled={busy} aria-busy={busy}>
           {busy ? "Chwileczkę…" : tab === "login" ? "Zaloguj się" : "Załóż konto"}
+        </button>
+      </form>
+      {/* Logowanie przez Google: zwykły formularz → serwer (/auth/google) startuje przepływ PKCE. */}
+      <form action="/auth/google" method="post" className="google-form" onSubmit={() => setBusy(true)}>
+        <input type="hidden" name="powrot" value={safeReturnPath(returnTo)} />
+        <button type="submit" className="secondary google-button" disabled={busy}>
+          <span aria-hidden="true" className="google-g">G</span> Zaloguj przez Google
         </button>
       </form>
       {error && (
