@@ -21,7 +21,7 @@ export default async function MissionsPage() {
             <div>
               <h1>Misje</h1>
               <p className="tagline">
-                Wybierz misję, podaj dane i uruchom. Agent oddaje gotowy wynik do przeczytania – niczego nie zapisuje i nie wysyła.
+                Wybierz misję, podaj dane i uruchom. Agent oddaje gotowy wynik do przeczytania i niczego nie wysyła; misje z historią zapisują wynik tylko na Twoim koncie.
               </p>
             </div>
           </div>

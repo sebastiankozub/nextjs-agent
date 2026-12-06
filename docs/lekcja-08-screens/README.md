@@ -26,4 +26,13 @@ Odwołuje się do nich `../lekcja-08-oddanie.md`. ✅ = zrzut jest w folderze, �
 | `19-porownanie-std-data-wykonania.png` | data i godzina pod wynikiem porównania (lista źródeł z nazwiskami osób pominięta) | W2 🔵 | ✅ |
 | `20-porownanie-szybcy-maly-budzet.png` | „Dla kogo: dla trzyosobowego biura z małym budżetem” → Duolingo z odniesieniem do opisu | W2 🟣 | ✅ |
 | `21-porownanie-szybcy-cena-nie-gra-roli.png` | opis przeciwny („cena nie gra roli…”) → „Nie ma podstaw do rekomendacji” (brak kryterium o metodzie) | W2 🟣 | ✅ |
-| `22-…` | W3: własna misja – wejście, wynik, poprawka po kontroli | W3 / praca domowa | ⬜ |
+| `22-misja-rozmowa-wejscie-przygotowanie.jpg` | W3 „Rozmowa o pracę”: ogłoszenie + notatki HR, dopasowanie „brak danych” (brak CV), jak się przygotować | W3 🟢, **zrzut na czat kursu** | ✅ |
+| `23-misja-rozmowa-obszary-kontrola.jpg` | obszary na etap techniczny z cytatami z ogłoszenia, „Kontrola: 5 z 5” | W3 🟢, kryterium własna misja | ✅ |
+| `24-misja-rozmowa-kontrakt.jpg` | rozwinięty „Kontrakt misji”: cel, narzędzia, format wyniku, co sprawdzić | W3 🔵 | ✅ |
+| `25-misja-rozmowa-za-malo-danych.png` | „zrób to” → „Za mało danych…” z listą braków (bez zgadywania) | W3 🔵 | ✅ |
+| `26-misja-rozmowa-brak-danych.jpg` | ogłoszenie bez lokalizacji/trybu/widełek/etapów, bez CV → „brak danych” w polach i dopasowaniu | W3 🔵 | ✅ |
+| `27-misja-rozmowa-obszary-7z7.jpg` | 7 obszarów z cytatami, „Kontrola 7 z 7”, „O firmie: brak danych – wyszukiwanie przerwane”, data | W3 🔵 | ✅ |
+| `28-misja-rozmowa-historia-wykonan.jpg` | „Ostatnie wykonania (5)” po F5, otwarty starszy zapisany wynik nr 1 | W3 🟣 | ✅ |
+| `29-…` | praca domowa: wejście (prawdziwe ogłoszenie), wynik, miejsce poprawione po kontroli | PD | ⬜ |
+
+Testy końcowe wszystkich misji (T1–T6): `../lekcja-08-do-oddania/zrzuty/` + opis w `../lekcja-08-do-oddania/README.md`.

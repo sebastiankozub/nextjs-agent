@@ -1,7 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { missionResultToText, type MissionResponse, type MissionResult, type PublicMission } from "../../lib/missions-shared";
+import { useCallback, useEffect, useState } from "react";
+import {
+  missionResultToText,
+  type MissionResponse,
+  type MissionResult,
+  type MissionRunInfo,
+  type PublicMission,
+} from "../../lib/missions-shared";
+
+const fmtDate = (iso: string) => new Date(iso).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", dateStyle: "medium", timeStyle: "short" });
 
 // Lekcja 8, W2: wybór misji, formularz z pól definicji, wynik jako sekcje (ten sam widok dla każdej misji).
 
@@ -12,6 +20,11 @@ export default function MissionsPanel({ missions }: { missions: PublicMission[] 
   const [error, setError] = useState<{ message: string; details?: string[] } | null>(null);
   const [result, setResult] = useState<MissionResult | null>(null);
   const [copied, setCopied] = useState(false);
+  // W3 🟣: zapisane wykonania (tylko misje z saveRuns).
+  const [runs, setRuns] = useState<MissionRunInfo[] | null>(null);
+  const [runsError, setRunsError] = useState<string | null>(null);
+  const [openRunId, setOpenRunId] = useState<number | null>(null);
+  const [saveNote, setSaveNote] = useState<string | null>(null);
 
   async function copyResult() {
     if (!result) return;
@@ -25,6 +38,46 @@ export default function MissionsPanel({ missions }: { missions: PublicMission[] 
   }
 
   const mission = missions.find((m) => m.id === selectedId) ?? null;
+
+  const loadRuns = useCallback(async (missionId: string) => {
+    setRunsError(null);
+    try {
+      const res = await fetch(`/api/missions/runs?mission=${encodeURIComponent(missionId)}`, { cache: "no-store" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        setRuns([]);
+        setRunsError(data?.message ?? `Nie udało się wczytać wykonań (${res.status}).`);
+        return;
+      }
+      setRuns(data.runs as MissionRunInfo[]);
+    } catch {
+      setRuns([]);
+      setRunsError("Brak połączenia z serwerem – lista wykonań niedostępna.");
+    }
+  }, []);
+
+  useEffect(() => {
+    setRuns(null);
+    if (mission?.saveRuns) void loadRuns(mission.id);
+  }, [mission?.id, mission?.saveRuns, loadRuns]);
+
+  async function openRun(id: number) {
+    if (busy) return;
+    setError(null);
+    setSaveNote(null);
+    try {
+      const res = await fetch(`/api/missions/runs/${id}`, { cache: "no-store" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        setError({ message: data?.message ?? `Nie udało się otworzyć wyniku (${res.status}).` });
+        return;
+      }
+      setResult(data.result as MissionResult);
+      setOpenRunId(id);
+    } catch {
+      setError({ message: "Brak połączenia z serwerem." });
+    }
+  }
   const current = (mission && values[mission.id]) || {};
   const missingRequired = mission?.fields.some((f) => f.required && !(current[f.name] ?? "").trim()) ?? true;
 
@@ -38,6 +91,8 @@ export default function MissionsPanel({ missions }: { missions: PublicMission[] 
     setSelectedId(id);
     setResult(null);
     setError(null);
+    setOpenRunId(null);
+    setSaveNote(null);
   }
 
   async function run(e: React.FormEvent) {
@@ -46,6 +101,8 @@ export default function MissionsPanel({ missions }: { missions: PublicMission[] 
     setBusy(true);
     setError(null);
     setResult(null);
+    setOpenRunId(null);
+    setSaveNote(null);
     try {
       const res = await fetch("/api/missions", {
         method: "POST",
@@ -59,6 +116,11 @@ export default function MissionsPanel({ missions }: { missions: PublicMission[] 
         setError({ message: res.status === 401 ? `${data.message} Dane z formularza zostają – skopiuj je przed odświeżeniem.` : data.message, details: data.details });
       } else {
         setResult(data.result);
+        setOpenRunId(data.runId ?? null);
+        if (mission.saveRuns) {
+          setSaveNote(data.saveError ? `Wynik nie został zapisany: ${data.saveError}` : null);
+          void loadRuns(mission.id);
+        }
       }
     } catch {
       setError({ message: "Brak połączenia z serwerem. Sprawdź, czy działa npm run dev, i spróbuj ponownie." });
@@ -84,6 +146,24 @@ export default function MissionsPanel({ missions }: { missions: PublicMission[] 
           </button>
         ))}
       </section>
+
+      {mission?.contract && (
+        <details className="mission-contract">
+          <summary>
+            Kontrakt misji „{mission.name}” – cel, narzędzia, wynik, kontrola
+          </summary>
+          <dl>
+            <dt>Cel</dt>
+            <dd>{mission.contract.cel}</dd>
+            <dt>Dostępne narzędzia</dt>
+            <dd>{mission.contract.narzedzia}</dd>
+            <dt>Format wyniku</dt>
+            <dd>{mission.contract.wynik}</dd>
+            <dt>Co sprawdzić przed użyciem wyniku</dt>
+            <dd>{mission.contract.kontrola}</dd>
+          </dl>
+        </details>
+      )}
 
       {mission && (
         <form className="profile-form upload-form mission-form" onSubmit={run} noValidate>
@@ -125,8 +205,39 @@ export default function MissionsPanel({ missions }: { missions: PublicMission[] 
         </form>
       )}
 
+      {mission?.saveRuns && (
+        <section className="mission-runs" aria-label="Ostatnie wykonania">
+          <h3>Ostatnie wykonania (5)</h3>
+          {runs === null && <p className="hint">Wczytuję…</p>}
+          {runsError && <p className="msg-error">⚠️ {runsError}</p>}
+          {runs && runs.length === 0 && !runsError && <p className="hint">Brak zapisanych wykonań – uruchom misję.</p>}
+          {runs && runs.length > 0 && (
+            <ul>
+              {runs.map((r) => (
+                <li key={r.id}>
+                  <button
+                    type="button"
+                    className={`mission-run${openRunId === r.id ? " active" : ""}`}
+                    onClick={() => openRun(r.id)}
+                    disabled={busy}
+                  >
+                    <span className="mission-run-date">{fmtDate(r.createdAt)}</span>
+                    <span className="mission-run-label">{r.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {saveNote && <p className="msg-error">⚠️ {saveNote}</p>}
+
       {result && (
         <article className="travel-card mission-result" aria-label="Wynik misji">
+          {openRunId !== null && (
+            <p className="hint mission-saved">💾 Zapisany wynik nr {openRunId}</p>
+          )}
           <header>
             <h3>{result.title}</h3>
           </header>

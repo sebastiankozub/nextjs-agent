@@ -2,8 +2,9 @@
 // nazwa, opis, pola formularza, instrukcja dla modelu i funkcja, która misję wykonuje.
 // Plik tylko dla serwera: instrukcje nie trafiają do przeglądarki (przeglądarka dostaje publicMissions()).
 import "server-only";
-import type { MissionField, MissionResponse, PublicMission } from "./missions-shared";
+import type { MissionContract, MissionField, MissionResponse, PublicMission } from "./missions-shared";
 import { COMPARE_WRITING_INSTRUCTIONS, MAX_CRITERIA, MIN_CRITERIA, parseCriteria, runCompareMission } from "./mission-compare";
+import { INTERVIEW_INSTRUCTIONS, runInterviewMission } from "./mission-interview";
 import { REPORT_RESEARCH_INSTRUCTIONS, REPORT_WRITING_INSTRUCTIONS, runReportMission } from "./mission-report";
 
 type MissionContext = { apiKey: string; modelId: string };
@@ -13,6 +14,10 @@ type MissionDefinition = {
   name: string;
   description: string;
   fields: MissionField[];
+  /** Kontrakt widoczny na stronie (rozwijany pod nazwą misji). */
+  contract?: MissionContract;
+  /** true = wyniki zapisywane w tabeli mission_runs (lista ostatnich wykonań pod misją). */
+  saveRuns?: boolean;
   /** Instrukcja dla modelu (dla czytelności rejestru; wykonanie używa jej w funkcji run). */
   instructions: string;
   /** Dodatkowa kontrola danych wejściowych (po sprawdzeniu pól); zwraca komunikat błędu albo null. */
@@ -76,10 +81,46 @@ export const MISSIONS: MissionDefinition[] = [
         ctx,
       ),
   },
+  {
+    // Lekcja 8, W3 – moja misja (kontrakt w lib/mission-interview.ts).
+    id: "rozmowa",
+    name: "Rozmowa o pracę",
+    description:
+      "Agent zestawia ogłoszenie z Twoim CV z bazy wiedzy, sprawdza firmę w internecie i podpowiada, jak się przygotować i co powtórzyć na etap techniczny.",
+    fields: [
+      {
+        name: "ogloszenie",
+        label: "Ogłoszenie – link albo wklejona treść",
+        type: "textarea",
+        maxLength: 12000,
+        required: true,
+        placeholder: "https://… albo wklej treść ogłoszenia (stanowisko, obowiązki, wymagania)",
+      },
+      {
+        name: "notatki",
+        label: "Notatki z rozmowy wstępnej z HR / inne dokumenty (opcjonalnie)",
+        type: "textarea",
+        maxLength: 6000,
+        placeholder: "np. etapy rekrutacji, zadanie techniczne, widełki, tryb pracy, z kim rozmowa",
+      },
+    ],
+    contract: {
+      cel: "Przygotować Cię do rozmowy o pracę: ocenić dopasowanie CV do ogłoszenia i wskazać, co powtórzyć.",
+      narzedzia:
+        "Internet (pobranie strony ogłoszenia z linku, wyszukiwanie informacji o firmie) i baza wiedzy (Twoje CV dodane na stronie „Baza wiedzy”). Nic nie jest wysyłane; wynik zapisuje się tylko w Twojej historii wykonań (5 ostatnich pod misją).",
+      wynik:
+        "Sekcje: Ogłoszenie (stanowisko, firma, lokalizacja, tryb pracy, wynagrodzenie, etapy rekrutacji), Dopasowanie (mocne strony z cytatem z CV, braki), Jak się przygotować, Obszary na etap techniczny (z cytatem z ogłoszenia), Kontrola, O firmie, Czego nie ustalono, Źródła. Czego agent nie wie – „brak danych”.",
+      kontrola:
+        "Sprawdź, czy obszary techniczne pokrywają się z ogłoszeniem (sekcja „Kontrola” – obszary ⚠ bez pokrycia usuń lub zweryfikuj), czy cytaty z CV są prawdziwe, a fakty o firmie – w źródłach. Jeśli ogłoszenie przyszło z wyszukiwarki, porównaj je z oryginałem.",
+    },
+    saveRuns: true,
+    instructions: INTERVIEW_INSTRUCTIONS,
+    run: (input, ctx) => runInterviewMission({ ogloszenie: input.ogloszenie, notatki: input.notatki ?? "" }, ctx),
+  },
 ];
 
 export function publicMissions(): PublicMission[] {
-  return MISSIONS.map(({ id, name, description, fields }) => ({ id, name, description, fields }));
+  return MISSIONS.map(({ id, name, description, fields, contract, saveRuns }) => ({ id, name, description, fields, contract, saveRuns }));
 }
 
 export function findMission(id: unknown): MissionDefinition | null {

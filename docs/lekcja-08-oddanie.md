@@ -1,7 +1,7 @@
 # Lekcja 8 – do oddania (Agent wykonuje misje – scenariusze biznesowe)
 
 **Termin: 10 grudnia 2026, 23:59. Punkty: 14 (zadanie).**
-Stan: **W1 zrobiony (🟢 + 🔵 + 🟣)**, W2 i W3 – w trakcie (sekcje ⬜ uzupełnię po warsztatach).
+Stan: **W1 🟣, W2 🟣, W3 🟣 zrobione**; testy końcowe 10/10 – [`lekcja-08-do-oddania/README.md`](lekcja-08-do-oddania/README.md); praca domowa (prawdziwe dane, CV w bazie) – do zrobienia.
 
 ## Treść zadania
 
@@ -28,11 +28,11 @@ który poziom zrobiłem w każdym warsztacie.
 | Triage: kategorie, priorytety i szkice | 3 | `lekcja-08-screens/02`–`06`, wyniki w `lekcja-08-w1-triage.md`, 401: `10` | ✅ |
 | Raport ze źródłami | 3 | `lekcja-08-screens/11`–`13`, `lekcja-08-w2-misje.md` | ✅ |
 | Porównanie trzech firm z rekomendacją | 3 | `lekcja-08-screens/14`–`15`, `lekcja-08-w2-misje.md` | ✅ |
-| Własna działająca misja | 4 | ⬜ | ⬜ |
-| Opis ograniczenia | 1 | sekcja 5 niżej (uzupełnię po W2/W3) | 🟡 |
+| Własna działająca misja | 4 | `lekcja-08-screens/22`–`27`, `lekcja-08-w3-misja-rozmowa.md`, przepływy rozdz. 5 | ✅ |
+| Opis ograniczenia | 1 | sekcja 5 niżej | ✅ |
 | Zrzut na czacie kursu | – | link do wpisu: ____ | ⬜ |
 
-**Poziomy:** W1 🟣 (minimum + baza wiedzy i kolejność od najpilniejszego + własne kategorie i trudny mail), W2 🟣 (raport z faktami [n] i „czego nie ustalono”, rekomendacja z warunkiem, „brak danych” wymuszone przez serwer, data wykonania; „Dla kogo wybieramy”, „Kopiuj jako tekst”, eksperyment powtarzalności), W3 ⬜.
+**Poziomy:** W1 🟣 (minimum + baza wiedzy i kolejność od najpilniejszego + własne kategorie i trudny mail), W2 🟣 (raport z faktami [n] i „czego nie ustalono”, rekomendacja z warunkiem, „brak danych” wymuszone przez serwer, data wykonania; „Dla kogo wybieramy”, „Kopiuj jako tekst”, eksperyment powtarzalności), W3 🟣 (misja „Rozmowa o pracę” wg kontraktu, kontrola obszarów na serwerze; kontrakt na ekranie, prośba o uzupełnienie przy złych danych, „brak danych”; historia wykonań w `mission_runs` z RLS).
 
 ## 3. Co zmieniłem (krótko) – W1 triage
 
@@ -105,7 +105,19 @@ uruchomieniami; porządkuje temat, decyzję trzeba sprawdzić w źródłach.
 ### W2 krok B – porównanie (`14`–`15`)
 Duolingo / Babbel / Busuu, 3 kryteria → tabela 3×3 bez braków, rekomendacja Duolingo z uzasadnieniem, po 5 źródeł
 na firmę. Tabela z wyniku w ustalonych polach sprawdzonego na serwerze (te same kryteria, ta sama kolejność).
-### W3 – własna misja: ⬜
+### W3 – własna misja „Rozmowa o pracę” (`22`–`23`)
+Kontrakt: cel – przygotowanie do rozmowy; wejście – link/tekst ogłoszenia + notatki HR; narzędzia – internet, baza wiedzy
+(CV); wynik – dopasowanie, jak się przygotować, obszary na etap techniczny; kontrola – czy obszary pokrywają się
+z ogłoszeniem (sprawdza serwer). Test na wymyślonym ogłoszeniu: 5 obszarów, **5 z 5 z cytatem w ogłoszeniu**,
+dopasowanie „brak danych” (brak CV w bazie). Instrukcja: `lib/mission-interview.ts` (`INTERVIEW_INSTRUCTIONS`).
+W3 🔵 (`24`–`27`): rozwijany kontrakt; „zrób to” i przepis → „Za mało danych…” z listą braków w ~3 s; ogłoszenie bez
+lokalizacji/trybu/widełek/etapów i bez CV → wszędzie „brak danych” (także braki – poprawka: bez CV nie zgadujemy luk),
+Kontrola 7 z 7.
+W3 🟣 (`28`): wyniki w `mission_runs` (klient zalogowanej osoby, RLS), lista 5 ostatnich wykonań, klik otwiera zapisany wynik.
+
+### Testy końcowe (Claude in Chrome) – 10/10
+T1 401 ×5, T2 triage w moim temacie, T3 raport z [n], T4 porównanie (złe dane + „dla kogo”), T5 rozmowa (adres lokalny,
+„zrób to”, pełny przypadek z zapisem), T6 historia. Tabela, zrzuty i znaleziska: `lekcja-08-do-oddania/`.
 
 ## 5. Ograniczenia (opis)
 
@@ -124,7 +136,10 @@ na firmę. Tabela z wyniku w ustalonych polach sprawdzonego na serwerze (te same
 - **Czas:** raport z fragmentami źródeł ~71 s (ponad minutę z lekcji); porównanie ~50–60 s. Przy 5 kryteriach
   wyszukiwanie dla jednej firmy przekroczyło 45 s – limit podniesiony do 55 s; nieudane wyszukiwanie = kolumna „brak danych”
   z notką przy tabeli.
-- ⬜ (W3 – ograniczenia własnej misji)
+- **Własna misja:** strony ogłoszeń w JavaScripcie nie dają tekstu → treść z wyszukiwarki (oznaczona) albo prośba
+  o wklejenie; ocena dopasowania wymaga CV w bazie wiedzy; kontrola pokrycia sprawdza cytat w ogłoszeniu, ale nie to,
+  czy „co przypomnieć” jest merytorycznie trafne; ochrona linków nie sprawdza adresu IP po rozwiązaniu nazwy (DNS).
+- **Powtarzalność ocen:** ten sam mail (OC) raz „wysoki”, raz „średni”; ceny w porównaniu różne między uruchomieniami.
 
 ## 6. Zrzuty i opisy
 Zrzuty: `lekcja-08-screens/README.md`.

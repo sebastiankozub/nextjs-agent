@@ -1,9 +1,10 @@
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { findMission, parseMissionInput } from "../../../lib/missions";
 import { getOpenRouterConfig } from "../../../lib/openrouter-config";
+import { saveMissionRun } from "../../../lib/mission-runs";
 
 // Lekcja 8, W2: POST /api/missions { missionId, input } → { ok, result } | { ok: false, message }.
-// Niczego nie zapisuje w bazie i niczego nie wysyła – wynik to tekst na ekranie.
+// Niczego nie wysyła. Wyniki misji z saveRuns (W3 🟣) zapisuje w mission_runs klientem zalogowanej osoby (RLS).
 export const maxDuration = 90;
 
 function fail(kind: string, message: string, status: number) {
@@ -30,5 +31,10 @@ export async function POST(req: Request) {
   if (!config.ok) return fail("config", config.message, 500);
 
   const outcome = await mission.run(parsed.input, { apiKey: config.apiKey, modelId: config.modelId });
+  // Zapis wyniku (W3 🟣) – klientem zalogowanej osoby (RLS); błąd zapisu nie psuje wyniku, tylko jest pokazany.
+  if (outcome.ok && mission.saveRuns) {
+    const saved = await saveMissionRun(mission.id, parsed.input, outcome.result);
+    return Response.json(saved.ok ? { ...outcome, runId: saved.value } : { ...outcome, saveError: saved.error });
+  }
   return Response.json(outcome, { status: outcome.ok ? 200 : outcome.kind === "timeout" ? 504 : outcome.kind === "input" ? 400 : 502 });
 }

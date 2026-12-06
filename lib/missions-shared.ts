@@ -10,7 +10,10 @@ export type MissionField = {
 };
 
 /** To, co o misji widzi przeglądarka: nazwa, opis, pola formularza. Instrukcja zostaje na serwerze. */
-export type PublicMission = { id: string; name: string; description: string; fields: MissionField[] };
+/** Kontrakt misji pokazywany pod nazwą (rozwijany opis): cel, narzędzia, format wyniku, co sprawdza człowiek. */
+export type MissionContract = { cel: string; narzedzia: string; wynik: string; kontrola: string };
+
+export type PublicMission = { id: string; name: string; description: string; fields: MissionField[]; contract?: MissionContract; saveRuns?: boolean };
 
 export type MissionLink = { title: string; url: string };
 
@@ -32,7 +35,11 @@ export type MissionSection = {
 
 export type MissionResult = { missionId: string; title: string; sections: MissionSection[]; finishedAt: string };
 
-export type MissionResponse = { ok: true; result: MissionResult } | { ok: false; kind: string; message: string; details?: string[] };
+export type MissionResponse =
+  | { ok: true; result: MissionResult; runId?: number; saveError?: string }
+  | { ok: false; kind: string; message: string; details?: string[] };
+
+export type MissionRunInfo = { id: number; createdAt: string; label: string };
 
 /** Wynik misji jako zwykły tekst – do przycisku „Kopiuj jako tekst” (tabela w kolumnach rozdzielonych „|”). */
 export function missionResultToText(result: MissionResult): string {

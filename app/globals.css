@@ -1351,3 +1351,20 @@ button.stop:hover:not(:disabled) {
 /* Lekcja 8, W2 standard: data wykonania pod wynikiem. */
 .mission-done { margin: 6px 0 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--muted); }
 .mission-lead { margin-bottom: 4px !important; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); }
+/* Lekcja 8, W3 standard: rozwijany kontrakt misji. */
+.mission-contract { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.mission-contract summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; }
+.mission-contract dl { margin: 10px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 0.88rem; line-height: 1.5; }
+.mission-contract dt { color: var(--muted); font-weight: 600; }
+.mission-contract dd { margin: 0; }
+@media (max-width: 640px) { .mission-contract dl { grid-template-columns: 1fr; } }
+/* Lekcja 8, W3 dla szybkich: ostatnie wykonania misji. */
+.mission-runs { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.mission-runs h3 { margin: 0; font-size: 0.95rem; }
+.mission-runs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mission-run { width: 100%; display: flex; gap: 12px; align-items: baseline; text-align: left; padding: 8px 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+.mission-run:hover:not(:disabled) { background: var(--accent-soft); }
+.mission-run.active { border-color: var(--accent); }
+.mission-run-date { flex: none; font-size: 0.82rem; color: var(--muted); font-family: var(--font-mono); }
+.mission-run-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mission-saved { margin: 0; }
