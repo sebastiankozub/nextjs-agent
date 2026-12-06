@@ -23,6 +23,15 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
   Nigdy z formularza, adresu strony ani od modelu.
 - **Każdy endpoint najpierw sprawdza sesję** (`getSessionUser()`) i bez niej zwraca **401** (`NO_SESSION_MESSAGE`)
   — zanim dotknie bazy albo modelu. Strony bez sesji → `redirect("/login")`.
+- **Świadome wyjątki (lekcja 9 – automatyzacja):**
+  1. **Tabela `briefings` korzysta z klucza secret** (`getSupabase()`). Briefingi i reakcje na webhooki są wspólne,
+     bez `user_id` – harmonogram i webhook nie są niczyim kontem. RLS włączony bez polityk, więc przeglądarka nie ma
+     do niej dostępu; zapis i odczyt tylko na serwerze. Rozmów, wiadomości, profili i bazy wiedzy nadal NIE czytamy kluczem secret.
+  2. **Endpointy dla automatu (`/api/cron/*`, `/api/webhook`) sprawdzają sekret zamiast zalogowanej osoby**:
+     nagłówek `Authorization: Bearer <CRON_SECRET | WEBHOOK_SECRET>` przez `hasValidSecret()` z `lib/automation-auth.ts`.
+     Brak/niezgodny sekret → **401**, zanim ruszą dane, model albo baza. Sekretu nigdy w adresie URL ani w logach.
+     `proxy.ts` nie przekierowuje `/api/*` na /login (automat nie ma ciasteczek).
+  Agent niczego nie wysyła na zewnątrz – wyniki to wpisy w `briefings`, które czyta człowiek.
 - Podpis odpowiedzi asystenta: `lib/reply-signature.ts` (klucz wyprowadzony z `SUPABASE_SECRET_KEY`).
 - RLS na wszystkich tabelach zostaje włączony. Polityki „tylko własne wiersze” (`user_id = auth.uid()`) dla roli
   `authenticated`; `user_id` wpisuje baza – nigdy nie przyjmujemy go z przeglądarki ani od modelu. Brak polityk dla `anon`.
@@ -41,6 +50,7 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
 | Instrukcja agenta | `lib/instructions.ts` (`CHAT_AGENT_INSTRUCTIONS`, `STUDIO_NOVA_BASE`) |
 | Analiza zdjęć dokumentów (lekcja 3) | `lib/documents.ts` — **to nie jest baza wiedzy** |
 | Baza wiedzy / RAG (lekcja 6) | `lib/knowledge.ts`, strona `/upload` |
+| Poranny briefing (lekcja 9) | `lib/briefing.ts`, **ustawienia (miasto, waluty, krypto, sekcje AI): `lib/briefing-config.ts`**, prasówka RSS `lib/tools/prasowka.ts` (`PRASOWKA_TEMAT`), endpoint `app/api/cron/morning/route.ts`, test `npm run briefing:test`, SQL `baza.sql` |
 
 ## Baza wiedzy (RAG)
 

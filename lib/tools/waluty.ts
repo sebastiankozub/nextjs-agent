@@ -10,13 +10,14 @@ import { getJson, teraz, TIMEZONE } from "./http";
 const NBP = "https://api.nbp.pl/api/exchangerates";
 
 type NbpRate = { currency: string; code: string; mid: number };
-type Kurs = { waluta: string; kod: string; mid: number; tabela: string; dataPublikacji: string };
+export type Kurs = { waluta: string; kod: string; mid: number; tabela: string; dataPublikacji: string };
 
 // Pamięć kursów NBP (AGENT_NBP_CACHE_MINUTES). NBP publikuje kurs średni raz dziennie, więc kurs sprzed
 // kilkudziesięciu minut to wciąż ten sam prawdziwy kurs. Zapamiętujemy też, KIEDY pobrano go z NBP.
 const nbpCache = new Map<string, { kurs: Kurs; pobranoISO: string; wygasa: number }>();
 
-async function znajdzKursNbp(
+/** Kurs NBP bez narzędzia agenta (używa go też poranny briefing – lib/briefing.ts). */
+export async function znajdzKursNbp(
   waluta: string,
 ): Promise<{ ok: true; kurs: Kurs; zPamieciISO?: string } | { ok: false; blad: string }> {
   const klucz = waluta.trim().toLowerCase();

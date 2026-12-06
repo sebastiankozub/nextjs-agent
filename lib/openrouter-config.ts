@@ -81,6 +81,28 @@ export function getEmbeddingConfig(): EmbeddingConfig {
   return { ok: true, apiKey: base.apiKey, modelId: rawModel.trim() };
 }
 
+export type BriefingConfig =
+  | { ok: true; apiKey: string; modelId: string; modelVar: "OPENROUTER_BRIEFING_MODEL" | "OPENROUTER_MODEL" }
+  | { ok: false; message: string };
+
+/**
+ * Model porannego briefingu (lekcja 9): OPENROUTER_BRIEFING_MODEL – tańszy, bo briefing powstaje codziennie.
+ * Gdy zmiennej nie ma (albo jest pusta) – model czatu z OPENROUTER_MODEL.
+ */
+export function getBriefingConfig(): BriefingConfig {
+  const base = getOpenRouterConfig();
+  if (!base.ok) return base;
+  const rawModel = process.env.OPENROUTER_BRIEFING_MODEL ?? "";
+  if (!rawModel.trim()) return { ...base, modelVar: "OPENROUTER_MODEL" };
+  if (/^["']|["']$/.test(rawModel.trim())) {
+    return {
+      ok: false,
+      message: publicMessage(`Błąd konfiguracji: OPENROUTER_BRIEFING_MODEL jest w cudzysłowie – wpisz samą nazwę. Popraw (${WHERE}).`, "CONFIG"),
+    };
+  }
+  return { ok: true, apiKey: base.apiKey, modelId: rawModel.trim(), modelVar: "OPENROUTER_BRIEFING_MODEL" };
+}
+
 /** Krótka treść błędu od OpenRoutera (bez danych wrażliwych), np. „User not found”. */
 function providerDetail(error: APICallError): string {
   let detail = "";

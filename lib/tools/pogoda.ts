@@ -47,6 +47,34 @@ export const pogoda = tool({
   },
 });
 
+/**
+ * Prognoza na dziś (czas polski) bez narzędzia agenta – dla porannego briefingu (lib/briefing.ts).
+ * Ta sama ścieżka co narzędzie: geokodowanie → Open-Meteo → pogodaNaDzien.
+ */
+export async function pogodaDzis(miasto: string | { nazwa: string; latitude: number; longitude: number }) {
+  const pobrano = teraz();
+  const pobranoISO = new Date().toISOString();
+  // Współrzędne podane wprost pomijają geokodowanie (nazwa miasta bywa niejednoznaczna).
+  const miejsce: Miejsce =
+    typeof miasto === "string"
+      ? await geokoduj(miasto)
+      : { ok: true, lokalizacja: miasto.nazwa, latitude: miasto.latitude, longitude: miasto.longitude };
+  if (!miejsce.ok) return { ok: false as const, blad: miejsce.blad, zrodlo: ZRODLO, pobrano, pobranoISO };
+  const data = new Date().toLocaleDateString("sv-SE", { timeZone: TIMEZONE }); // RRRR-MM-DD
+  const res = await getJson(`${FORECAST}?${parametryPrognozy(miejsce, data)}`);
+  if (!res.ok) return { ok: false as const, blad: NIE_ODPOWIADA, zrodlo: ZRODLO, pobrano, pobranoISO };
+  return {
+    ok: true as const,
+    lokalizacja: miejsce.lokalizacja,
+    /** Dzień, którego dotyczy prognoza (czas polski). */
+    dataDanych: data,
+    prognoza: pogodaNaDzien(res.data, data),
+    zrodlo: ZRODLO,
+    pobrano,
+    pobranoISO,
+  };
+}
+
 type Miejsce = { ok: true; lokalizacja: string; latitude: number; longitude: number } | { ok: false; blad: string };
 
 /** Miasto → współrzędne i czytelna nazwa („Gdańsk, Pomorskie, Polska”). */
