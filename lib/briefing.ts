@@ -273,7 +273,9 @@ function liniaDanych(z: ZrodloDanych): string[] {
 
 function cena(v: number | null) {
   if (v === null) return "brak danych";
-  return v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: v >= 1000 ? 0 : v >= 1 ? 2 : 4 });
+  // Minimum nie może przekraczać maksimum (inaczej RangeError): duże ceny bez groszy, małe z 2–4 miejscami.
+  const [min, max] = v >= 1000 ? [0, 0] : v >= 1 ? [2, 2] : [2, 4];
+  return v.toLocaleString("pl-PL", { minimumFractionDigits: min, maximumFractionDigits: max });
 }
 
 function liczba(v: unknown, cyfry = 0) {
