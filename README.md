@@ -97,7 +97,7 @@ Nad odpowiedzią czat pokazuje etykiety użytych narzędzi, pod odpowiedzią —
 | 🌐 przeliczanie czasu | `przeliczCzas` — godzina lub przedział z miejsca A na czas lokalny w miejscach B…N (miasto, „miasto, kraj”, kraj, strefa IANA), z czasem letnim i zmianą dnia | Open-Meteo (geocoding) + baza stref IANA |
 | 📅 dni robocze | `dniRobocze` — data ± N dni roboczych albo liczba dni roboczych między datami (bez weekendów i świąt kraju) | Nager.Date |
 | 🏢 firma | `firma` — dane firmy po NIP / REGON / rachunku: nazwa, status VAT, adres, KRS | Biała lista podatników VAT (wl-api.mf.gov.pl) |
-| 📝 notatki | `notatki` — zapisz / pokaż (pamięć serwera, znika po restarcie) | – |
+| 📝 notatki | `notatki` — zapisz / pokaż (tabela `notes` w Supabase, każde konto widzi tylko swoje – RLS) | – |
 | 🩺 diagnostyka | `diagnostyka` — model, lista narzędzi, limit kroków, zmienne środowiskowe tylko tak/nie | – |
 | 🦎🪙 kursKrypto | `kursKrypto` — symbol, nazwa lub id kryptowaluty → cena w PLN i USD, zmiana 24 h | CoinGecko (publiczne API bez klucza; opcjonalnie `COINGECKO_DEMO_API_KEY`) |
 | 🎨 generowanie obrazu | `generujObraz` — opis (≤ 500 znaków) → obraz w czacie; model dostaje tylko „obraz wygenerowany” (`toModelOutput`); maks. 1 obraz na odpowiedź | `OPENROUTER_IMAGE_MODEL` (wspólne `lib/image-gen.ts`) |

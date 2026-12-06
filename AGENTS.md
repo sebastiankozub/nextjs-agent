@@ -33,6 +33,10 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
      `proxy.ts` nie przekierowuje `/api/*` na /login (automat nie ma ciasteczek).
   Agent niczego nie wysyła na zewnątrz – wyniki to wpisy w `briefings`, które czyta człowiek.
 - Podpis odpowiedzi asystenta: `lib/reply-signature.ts` (klucz wyprowadzony z `SUPABASE_SECRET_KEY`).
+- **Dane użytkownika nie żyją w pamięci serwera** (lekcja 10). Notatki agenta: tabela `notes` (`lib/notes.ts`,
+  narzędzie `lib/tools/notatki.ts`) – zapis i odczyt klientem zalogowanej osoby `getUserDb()`, nigdy kluczem secret.
+  Czyje to dane, ustala sesja sprawdzona na serwerze, nie model (narzędzia nie przyjmują identyfikatora użytkownika).
+  Żadnych `globalThis`/zmiennych modułu na dane użytkowników – na Vercelu są wspólne dla wszystkich kont.
 - RLS na wszystkich tabelach zostaje włączony. Polityki „tylko własne wiersze” (`user_id = auth.uid()`) dla roli
   `authenticated`; `user_id` wpisuje baza – nigdy nie przyjmujemy go z przeglądarki ani od modelu. Brak polityk dla `anon`.
 - Instrukcje agenta żyją tylko na serwerze (`lib/instructions.ts`).

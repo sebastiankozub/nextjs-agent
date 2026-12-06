@@ -1,39 +1,37 @@
 import { tool } from "ai";
 import { z } from "zod";
+import { addNote, listNotes, NOTE_MAX } from "../notes";
 import { teraz } from "./http";
 
-// Na razie w pamięci procesu – znikają po restarcie serwera (bazę danych dodamy na lekcji 5).
-// globalThis: przeżywa przeładowanie modułu w trybie dev. Na Vercelu każda instancja ma własną pamięć.
+// Lekcja 10: notatki w tabeli notes (Supabase, RLS) – każde konto widzi tylko swoje.
+// Nic nie trzymamy w pamięci serwera. Czyje to notatki, ustala sesja (getUserDb), nie model –
+// narzędzie nie przyjmuje żadnego identyfikatora użytkownika.
 
-type Notatka = { id: number; tresc: string; zapisano: string };
-const MAX_NOTATEK = 50;
-const store = globalThis as unknown as { __studioNovaNotatki?: Notatka[]; __studioNovaNotatkiId?: number };
-const notatkiStore = (store.__studioNovaNotatki ??= []);
+const czasPolski = (iso: string) => new Date(iso).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
 
 export const notatki = tool({
   description:
-    "Zapisuje notatkę użytkownika albo pokazuje wszystkie zapisane notatki. " +
+    "Zapisuje notatkę użytkownika albo pokazuje jego zapisane notatki. " +
     "Użyj, gdy użytkownik prosi „zapisz / zanotuj / zapamiętaj …” (akcja zapisz) albo „pokaż moje notatki” (akcja pokaz). " +
-    "Notatki są w pamięci serwera i znikają po jego restarcie.",
+    "Notatki są trwałe i widzi je tylko zalogowany użytkownik.",
   inputSchema: z.object({
     akcja: z.enum(["zapisz", "pokaz"]),
-    tresc: z.string().min(1).max(500).optional().describe("Treść notatki – wymagana przy akcji zapisz"),
+    tresc: z.string().min(1).max(NOTE_MAX).optional().describe("Treść notatki – wymagana przy akcji zapisz"),
   }),
   execute: async ({ akcja, tresc }) => {
     const pobrano = teraz();
     if (akcja === "zapisz") {
       if (!tresc?.trim()) return { blad: "Podaj treść notatki do zapisania.", pobrano };
-      store.__studioNovaNotatkiId = (store.__studioNovaNotatkiId ?? 0) + 1;
-      const notatka = { id: store.__studioNovaNotatkiId, tresc: tresc.trim(), zapisano: pobrano };
-      notatkiStore.push(notatka);
-      if (notatkiStore.length > MAX_NOTATEK) notatkiStore.shift();
-      return { zapisano: notatka, liczbaNotatek: notatkiStore.length, pobrano };
+      const saved = await addNote(tresc);
+      if (!saved.ok) return { blad: saved.error, pobrano };
+      return { zapisano: { id: saved.value.id, tresc: saved.value.content, zapisano: czasPolski(saved.value.createdAt) }, pobrano };
     }
+    const notes = await listNotes();
+    if (!notes.ok) return { blad: notes.error, pobrano };
     return {
-      liczbaNotatek: notatkiStore.length,
-      notatki: notatkiStore.map((n) => ({ ...n })),
-      ...(notatkiStore.length === 0 ? { uwaga: "Brak zapisanych notatek." } : {}),
-      uwagaTechniczna: "Notatki są w pamięci serwera – znikają po restarcie.",
+      liczbaNotatek: notes.value.length,
+      notatki: notes.value.map((n) => ({ id: n.id, tresc: n.content, zapisano: czasPolski(n.createdAt) })),
+      ...(notes.value.length === 0 ? { uwaga: "Brak zapisanych notatek." } : {}),
       pobrano,
     };
   },
