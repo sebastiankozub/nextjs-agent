@@ -1368,3 +1368,36 @@ button.stop:hover:not(:disabled) {
 .mission-run-date { flex: none; font-size: 0.82rem; color: var(--muted); font-family: var(--font-mono); }
 .mission-run-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mission-saved { margin: 0; }
+
+/* Lekcja 9: strona /briefings – lista wpisów z rozwijaną treścią */
+.briefings { max-width: 860px; }
+.briefing-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.briefing-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--field) 88%, transparent);
+}
+.briefing-item summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.briefing-item summary::-webkit-details-marker { display: none; }
+.briefing-item summary:hover, .briefing-item summary:focus-visible { background: var(--accent-soft); border-radius: var(--radius); }
+.briefing-time { font-weight: 600; margin-right: auto; }
+.briefing-item[open] summary { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+.briefing-trigger.trigger-cron { color: var(--accent-text); }
+.briefing-content {
+  margin: 0;
+  padding: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.briefing-content a { color: var(--accent-text); }

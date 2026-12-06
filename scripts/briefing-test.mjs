@@ -70,7 +70,12 @@ if (!body.ok) {
   console.error(`Błąd (nic nie zapisano): ${body.message}`);
   process.exit(1);
 }
+if (body.powtorka) {
+  console.log(`Powtórka: ${body.message}`);
+  process.exit(0);
+}
 const opis = { ok: "wszystkie źródła odpowiedziały", "częściowy": "część źródeł nie odpowiedziała", "błąd": "żadne źródło nie odpowiedziało – model nie był wywoływany" };
-console.log(`Briefing zapisany (id ${body.id}, wyzwalacz: ${body.trigger}, status: ${body.status} – ${opis[body.status] ?? "?"}).\n`);
-console.log(body.content);
+console.log(`Briefing zapisany (id ${body.id}, wyzwalacz: ${body.trigger}, status: ${body.status} – ${opis[body.status] ?? "?"}, ${body.godzina}).`);
+if (Array.isArray(body.braki) && body.braki.length) console.log(`Braki: ${body.braki.length}`);
+if (body.content) console.log(`\n${body.content}`);
 if (body.status === "błąd") process.exit(1);

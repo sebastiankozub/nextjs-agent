@@ -14,6 +14,7 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { BRIEFING_KRYPTO_LICZBA, BRIEFING_MIEJSCE, BRIEFING_SEKCJE_AI, BRIEFING_WALUTY } from "./briefing-config";
 import { describeProviderError, getBriefingConfig, publicMessage } from "./openrouter-config";
+import { findTodaysCronBriefing, saveBriefing, type BriefingStatus, type BriefingTrigger } from "./briefings-store";
 import { DB_NOT_CONFIGURED, getSupabase } from "./supabase";
 import { TIMEZONE } from "./tools/http";
 import { topKrypto } from "./tools/krypto";
@@ -22,8 +23,7 @@ import { PRASOWKA_TEMAT, pobierzPrasowke, type Wiadomosc } from "./tools/prasowk
 import { znajdzKursNbp } from "./tools/waluty";
 import { searchWeb } from "./web-search";
 
-export type BriefingTrigger = "ręcznie" | "cron" | "webhook";
-export type BriefingStatus = "ok" | "częściowy" | "błąd";
+export type { BriefingStatus, BriefingTrigger } from "./briefings-store";
 
 /** Limity czasu: dane + wyszukiwania (równolegle) i odpowiedź modelu razem poniżej maxDuration = 90 s endpointu. */
 const SEARCH_TIMEOUT_MS = 40_000;
@@ -33,6 +33,8 @@ const WYSZUKIWANIE = "wyszukiwanie w internecie przez model (Google, OpenRouter)
 
 export type BriefingResult =
   | { ok: true; id: number; createdAt: string; trigger: BriefingTrigger; status: BriefingStatus; content: string; braki: string[] }
+  // Harmonogram wywołał endpoint drugi raz tego samego dnia – briefing z crona już istnieje, nowego nie tworzymy.
+  | { ok: true; powtorka: true; id: number; createdAt: string; trigger: BriefingTrigger; status: string }
   | { ok: false; kind: "config" | "model" | "db"; message: string };
 
 type Typ = "pogoda" | "kurs" | "krypto" | "prasowka" | "ai";
@@ -68,10 +70,20 @@ export async function createMorningBriefing(trigger: BriefingTrigger = "ręcznie
   const db = getSupabase();
   if (!db) return { ok: false, kind: "config", message: publicMessage(DB_NOT_CONFIGURED, "CONFIG") };
 
+  // Ochrona przed dublem: briefing z crona na dziś już jest → nie pobieramy danych, nie wołamy modelu.
+  // Wywołania ręczne zawsze tworzą nowy briefing.
+  if (trigger === "cron") {
+    const istnieje = await findTodaysCronBriefing(db);
+    if (istnieje) return { ok: true, powtorka: true, id: istnieje.id, createdAt: istnieje.createdAt, trigger, status: istnieje.status };
+  }
+
   const openrouter = createOpenRouter({ apiKey: config.apiKey });
   const searchSignal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
   const dzisISO = new Date().toLocaleDateString("sv-SE", { timeZone: TIMEZONE });
   const dzis = new Date().toLocaleDateString("pl-PL", { timeZone: TIMEZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const godzina = new Date().toLocaleTimeString("pl-PL", { timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit" });
+  // Czas w bazie to UTC (created_at); w treści i na ekranie pokazujemy czas polski z dopiskiem strefy.
+  const naglowek = `Poranny briefing – ${dzis}, godz. ${godzina} (czas polski)`;
 
   // 1. Dane – równolegle, każde źródło osobno (awaria jednego nie zatrzymuje reszty).
   const [pogoda, prasowka, kursy, krypto, sekcjeAi] = await Promise.all([
@@ -150,7 +162,7 @@ export async function createMorningBriefing(trigger: BriefingTrigger = "ręcznie
   // 3. Żadne źródło nie odpowiedziało → wiersz „błąd” z przyczyną, bez wywoływania modelu.
   if (zrodla.every((z) => !z.ok)) {
     const content = [
-      `Poranny briefing – ${dzis}`,
+      naglowek,
       "",
       "Briefing nie powstał: nie odpowiedziało żadne źródło danych. Model nie był wywoływany.",
       "",
@@ -196,7 +208,7 @@ export async function createMorningBriefing(trigger: BriefingTrigger = "ręcznie
 
   // 6. Treść: wyraźnie oddzielone podsumowanie modelu, dane ze źródeł, prasówka i sekcje AI (z linkami z wyszukiwarki).
   const content = [
-    `Poranny briefing – ${dzis}${status === "częściowy" ? " (częściowy)" : ""}`,
+    `${naglowek}${status === "częściowy" ? " – częściowy" : ""}`,
     "",
     `Podsumowanie (model ${config.modelId}, tylko na podstawie danych poniżej):`,
     podsumowanie,
@@ -234,18 +246,9 @@ async function zapisz(
   content: string,
   sources: { dane: ZrodloDanych[]; podsumowanie: { tekst: string; model: string; wygenerowanoISO: string } | null; braki: string[] },
 ): Promise<BriefingResult> {
-  const { data, error } = await db.from("briefings").insert({ content, status, trigger_type: trigger, sources }).select("id, created_at").single();
-  if (error || !data) {
-    return {
-      ok: false,
-      kind: "db",
-      message: publicMessage(
-        `Nie udało się zapisać briefingu w tabeli briefings: ${error?.message ?? "brak odpowiedzi bazy"}. Sprawdź, czy tabela istnieje (lekcja 9, W1, część A).`,
-        "DB",
-      ),
-    };
-  }
-  return { ok: true, id: data.id, createdAt: data.created_at, trigger, status, content, braki: sources.braki };
+  const saved = await saveBriefing(db, { content, status, trigger, sources });
+  if (!saved.ok) return { ok: false, kind: "db", message: saved.message };
+  return { ok: true, id: saved.id, createdAt: saved.createdAt, trigger, status, content, braki: sources.braki };
 }
 
 /** Linie danych (po jednej na punkt): wartość + źródło + dzień danych + godzina pobrania. */
