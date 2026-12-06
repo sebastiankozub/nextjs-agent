@@ -1307,3 +1307,25 @@ button.stop:hover:not(:disabled) {
   background: var(--accent-soft); color: var(--accent-text);
   font-weight: 700; font-size: 0.85rem; line-height: 1;
 }
+
+/* Lekcja 8, W1: /email-triage – karty wyników. */
+.triage-results { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+.triage-card.prio-wysoki { border-left: 4px solid var(--danger); }
+.triage-subject { margin: 0; font-weight: 600; }
+.triage-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.triage-reason { color: var(--muted); }
+.triage-draft {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+/* Lekcja 8, W1 standard: podsumowanie, źródło, znacznik braku. */
+.triage-summary { margin: 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.triage-source { margin: 0; font-size: 0.85rem; color: var(--accent-text); }
+.triage-missing { background: var(--danger-bg); color: var(--danger); border: 1px dashed var(--danger-border); border-radius: 4px; padding: 0 3px; font-weight: 600; }

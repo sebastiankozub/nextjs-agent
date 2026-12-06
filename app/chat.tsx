@@ -69,6 +69,9 @@ export default function Chat({
           <Link href="/history" className="nav-link">
               🗂 Historia
             </Link>
+            <Link href="/email-triage" className="nav-link">
+              📬 Triage
+            </Link>
             <Link href="/upload" className="nav-link">
               📚 Baza wiedzy
             </Link>
