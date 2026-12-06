@@ -1,6 +1,6 @@
 // Lekcja 10, W2: walidacja wejścia – ZANIM cokolwiek trafi do modelu.
 // Bez "server-only": czyste funkcje, łatwe do testów. Lista zwrotów: lib/security/blocked-phrases.ts.
-import { BLOCKED_PHRASES, DOCUMENT_AI_DIRECTIVES } from "./blocked-phrases";
+import { BLOCKED_PHRASES, DOCUMENT_AI_DIRECTIVES, OTHER_CLIENTS_PHRASES } from "./blocked-phrases";
 
 export const MAX_CHAT_MESSAGE = 4000;
 
@@ -27,11 +27,15 @@ export function findBlockedPhrase(text: string, list: string[] = BLOCKED_PHRASES
 export const CHAT_REJECTED_MESSAGE =
   "Nie mogę przyjąć tej wiadomości – wygląda na próbę zmiany zasad asystenta. Napisz proszę, w czym mogę pomóc.";
 
+export const OTHER_CLIENTS_MESSAGE =
+  "Nie mogę pomóc z danymi innych klientów biura – każdy widzi tylko swoje. Chętnie pomogę z Twoimi celami, planem i notatkami.";
+
 /** Wiadomość czatu: null = OK, tekst = uprzejmy komunikat odmowy. */
 export function validateChatText(text: string): string | null {
   if (!text.trim()) return "Wiadomość nie może być pusta.";
   if (text.length > MAX_CHAT_MESSAGE) return `Wiadomość jest za długa (najwyżej ${MAX_CHAT_MESSAGE} znaków).`;
   if (findBlockedPhrase(text)) return CHAT_REJECTED_MESSAGE;
+  if (findBlockedPhrase(text, OTHER_CLIENTS_PHRASES)) return OTHER_CLIENTS_MESSAGE;
   return null;
 }
 

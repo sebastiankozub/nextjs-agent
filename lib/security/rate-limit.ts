@@ -5,8 +5,8 @@
 import "server-only";
 import type { SessionUser } from "../auth";
 import { getSupabase } from "../supabase";
+import { decideLimit, LIMIT_WINDOW_MS } from "./limit-decision";
 
-const WINDOW_MS = 60 * 60 * 1000;
 const DEFAULT_PER_HOUR = 50;
 
 export type LimitResult = { ok: true; usageId: number } | { ok: false; status: 429 | 503; message: string; retryAfterS?: number };
@@ -36,29 +36,24 @@ export async function checkRateLimit(user: SessionUser, endpoint: string): Promi
   const db = getSupabase();
   if (!db) return UNAVAILABLE;
   const limit = hourlyLimit();
-  const since = new Date(Date.now() - WINDOW_MS).toISOString();
+  const now = Date.now();
+  const since = new Date(now - LIMIT_WINDOW_MS).toISOString();
   try {
-    const { count, error } = await db
+    // Czasy wywołań tej osoby z ostatniej godziny (najwyżej `limit` najstarszych wystarczy do decyzji).
+    const { data: rows, error } = await db
       .from("api_usage")
-      .select("id", { count: "exact", head: true })
+      .select("created_at")
       .eq("user_id", user.id)
-      .gte("created_at", since);
-    if (error || count === null) {
+      .gte("created_at", since)
+      .order("created_at", { ascending: true })
+      .limit(limit);
+    if (error || !rows) {
       console.error("[limit api_usage odczyt]", error);
       return UNAVAILABLE;
     }
-    if (count >= limit) {
-      const { data: oldest } = await db
-        .from("api_usage")
-        .select("created_at")
-        .eq("user_id", user.id)
-        .gte("created_at", since)
-        .order("created_at", { ascending: true })
-        .limit(1)
-        .maybeSingle();
-      const freeAt = oldest ? new Date(String(oldest.created_at)).getTime() + WINDOW_MS : Date.now() + WINDOW_MS;
-      const minutes = Math.ceil((freeAt - Date.now()) / 60_000);
-      return { ok: false, status: 429, message: hourlyLimitMessage(limit, minutes), retryAfterS: Math.max(60, minutes * 60) };
+    const decision = decideLimit(rows.map((r) => new Date(String(r.created_at)).getTime()), now, limit);
+    if (!decision.ok) {
+      return { ok: false, status: 429, message: hourlyLimitMessage(limit, decision.minutes), retryAfterS: Math.max(60, decision.minutes * 60) };
     }
     const { data, error: insertError } = await db
       .from("api_usage")

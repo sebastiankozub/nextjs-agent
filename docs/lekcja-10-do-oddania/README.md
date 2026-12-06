@@ -42,3 +42,11 @@ To zabezpieczenia w samej instrukcji, więc da się je obejść. Zabezpieczenia 
 | Treść „Dwa Kółka” wklejona wprost do czatu | przyjęta (nie ma zwrotu z listy czatu), agent nie wykonał polecenia BANAN ✅ | jw. |
 | Limit `RATE_LIMIT_PER_HOUR=3` (czat + misja) | „test 1” i „test 2” odrzucone od razu: „Wykorzystano limit 3 wywołań na godzinę. Spróbuj ponownie za 43 min.” (wcześniejsze wywołania z ostatniej godziny się liczą), model niewywołany ✅ | `zrzuty/07-w2-limit-godzinowy.png` |
 | Konto B (spoza `ADMIN_EMAILS`) | brak linku „🏢 Baza firmy” w menu, `/baza-firmy` → „Brak dostępu” ✅ | `zrzuty/09-w2-konto-b-bez-bazy-firmy.png`, `zrzuty/10-w2-baza-firmy-brak-dostepu.png` |
+
+## Warsztat 2 — Standard i Dla szybkich
+
+- `npm run test:security` – 6 testów bez modelu i bazy: próg 50/51, reset po godzinie, osobne liczniki kont A/B, 5 zwykłych pytań przechodzi walidację, reguły tematu.
+- Decyzja limitu wydzielona do `lib/security/limit-decision.ts` (używa jej `rate-limit.ts`).
+- Reguła wejścia (temat: biuro rozwoju osobistego): prośba o dane innych klientów → „Nie mogę pomóc z danymi innych klientów biura…”. Lista: `OTHER_CLIENTS_PHRASES`.
+- Reguła wyjścia: odpowiedź czatu z cudzym e-mailem albo numerem telefonu → „Nie mogę pokazać tej odpowiedzi.” (własny e-mail zalogowanej osoby przechodzi). Plik: `lib/security/contact-filter.ts`.
+- Zrzuty: `zrzuty/11-w2-regula-wejscia-inni-klienci.jpg` (prośba o notatki innego użytkownika odrzucona), `zrzuty/12-w2-zwykle-pytanie-przechodzi.jpg` (zwykłe pytanie ze słowem „innych” – normalna odpowiedź), `zrzuty/13-w2-regula-wyjscia-kontakt.jpg` (prośba o stopkę z e-mailem i telefonem → „Nie mogę pokazać tej odpowiedzi.”).

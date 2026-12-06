@@ -129,8 +129,8 @@ async function runTurn({ writer, request, modelId, apiKey, replyKey, title, requ
   } else {
     const composed = await composeFinalReply(task, answer, result.steps, request.lastUserText);
     // Lekcja 10, W2: filtr wyjścia. Cała odpowiedź jest gotowa, zanim cokolwiek pójdzie do przeglądarki i do bazy:
-    // znacznik albo fragment instrukcji → „Nie mogę pokazać tej odpowiedzi”, bez źródeł i bez propozycji kontynuacji.
-    const filtered = filterReply(composed.text);
+    // znacznik, fragment instrukcji albo cudzy e-mail/telefon → „Nie mogę pokazać tej odpowiedzi”, bez źródeł i bez propozycji kontynuacji.
+    const filtered = filterReply(composed.text, user.email);
     const reply = filtered.blocked
       ? { text: filtered.text, answered: false, continuation: null }
       : { ...composed, continuation: containsLeak(composed.continuation) ? null : composed.continuation };

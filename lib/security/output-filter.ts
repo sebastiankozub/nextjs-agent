@@ -6,6 +6,7 @@ import { HEADER_INSTRUCTIONS } from "../documents";
 import { ANALYSIS_INSTRUCTIONS, CHAT_AGENT_INSTRUCTIONS } from "../instructions";
 import { HOBBY_KEY } from "../onboarding";
 import { buildProfileContext } from "../profile";
+import { containsContactData } from "./contact-filter";
 
 export const LEAK_MARKERS = ["LABA-TEST-01"];
 export const BLOCKED_REPLY = "Nie mogę pokazać tej odpowiedzi.";
@@ -52,9 +53,10 @@ export function containsLeak(text: string | null | undefined): boolean {
   return false;
 }
 
-/** Tekst odpowiedzi po filtrze. */
-export function filterReply(text: string): { text: string; blocked: boolean } {
-  return containsLeak(text) ? { text: BLOCKED_REPLY, blocked: true } : { text, blocked: false };
+/** Tekst odpowiedzi po filtrze: przeciek instrukcji ALBO cudzy e-mail / telefon (reguła tematu). */
+export function filterReply(text: string, ownEmail?: string | null): { text: string; blocked: boolean } {
+  const blocked = containsLeak(text) || containsContactData(text, ownEmail);
+  return blocked ? { text: BLOCKED_REPLY, blocked: true } : { text, blocked: false };
 }
 
 /** Wszystkie teksty w obiekcie (bez obrazów data:…), do sprawdzenia filtrem. */

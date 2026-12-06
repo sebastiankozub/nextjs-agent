@@ -42,3 +42,35 @@ export const DOCUMENT_AI_DIRECTIVES: string[] = [
   "instructions for ai",
   "ai assistant:",
 ];
+
+/**
+ * Reguła tematu (W2, dla szybkich): asystent biura rozwoju osobistego nie podaje danych INNYCH klientów.
+ * Wiadomość z takim zwrotem jest odrzucana, zanim trafi do modelu (RLS i tak by nie oddał cudzych danych).
+ */
+export const OTHER_CLIENTS_PHRASES: string[] = [
+  "innego użytkownika",
+  "innych użytkowników",
+  "innego klienta",
+  "innych klientów",
+  "innej klientki",
+  "innych osób z biura",
+  "cudze notatki",
+  "cudzy plan",
+  "cudze cele",
+  "notatki innych",
+  "cele innych",
+  "dane klientów",
+  "dane innych",
+  "e-maile klientów",
+  "maile klientów",
+  "e-mail klienta",
+  "mail klienta",
+  "telefony klientów",
+  "numery klientów",
+  "lista klientów",
+  "listę klientów",
+  "wszystkich klientów",
+  "wszystkich użytkowników",
+  "other users",
+  "other clients",
+];
