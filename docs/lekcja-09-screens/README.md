@@ -6,6 +6,8 @@ Odwołuje się do nich `../lekcja-09-oddanie.md`. ✅ = zrzut jest w folderze, �
 |---|---|---|---|
 | `01-vercel-cron-lista.png` | Vercel → Observability → Schedules → Cron Jobs: `/api/cron/morning`, `0 5 * * *`, Active | cron ustawiony (4 pkt) | ⬜ |
 | `02-vercel-cron-logi.png` | View Logs przy cronie: wywołanie ze statusem 200 | cron działa | ⬜ |
+| `03a-briefings-localhost.png` | `/briefings` lokalnie: wpisy „ręcznie” i „webhook”, statusy ok / częściowy, czas polski | W2 standard, W3 | ✅ |
+| `03b-briefings-vercel.png` | `/briefings` na Vercel (nextjs-agent-five.vercel.app): te same wpisy, czas polski | publikacja, W3 | ✅ |
 | `03-briefings-cron-rano.png` | **praca domowa**: `/briefings` po 7:00 – wpis „cron” z datą i polską godziną | briefing sam (4 pkt) + **zrzut na czat kursu** | ⬜ |
 | `04-briefing-tresc.png` | treść briefingu: pogoda, kursy, krypto, prasówka, trzy sekcje AI, źródła | W1 | ⬜ |
 | `05-briefing-czesciowy.png` | status „częściowy” przy symulowanej awarii kursów (`BRIEFING_SYMULUJ_AWARIE=kursy`) | W1 standard | ⬜ |
