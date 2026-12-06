@@ -4,13 +4,14 @@
 //   npm run webhook:test:new                 → opinia z NOWYM numerem zdarzenia (oczekiwane: 200 i nowy wpis)
 //   npm run webhook:test:parallel            → dwa identyczne zdarzenia naraz (oczekiwane: 1 przyjęte + 1 powtórka)
 //   npm run webhook:test:zlecenie            → nowe_zlecenie z nowym numerem (własna instrukcja reakcji)
+//   npm run webhook:test:zlecenie-powtorka   → nowe_zlecenie ze STAŁYM numerem (evt-zlecenie-101): za drugim razem „To powtórka"
 //   npm run webhook:test:zlecenie-bad-data   → nowe_zlecenie bez pola zakres (oczekiwane: 400)
 //   npm run webhook:test:bad-secret          → zły sekret (oczekiwane: 401)
 //   npm run webhook:test:bad-data            → zdarzenie bez pola type (oczekiwane: 400)
 //   dopisz „prod” (npm run webhook:prod), żeby wysłać na adres z APP_URL zamiast na localhost
 const args = process.argv.slice(2);
 const PROD = args.includes("prod");
-const MODES = ["bad-secret", "bad-data", "new", "parallel", "zlecenie", "zlecenie-bad-data"];
+const MODES = ["bad-secret", "bad-data", "new", "parallel", "zlecenie", "zlecenie-powtorka", "zlecenie-bad-data"];
 const MODE = args.find((a) => MODES.includes(a)) ?? "ok";
 const PATH = "/api/webhook";
 
@@ -65,6 +66,7 @@ switch (MODE) {
   case "bad-data": { const { type, ...bez } = opinia("evt-101"); body = bez; expected = 400; break; } // bez pola type
   case "new": case "parallel": body = opinia(unikalny()); break;
   case "zlecenie": body = zlecenie(unikalny()); break;
+  case "zlecenie-powtorka": body = zlecenie("evt-zlecenie-101"); break;
   case "zlecenie-bad-data": { const z = zlecenie(unikalny()); delete z.data.zakres; body = z; expected = 400; break; }
   default: body = opinia("evt-101");
 }
