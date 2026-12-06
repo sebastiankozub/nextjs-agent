@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "testerzy:utworz": "node scripts/testerzy.mjs",
+    "testerzy:usun": "node scripts/testerzy.mjs usun",
     "test:security": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/security.test.mjs",
     "test:analysis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/analysis.test.mjs",
     "briefing:test": "node scripts/briefing-test.mjs",
