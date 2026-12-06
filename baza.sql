@@ -12,3 +12,8 @@ create table if not exists public.briefings (
 );
 alter table public.briefings enable row level security;
 grant all on table public.briefings to service_role;
+
+-- Lekcja 9, W3 (Dla szybkich): numer zdarzenia z webhooka. Baza nie przyjmie dwóch wierszy z tym samym numerem
+-- (wiersze bez event_id – briefingi z crona i ręczne – się nie wykluczają, bo NULL-e nie są równe).
+alter table public.briefings add column if not exists event_id text;
+create unique index if not exists briefings_event_id_key on public.briefings (event_id);

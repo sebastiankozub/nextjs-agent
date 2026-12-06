@@ -1,8 +1,8 @@
 import { AUTOMATION_DENIED, hasValidSecret } from "../../../lib/automation-auth";
-import { czasPolski, saveBriefing } from "../../../lib/briefings-store";
+import { claimEvent, czasPolski, finishEvent, releaseClaim } from "../../../lib/briefings-store";
 import { getBriefingConfig, publicMessage } from "../../../lib/openrouter-config";
 import { DB_NOT_CONFIGURED, getSupabase } from "../../../lib/supabase";
-import { WEBHOOK_MAX_BODY, opisBledowKsztaltu, reactToEvent, trescReakcji, webhookEventSchema } from "../../../lib/webhook";
+import { WEBHOOK_MAX_BODY, opisBledowKsztaltu, reactToEvent, sprawdzTypZdarzenia, trescReakcji, webhookEventSchema } from "../../../lib/webhook";
 
 // Lekcja 9, W3: POST /api/webhook – inny system zgłasza zdarzenie, agent zapisuje notatkę w tabeli briefings.
 // Endpoint dla automatu: zamiast zalogowanej osoby sprawdza sekret WEBHOOK_SECRET z nagłówka Authorization
@@ -29,7 +29,10 @@ export async function POST(req: Request) {
   }
   const parsed = webhookEventSchema.safeParse(body);
   if (!parsed.success) return fail("input", opisBledowKsztaltu(parsed.error), 400);
-  const event = parsed.data;
+  // Znane typy (np. nowe_zlecenie) mają własne wymagane pola w data.
+  const typed = sprawdzTypZdarzenia(parsed.data);
+  if (!typed.ok) return fail("input", typed.message, 400);
+  const event = typed.event;
 
   // 3. Konfiguracja i baza – czytelny błąd z nazwą zmiennej (bez wartości).
   const config = getBriefingConfig();
@@ -37,22 +40,42 @@ export async function POST(req: Request) {
   const db = getSupabase();
   if (!db) return fail("config", publicMessage(DB_NOT_CONFIGURED, "CONFIG"), 500);
 
-  // 4. Reakcja agenta (notatka dla człowieka) i zapis.
-  const reaction = await reactToEvent(event, config);
-  if (!reaction.ok) return fail("model", reaction.message, 502);
+  // 4. Jedno zdarzenie = jedna reakcja: rezerwujemy wiersz po event_id (unikalny indeks). Powtórka – bez modelu i bez nowego wpisu.
+  const claim = await claimEvent(db, event);
+  if (claim.kind === "error") return fail("db", claim.message, 500);
+  if (claim.kind === "duplicate") {
+    const godzina = czasPolski(claim.createdAt);
+    console.log(`[webhook] zdarzenie=${event.event_id} POWTÓRKA (wpis id ${claim.id}, status ${claim.status}, ${godzina})`);
+    return Response.json(
+      {
+        ok: true,
+        powtorka: true,
+        id: claim.id,
+        trigger: "webhook",
+        status: claim.status,
+        godzina,
+        message: `To powtórka: zdarzenie ${event.event_id} już przyjęto (wpis id ${claim.id}, ${godzina}). Nie tworzę drugiego wpisu.`,
+      },
+      { headers: NO_STORE },
+    );
+  }
 
-  const saved = await saveBriefing(db, {
+  // 5. Reakcja agenta (notatka dla człowieka). Gdy model zawiedzie – zwalniamy rezerwację, żeby można było ponowić.
+  const reaction = await reactToEvent(event, config);
+  if (!reaction.ok) {
+    await releaseClaim(db, claim.id);
+    return fail("model", reaction.message, 502);
+  }
+  const saved = await finishEvent(db, claim.id, {
     content: trescReakcji(event, reaction.tekst),
-    status: "ok",
-    trigger: "webhook",
     sources: { zdarzenie: event, model: config.modelId, wygenerowanoISO: new Date().toISOString() },
   });
   if (!saved.ok) return fail("db", saved.message, 500);
 
-  const godzina = czasPolski(saved.createdAt);
-  console.log(`[webhook] zdarzenie=${event.event_id} typ=${event.type} status=ok id=${saved.id} ${godzina}`);
+  const godzina = czasPolski(claim.createdAt);
+  console.log(`[webhook] zdarzenie=${event.event_id} typ=${event.type} status=ok id=${claim.id} ${godzina}`);
   return Response.json(
-    { ok: true, id: saved.id, trigger: "webhook", status: "ok", godzina, reakcja: reaction.tekst },
+    { ok: true, id: claim.id, trigger: "webhook", status: "ok", godzina, reakcja: reaction.tekst },
     { headers: NO_STORE },
   );
 }

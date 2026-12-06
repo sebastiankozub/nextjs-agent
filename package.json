@@ -12,7 +12,12 @@
     "webhook:test": "node scripts/webhook-test.mjs",
     "webhook:test:bad-secret": "node scripts/webhook-test.mjs bad-secret",
     "webhook:test:bad-data": "node scripts/webhook-test.mjs bad-data",
-    "webhook:prod": "node scripts/webhook-test.mjs prod"
+    "webhook:prod": "node scripts/webhook-test.mjs prod",
+    "webhook:test:new": "node scripts/webhook-test.mjs new",
+    "webhook:test:parallel": "node scripts/webhook-test.mjs parallel",
+    "webhook:test:zlecenie": "node scripts/webhook-test.mjs zlecenie",
+    "webhook:test:zlecenie-bad-data": "node scripts/webhook-test.mjs zlecenie-bad-data",
+    "test:webhook": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/webhook.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "4.0.166",

@@ -51,7 +51,7 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
 | Analiza zdjęć dokumentów (lekcja 3) | `lib/documents.ts` — **to nie jest baza wiedzy** |
 | Baza wiedzy / RAG (lekcja 6) | `lib/knowledge.ts`, strona `/upload` |
 | Poranny briefing (lekcja 9) | `lib/briefing.ts`, **ustawienia (miasto, waluty, krypto, sekcje AI): `lib/briefing-config.ts`**, prasówka RSS `lib/tools/prasowka.ts` (`PRASOWKA_TEMAT`), endpoint `app/api/cron/morning/route.ts`, test `npm run briefing:test`, SQL `baza.sql` |
-| Webhook i historia (lekcja 9) | `app/api/webhook/route.ts` + `lib/webhook.ts` (sekret `WEBHOOK_SECRET`, 401 → 400 → model), zapis/odczyt `lib/briefings-store.ts`, strona `/briefings` (`app/briefings/page.tsx`, tylko zalogowani), testy `npm run webhook:test`, `:bad-secret`, `:bad-data` |
+| Webhook i historia (lekcja 9) | `app/api/webhook/route.ts` + `lib/webhook.ts` (sekret `WEBHOOK_SECRET`, 401 → 400 → rezerwacja po `event_id` → model; typy zdarzeń z własnymi polami i instrukcją: `nowa_opinia` (ogólna), `nowe_zlecenie`), zapis/odczyt `lib/briefings-store.ts`, strona `/briefings` (`app/briefings/page.tsx`, tylko zalogowani), testy `npm run webhook:test`, `:bad-secret`, `:bad-data` |
 
 ## Baza wiedzy (RAG)
 
