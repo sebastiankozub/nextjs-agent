@@ -15,6 +15,15 @@ Odwołuje się do nich `../lekcja-08-oddanie.md`. ✅ = zrzut jest w folderze, �
 | `08-triage-szybcy-karty-3-5.jpg` | OC (sprawy osobiste, wysoki), Ścianka (hobby, średni), newsletter („Nie wymaga odpowiedzi”) | W1 🟣 | ✅ |
 | `09-nawigacja-link-triage.png` | nagłówek czatu z linkiem „📬 Triage” | W1 🟢 | ✅ |
 | `10-api-triage-401-bez-logowania.jpg` | `POST /api/triage` bez ciasteczek → HTTP 401 z komunikatem po polsku | W1 🟢 – endpoint tylko dla zalogowanych | ✅ |
-| `11-…` | W2: raport ze źródłami | W2 | ⬜ |
-| `12-…` | W2: tabela trzech firm z rekomendacją | W2 | ⬜ |
-| `13-…` | W3: własna misja – wejście, wynik, poprawka po kontroli | W3 / praca domowa | ⬜ |
+| `11-misja-raport-agent-pracuje.jpg` | `/misje`: misja „Raport”, temat z lekcji, „Agent pracuje…”, przycisk zablokowany | W2 krok A | ✅ |
+| `12-misja-raport-wynik.jpg` | raport: Podsumowanie, Najważniejsze informacje, Wnioski | W2 krok A, kryterium raport | ✅ |
+| `13-misja-raport-zrodla.jpg` | sekcja Źródła – klikalne linki z wyszukiwania (29 stron) | W2 krok A, kryterium raport | ✅ |
+| `14-misja-porownanie-formularz.jpg` | „Porównanie trzech firm”: Duolingo / Babbel / Busuu + 3 kryteria, „Agent pracuje…” | W2 krok B | ✅ |
+| `15-misja-porownanie-tabela-zrodla.jpg` | tabela (firmy w kolumnach, kryteria w wierszach), rekomendacja, źródła osobno dla każdej firmy | W2 krok B, kryterium porównanie | ✅ |
+| `16-raport-std-fakty-z-numerami.jpg` | raport 🔵: Podsumowanie, Fakty z [n], Czego nie udało się ustalić, Wnioski | W2 🔵 | ✅ |
+| `17-raport-std-zrodla-data.jpg` | ponumerowane Źródła [1]–[4], Pozostałe przejrzane strony, „🕒 Misja wykonana: …” | W2 🔵 | ✅ |
+| `18-porownanie-std-brak-danych-warunek.png` | ostatni wiersz „brak danych” ×3 (reguła liczbowa), komunikat serwera, wyróżniona rekomendacja „najlepszy wybór, jeśli zależy Ci na…” | W2 🔵 | ✅ |
+| `19-porownanie-std-data-wykonania.png` | data i godzina pod wynikiem porównania (lista źródeł z nazwiskami osób pominięta) | W2 🔵 | ✅ |
+| `20-porownanie-szybcy-maly-budzet.png` | „Dla kogo: dla trzyosobowego biura z małym budżetem” → Duolingo z odniesieniem do opisu | W2 🟣 | ✅ |
+| `21-porownanie-szybcy-cena-nie-gra-roli.png` | opis przeciwny („cena nie gra roli…”) → „Nie ma podstaw do rekomendacji” (brak kryterium o metodzie) | W2 🟣 | ✅ |
+| `22-…` | W3: własna misja – wejście, wynik, poprawka po kontroli | W3 / praca domowa | ⬜ |

@@ -18,7 +18,7 @@ który poziom zrobiłem w każdym warsztacie.
 - Stan wyjściowy (po lekcji 7): [e0bfdcb](https://github.com/sebastiankozub/nextjs-agent/commit/e0bfdcb)
 - W1 🟢🔵 – triage `/email-triage`, baza wiedzy, `[DO UZUPEŁNIENIA]`, sortowanie: [3570fae](https://github.com/sebastiankozub/nextjs-agent/commit/3570fae)
 - W1 🟣 – triage pod skrzynkę osobistego asystenta: [b4b3252](https://github.com/sebastiankozub/nextjs-agent/commit/b4b3252)
-- W2 – raport i porównanie trzech firm: ⬜
+- W2 🟢🔵🟣 – `/misje`, rejestr misji, „Raport”, „Porównanie trzech firm”, „Dla kogo”: [7997f4d](https://github.com/sebastiankozub/nextjs-agent/commit/7997f4d)
 - W3 – własna misja: ⬜
 
 ## 2. Kryteria oceny → dowody
@@ -26,13 +26,13 @@ który poziom zrobiłem w każdym warsztacie.
 | Kryterium | Pkt | Dowód | Stan |
 |---|---|---|---|
 | Triage: kategorie, priorytety i szkice | 3 | `lekcja-08-screens/02`–`06`, wyniki w `lekcja-08-w1-triage.md`, 401: `10` | ✅ |
-| Raport ze źródłami | 3 | ⬜ | ⬜ |
-| Porównanie trzech firm z rekomendacją | 3 | ⬜ | ⬜ |
+| Raport ze źródłami | 3 | `lekcja-08-screens/11`–`13`, `lekcja-08-w2-misje.md` | ✅ |
+| Porównanie trzech firm z rekomendacją | 3 | `lekcja-08-screens/14`–`15`, `lekcja-08-w2-misje.md` | ✅ |
 | Własna działająca misja | 4 | ⬜ | ⬜ |
 | Opis ograniczenia | 1 | sekcja 5 niżej (uzupełnię po W2/W3) | 🟡 |
 | Zrzut na czacie kursu | – | link do wpisu: ____ | ⬜ |
 
-**Poziomy:** W1 🟣 (minimum + baza wiedzy i kolejność od najpilniejszego + własne kategorie i trudny mail), W2 ⬜, W3 ⬜.
+**Poziomy:** W1 🟣 (minimum + baza wiedzy i kolejność od najpilniejszego + własne kategorie i trudny mail), W2 🟣 (raport z faktami [n] i „czego nie ustalono”, rekomendacja z warunkiem, „brak danych” wymuszone przez serwer, data wykonania; „Dla kogo wybieramy”, „Kopiuj jako tekst”, eksperyment powtarzalności), W3 ⬜.
 
 ## 3. Co zmieniłem (krótko) – W1 triage
 
@@ -86,7 +86,25 @@ z „Cennika 2026”. Jan: 490 zł netto/mies. + zawartość pakietu, **📎 Źr
 
 Moja ocena przed uruchomieniem vs agent: **__ z 5** (niezgodność: ____).
 
-### W2 – raport i porównanie: ⬜
+### W2 krok A – raport (`11`–`13`)
+Temat z lekcji → 4 sekcje w kolejności, 5 faktów, 2 wnioski, **29 prawdziwych linków** (25 domen) – linki składa serwer
+z wyników wyszukiwania. 401 bez logowania. Szczegóły: `lekcja-08-w2-misje.md`.
+
+### W2 🔵 – fakty z numerami, rekomendacja z warunkiem (`16`–`19`)
+Raport: każdy fakt z [n], źródła ponumerowane (tylko użyte) + pozostałe przejrzane, sekcja „Czego nie udało się ustalić”.
+Porównanie z „liczba pracowników biura w Krakowie”: model 3 razy wpisał zero / „brak biura” mimo instrukcji – dopiero
+kontrola serwera (cytat-dowód ze streszczenia + zakaz samodzielnego „0” + kryterium liczbowe wymaga liczby) dała **brak danych ×3**. Szczegóły i tabela prób:
+`lekcja-08-w2-misje.md`.
+
+### W2 🟣 – „dla kogo” i powtarzalność (`20`–`21`)
+2× „dla trzyosobowego biura z małym budżetem” → Duolingo oba razy, ale ceny Busuu różne (56,99 vs 34,99–56,99 zł).
+Opis przeciwny („cena nie gra roli, liczy się metoda nauki do rozmów w pracy”) → „Nie ma podstaw do rekomendacji”:
+kryteria tabeli nie mówią nic o metodzie. Zdanie na czat: tabeli nie ufam bez źródeł – liczby zmieniają się między
+uruchomieniami; porządkuje temat, decyzję trzeba sprawdzić w źródłach.
+
+### W2 krok B – porównanie (`14`–`15`)
+Duolingo / Babbel / Busuu, 3 kryteria → tabela 3×3 bez braków, rekomendacja Duolingo z uzasadnieniem, po 5 źródeł
+na firmę. Tabela z wyniku w ustalonych polach sprawdzonego na serwerze (te same kryteria, ta sama kolejność).
 ### W3 – własna misja: ⬜
 
 ## 5. Ograniczenia (opis)
@@ -98,7 +116,16 @@ Moja ocena przed uruchomieniem vs agent: **__ z 5** (niezgodność: ____).
 - **Kontrola kwot jest prosta** (szuka „… zł/PLN”); nie wyłapie zmyślonego terminu albo procentu.
 - **Szkic odpowiada nawet na maile automatyczne** (przypomnienie o OC) – właściwszy byłby wynik „do zrobienia”.
 - Wklejone maile – brak podłączonej skrzynki (świadomie: najpierw zaufanie do wyniku, potem dostęp do poczty).
-- ⬜ (W2/W3 – ograniczenia wyszukiwania w internecie i własnej misji)
+- **Model zgaduje mimo instrukcji.** W porównaniu „liczba pracowników biura w Krakowie” 3 próby z rzędu dały zero albo
+  „brak biura”, choć instrukcja zabraniała. Dopiero kontrola na serwerze (cytat-dowód + zakaz „0” + liczba przy kryterium liczbowym) wymusiła „brak danych”.
+- **Streszczenie wyszukiwarki to też tekst modelu** – potrafi twierdzić „firma nie ma biura w Krakowie” bez wskazania strony;
+  dowód sprawdzam względem streszczenia, nie treści strony.
+- **Wyniki różnią się między uruchomieniami** (ceny Busuu 56,99 zł vs 43,49 zł) – tabela to migawka z daty wykonania.
+- **Czas:** raport z fragmentami źródeł ~71 s (ponad minutę z lekcji); porównanie ~50–60 s. Przy 5 kryteriach
+  wyszukiwanie dla jednej firmy przekroczyło 45 s – limit podniesiony do 55 s; nieudane wyszukiwanie = kolumna „brak danych”
+  z notką przy tabeli.
+- ⬜ (W3 – ograniczenia własnej misji)
 
-## 6. Zrzuty
-Lista: `lekcja-08-screens/README.md`.
+## 6. Zrzuty i opisy
+Zrzuty: `lekcja-08-screens/README.md`.
+Przepływy agentów (czat, triage, raport, porównanie) ze schematami: `lekcja-08-przeplywy-agentow.md`.
