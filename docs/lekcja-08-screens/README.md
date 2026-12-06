@@ -1,0 +1,20 @@
+# Lekcja 8 – zrzuty do oddania
+
+Odwołuje się do nich `../lekcja-08-oddanie.md`. ✅ = zrzut jest w folderze, ⬜ = do zrobienia.
+
+| Plik | Co widać | Do czego | Stan |
+|---|---|---|---|
+| `00-przed-czat-1.jpg`, `00-przed-czat-2.jpg` | zwykły czat: „Posortuj te maile i napisz odpowiedzi” – jeden blok tekstu, kategorie po angielsku | eksperyment „przed” | ✅ |
+| `01-triage-sortuje.jpg` | „Agent sortuje…”, przycisk zablokowany, wykryto 5/10 | W1 🟢 | ✅ |
+| `02-triage-karty-1-2.jpg` | karty Marta (oferta i ceny, średni) i Tomasz (problem techniczny, wysoki) | W1 🟢, kryterium triage | ✅ |
+| `03-triage-karty-3-5-kopiuj.jpg` | Abakus (nie potwierdza przelewu, „✓ Skopiowano”), Olek (dopytuje), Irena (reklamacja, wysoki) | W1 🟢 | ✅ |
+| `04-triage-std-podsumowanie.jpg` | podsumowanie wysoki 2 · średni 3 · niski 1, karty od najpilniejszych | W1 🔵 | ✅ |
+| `05-triage-std-do-uzupelnienia.jpg` | Marta: czerwony znacznik `[DO UZUPEŁNIENIA: cena warsztatów ceramiki…]` | W1 🔵 | ✅ |
+| `06-triage-std-zrodlo-cennik.jpg` | Jan Kruk: 490 zł netto, „📎 Źródło: Cennik 2026”, „📎 Źródło: FAQ” | W1 🔵 | ✅ |
+| `07-triage-szybcy-karty-1-2.jpg` | mój temat: Anna (praca, wysoki), Robert (firma, wysoki – ukryta awaria) | W1 🟣 | ✅ |
+| `08-triage-szybcy-karty-3-5.jpg` | OC (sprawy osobiste, wysoki), Ścianka (hobby, średni), newsletter („Nie wymaga odpowiedzi”) | W1 🟣 | ✅ |
+| `09-nawigacja-link-triage.png` | nagłówek czatu z linkiem „📬 Triage” | W1 🟢 | ✅ |
+| `10-api-triage-401-bez-logowania.jpg` | `POST /api/triage` bez ciasteczek → HTTP 401 z komunikatem po polsku | W1 🟢 – endpoint tylko dla zalogowanych | ✅ |
+| `11-…` | W2: raport ze źródłami | W2 | ⬜ |
+| `12-…` | W2: tabela trzech firm z rekomendacją | W2 | ⬜ |
+| `13-…` | W3: własna misja – wejście, wynik, poprawka po kontroli | W3 / praca domowa | ⬜ |

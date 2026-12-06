@@ -72,3 +72,41 @@ Podsumowanie: 🔴 wysoki: 2 · 🟡 średni: 3 · 🟢 niski: 1
 | 6 | nr 4 Olek | niski | dopytuje ✅ |
 
 Przy tym samym priorytecie (średni) zachowana kolejność maili: 1 → 3 → 6 ✅
+
+---
+
+# W1 🟣 Dla szybkich – triage na moim temacie (osobisty asystent)
+
+Zrzuty: `07-triage-szybcy-karty-1-2.jpg`, `08-triage-szybcy-karty-3-5.jpg`.
+
+## Prompt (uzupełniony)
+Kategorie: praca / firma i zlecenia / hobby i nauka / sprawy osobiste i urzędowe / newslettery i reklamy.
+Wysoki: ktoś czeka z terminem dziś/jutro, klient zgłasza awarię/blokadę w czymś, co mu wdrożyłem, termin płatności
+lub urzędowy grozi karą. Niski: newsletter, reklama, promocja, zaproszenie bez terminu i bez oczekiwanej odpowiedzi.
+Szkic w pierwszej osobie, podpis „Sebastian”; newsletter/reklama → jedno zdanie „Nie wymaga odpowiedzi – …”.
+
+## Zmiany
+- `lib/triage-shared.ts`: nowe `TRIAGE_CATEGORIES`.
+- `lib/triage.ts`: instrukcja osobistego asystenta (kategorie z opisem, „liczy się sedno sprawy, nie pierwsze zdanie”,
+  priorytety, ton do nadawcy, 1. osoba), podpis „Sebastian”; walidacja: „Nie wymaga odpowiedzi” tylko przy kategorii
+  „newslettery i reklamy”, w pozostałych podpis wymagany. Baza wiedzy, znacznik i kontrola kwot bez zmian.
+
+## Wynik (5 wymyślonych maili; mail 2 = trudny: pytanie o wycenę z ukrytą awarią)
+Podsumowanie: 🔴 wysoki: 3 · 🟡 średni: 1 · 🟢 niski: 1
+
+| Karta | Mail | Kategoria | Priorytet | Uzasadnienie / szkic (skrót) |
+|---|---|---|---|---|
+| 1 | nr 1 Anna – review jutro 9:00 | praca | wysoki | ADR potrzebny dziś; „Cześć Ania… [DO UZUPEŁNIENIA: godzina przesłania ADR]” |
+| 2 | nr 2 Robert – wycena PDF + logowanie | firma i zlecenia | **wysoki** | wychwycił awarię; najpierw logowanie, wycena jako [DO UZUPEŁNIENIA] ✅ |
+| 3 | nr 4 OC wygasa 15.12 | sprawy osobiste i urzędowe | wysoki | brak OC grozi karą (wg mojej reguły) |
+| 4 | nr 3 Ścianka – grafik od stycznia | hobby i nauka | średni | termin 20.12 to nie dziś/jutro; decyzja jako [DO UZUPEŁNIENIA] |
+| 5 | nr 5 AI Academy -30% | newslettery i reklamy | niski | „Nie wymaga odpowiedzi – to masowa promocja kursów.” |
+
+Moja ocena przed uruchomieniem: _do wpisania_ → zgodność: _x z 5_.
+
+## Obserwacje
+- Trudny mail rozpoznany poprawnie – priorytet z ukrytej awarii, nie z „pytania o wycenę”.
+- OC: szkic odpowiada na automatyczne przypomnienie – właściwie „nie wymaga odpowiedzi, tylko działania”;
+  do rozważenia trzecia ścieżka: „Do zrobienia: …” zamiast szkicu. „będę się kontaktować” – niezręczne.
+- OC 15.12 = 9 dni → wysoki tylko dzięki regule „grozi karą”; można doprecyzować „termin w ciągu 7 dni”.
+- Baza wiedzy nie ma dokumentów osobistych → znaczniki zamiast zgadywania (oczekiwane).

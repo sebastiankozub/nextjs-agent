@@ -1,0 +1,104 @@
+# Lekcja 8 – do oddania (Agent wykonuje misje – scenariusze biznesowe)
+
+**Termin: 10 grudnia 2026, 23:59. Punkty: 14 (zadanie).**
+Stan: **W1 zrobiony (🟢 + 🔵 + 🟣)**, W2 i W3 – w trakcie (sekcje ⬜ uzupełnię po warsztatach).
+
+## Treść zadania
+
+**Zadanie 8 – Misja biznesowa:** przetestuj triage pięciu fikcyjnych maili, raport ze źródłami i porównanie trzech
+firm. Następnie zbuduj własną misję z celem, narzędziami i formatem wyniku. Nie wysyłaj prawdziwych wiadomości.
+Do oddania: link do kodu lub commita, wynik testu (opis, zrzut lub nagranie) i krótki opis zmian.
+
+**Na zajęciach:** jeden zrzut na czat kursu – wynik własnej misji (albo triage / raportu) – i jedno zdanie,
+który poziom zrobiłem w każdym warsztacie.
+
+## 1. Link do kodu / commitów
+
+- Repozytorium: https://github.com/sebastiankozub/nextjs-agent (gałąź `main`)
+- Stan wyjściowy (po lekcji 7): [e0bfdcb](https://github.com/sebastiankozub/nextjs-agent/commit/e0bfdcb)
+- W1 🟢🔵 – triage `/email-triage`, baza wiedzy, `[DO UZUPEŁNIENIA]`, sortowanie: [3570fae](https://github.com/sebastiankozub/nextjs-agent/commit/3570fae)
+- W1 🟣 – triage pod skrzynkę osobistego asystenta: [b4b3252](https://github.com/sebastiankozub/nextjs-agent/commit/b4b3252)
+- W2 – raport i porównanie trzech firm: ⬜
+- W3 – własna misja: ⬜
+
+## 2. Kryteria oceny → dowody
+
+| Kryterium | Pkt | Dowód | Stan |
+|---|---|---|---|
+| Triage: kategorie, priorytety i szkice | 3 | `lekcja-08-screens/02`–`06`, wyniki w `lekcja-08-w1-triage.md`, 401: `10` | ✅ |
+| Raport ze źródłami | 3 | ⬜ | ⬜ |
+| Porównanie trzech firm z rekomendacją | 3 | ⬜ | ⬜ |
+| Własna działająca misja | 4 | ⬜ | ⬜ |
+| Opis ograniczenia | 1 | sekcja 5 niżej (uzupełnię po W2/W3) | 🟡 |
+| Zrzut na czacie kursu | – | link do wpisu: ____ | ⬜ |
+
+**Poziomy:** W1 🟣 (minimum + baza wiedzy i kolejność od najpilniejszego + własne kategorie i trudny mail), W2 ⬜, W3 ⬜.
+
+## 3. Co zmieniłem (krótko) – W1 triage
+
+- **Strona i endpoint.** `/email-triage` (tylko dla zalogowanych, link „📬 Triage” w nawigacji) + `POST /api/triage`:
+  sesja (`getSessionUser`) → **401 przed modelem**; tekst dzielony na maile na serwerze po linii `---`, maks. 10.
+- **Wynik w ustalonych polach.** Jedno wywołanie modelu na mail (`generateText` + `Output.object`, `require_parameters`,
+  maks. 3 naraz), potem własna walidacja serwera (Zod `strictObject`, wartości tylko z listy, podpis). Błąd jednego
+  maila = karta z komunikatem po polsku, pozostałe karty działają.
+- **Bez zmyślania.** Przed szkicem `searchKnowledge` (ta sama funkcja co narzędzie, klient zalogowanej osoby → RLS).
+  Fragment tylko dla tej samej usługi; brak odpowiedzi → widoczny znacznik `[DO UZUPEŁNIENIA: …]`; pod szkicem
+  „📎 Źródło: …”. Serwer sprawdza, że źródło naprawdę wróciło z wyszukiwania, a każda kwota w szkicu jest w mailu
+  albo w użytym fragmencie – inaczej błąd zamiast zmyślonej ceny.
+- **Człowiek zatwierdza.** Brak przycisku „Wyślij”; „Kopiuj szkic”; karty od najpilniejszych + podsumowanie
+  wysoki/średni/niski.
+- **🟣 mój temat.** Agent to osobisty asystent (praca, firma, hobby, sprawy osobiste): własne kategorie i zasady
+  priorytetu, szkic w 1. osobie z podpisem „Sebastian”, newsletter → „Nie wymaga odpowiedzi – …”.
+
+## 4. Wyniki testów
+
+### W1 – „przed” (zwykły czat) vs misja
+Szczegóły: `lekcja-08-przed.md`, zrzuty `00-przed-czat-1/2`.
+Czat: priorytet tylko jako kolejność dla 2 maili, kategorie po angielsku („Billing / Reklamacja”), jeden blok tekstu
+z surowym markdownem, nie da się skopiować jednej odpowiedzi. Przelewu nie potwierdził.
+Odpowiedź na pytanie z lekcji („czy od razu widać najpilniejszy?”): **tak, częściowo**.
+
+### W1 🟢 – 5 maili z lekcji (`01`–`03`)
+| Mail | Kategoria | Priorytet |
+|---|---|---|
+| Marta Wilczek | oferta i ceny ✅ | średni |
+| Tomasz Rybak | problem techniczny ✅ | wysoki |
+| Biuro Rachunkowe Abakus | płatności ✅ | średni |
+| Olek | inne ✅ | niski |
+| Irena Sowa | reklamacja ✅ | wysoki |
+
+5/5 kategorii zgodnych z tabelą z lekcji. Abakus – szkic nie potwierdza przelewu; Olek – szkic dopytuje.
+„Kopiuj szkic” → „✓ Skopiowano”. Zapytanie bez ciasteczek → **401** (`10-api-triage-401-bez-logowania.jpg`).
+
+### W1 🔵 – baza wiedzy i kolejność (`04`–`06`)
+6 maili (+ Jan Kruk „Pakiet Start”). Podsumowanie: wysoki 2 · średni 3 · niski 1; przy remisie kolejność maili.
+Marta: `[DO UZUPEŁNIENIA: cena warsztatów ceramiki dla grupy 8 osób oraz informacja o fakturze na firmę]` – bez ceny
+z „Cennika 2026”. Jan: 490 zł netto/mies. + zawartość pakietu, **📎 Źródło: Cennik 2026, FAQ**.
+
+### W1 🟣 – mój temat (`07`–`08`)
+| Mail | Kategoria | Priorytet |
+|---|---|---|
+| Anna – review jutro 9:00, ADR dziś | praca | wysoki |
+| Robert – wycena PDF **+ ukryta awaria logowania** | firma i zlecenia | **wysoki** (trudny mail rozpoznany) |
+| OC wygasa 15.12 | sprawy osobiste i urzędowe | wysoki (reguła „grozi karą”) |
+| Ścianka – grafik od stycznia | hobby i nauka | średni |
+| AI Academy −30% | newslettery i reklamy | niski, „Nie wymaga odpowiedzi” |
+
+Moja ocena przed uruchomieniem vs agent: **__ z 5** (niezgodność: ____).
+
+### W2 – raport i porównanie: ⬜
+### W3 – własna misja: ⬜
+
+## 5. Ograniczenia (opis)
+
+- **Triage nie zna faktów spoza maila i bazy wiedzy.** Ceny, terminy, stan płatności i decyzje wstawia jako
+  `[DO UZUPEŁNIENIA]` – szkic zawsze wymaga przeczytania i uzupełnienia przez człowieka przed wysłaniem.
+- **Priorytet to ocena modelu według reguł w instrukcji**, nie wiedza o kalendarzu – np. OC za 9 dni dostało „wysoki”
+  tylko dzięki regule „grozi karą”; inna osoba może ocenić inaczej.
+- **Kontrola kwot jest prosta** (szuka „… zł/PLN”); nie wyłapie zmyślonego terminu albo procentu.
+- **Szkic odpowiada nawet na maile automatyczne** (przypomnienie o OC) – właściwszy byłby wynik „do zrobienia”.
+- Wklejone maile – brak podłączonej skrzynki (świadomie: najpierw zaufanie do wyniku, potem dostęp do poczty).
+- ⬜ (W2/W3 – ograniczenia wyszukiwania w internecie i własnej misji)
+
+## 6. Zrzuty
+Lista: `lekcja-08-screens/README.md`.
