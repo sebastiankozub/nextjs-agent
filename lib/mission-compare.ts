@@ -12,6 +12,7 @@ import { describeIssue, neutralizeDelimiters } from "./analysis";
 import { describeProviderError as analysisProviderError } from "./analysis-run";
 import type { MissionResponse, MissionSection } from "./missions-shared";
 import { searchWeb, type WebSource } from "./web-search";
+import { recordStepUsage } from "./security/usage";
 
 export const NO_DATA = "brak danych";
 export const MIN_CRITERIA = 2;
@@ -124,6 +125,7 @@ export async function runCompareMission(input: CompareInput, ctx: { apiKey: stri
   let raw: { finishReason?: string; text?: string };
   try {
     const result = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model,
       instructions: COMPARE_WRITING_INSTRUCTIONS,
       prompt:

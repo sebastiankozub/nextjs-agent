@@ -4,6 +4,7 @@
 import type { OpenRouterProvider } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { describeProviderError } from "./openrouter-config";
+import { recordStepUsage } from "./security/usage";
 
 export type WebSource = { title: string; url: string };
 /** Źródło z fragmentem: to, co strona potwierdza (cytat ze strony albo zdanie streszczenia, przy którym stoi link). */
@@ -23,6 +24,7 @@ export async function searchWeb(options: {
   const pobrano = new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
   try {
     const search = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model: options.openrouter(options.modelId),
       // Model nie ma zegara – datę podaje serwer, żeby „ostatnio” znaczyło naprawdę ostatnio.
       instructions:

@@ -1,3 +1,4 @@
+import { recordUsage } from "./security/usage";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateImage, NoContentGeneratedError } from "ai";
 import { describeProviderError, getOpenRouterConfig } from "./openrouter-config";
@@ -31,6 +32,7 @@ export async function generateStudioImage(prompt: unknown, logTag: string): Prom
       model: openrouter.imageModel(imageModelId),
       prompt: prompt.trim(),
     });
+    await recordUsage(imageModelId, result.usage); // Lekcja 10, W3: tokeny z AI SDK → api_usage
     return {
       ok: true,
       image: `data:${result.image.mediaType};base64,${result.image.base64}`,

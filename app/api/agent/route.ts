@@ -3,6 +3,7 @@ import { handleChat } from "../../../lib/agent-chat";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { getReplySigningKey } from "../../../lib/reply-signature";
 import { checkRateLimit, limitJson, limitText } from "../../../lib/security/rate-limit";
+import { bindUsageRow } from "../../../lib/security/usage";
 
 // Jeden endpoint agenta (lekcja 3, W3):
 // - mode "chat":    narzędzia (w tym generowanie obrazu), streaming postępu, odpowiedź po walidacji Zod,
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
   if (mode === "chat" || mode === "analyze") {
     const limit = await checkRateLimit(user, `api/agent:${mode}`);
     if (!limit.ok) return mode === "chat" ? limitText(limit) : limitJson(limit);
+    bindUsageRow(limit.usageId, user); // W3: tokeny modelu z tego zapytania trafią do tego wiersza api_usage
   }
   if (mode === "chat") {
     // Klucz do podpisu odpowiedzi asystenta (ochrona historii rozmowy przed podróbką).
@@ -41,7 +43,7 @@ export async function POST(req: Request) {
     }
     return handleChat(body, replyKey, req.signal, user);
   }
-  if (mode === "analyze") return handleAnalyze(body);
+  if (mode === "analyze") return handleAnalyze(body, user);
   return Response.json(
     { ok: false, kind: "input", message: 'Nieznany tryb. Dozwolone: "chat" albo "analyze".' },
     { status: 400 },

@@ -89,6 +89,11 @@ export default function Chat({
                 🏢 Baza firmy
               </Link>
             )}
+            {isAdmin && (
+              <Link href="/admin/security" className="nav-link">
+                🛡️ Bezpieczeństwo
+              </Link>
+            )}
             <Link href="/dashboard" className="nav-link">
               ✈ Asystent podróży
             </Link>

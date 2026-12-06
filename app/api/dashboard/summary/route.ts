@@ -1,4 +1,5 @@
 import { checkRateLimit, limitJson } from "../../../../lib/security/rate-limit";
+import { bindUsageRow } from "../../../../lib/security/usage";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { z } from "zod";
@@ -14,6 +15,7 @@ import {
   TRAVEL_SOURCES,
   type TravelSource,
 } from "../../../../lib/travel";
+import { recordStepUsage } from "../../../../lib/security/usage";
 
 // Podsumowanie agenta pod kartami: 2–3 zdania (co spakować, na co uważać) TYLKO z danych kart.
 export const maxDuration = 30;
@@ -43,6 +45,7 @@ export async function POST(req: Request) {
   // Lekcja 10, W2: wspólny limit wywołań – zaraz po sesji, przed walidacją i modelem.
   const limit = await checkRateLimit(user, "api/dashboard/summary");
   if (!limit.ok) return limitJson(limit);
+  bindUsageRow(limit.usageId, user); // W3: tokeny modelu z tego zapytania trafią do tego wiersza api_usage
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false, message: "Nieprawidłowe dane kart." }, { status: 400 });
@@ -69,6 +72,7 @@ export async function POST(req: Request) {
 
   try {
     const { text } = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model: createOpenRouter({ apiKey: config.apiKey })(config.modelId),
       instructions: TRAVEL_SUMMARY_INSTRUCTIONS,
       prompt,

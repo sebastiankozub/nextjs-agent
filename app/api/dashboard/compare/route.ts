@@ -1,4 +1,5 @@
 import { checkRateLimit, limitJson } from "../../../../lib/security/rate-limit";
+import { bindUsageRow } from "../../../../lib/security/usage";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText, Output } from "ai";
 import { z } from "zod";
@@ -15,6 +16,7 @@ import {
   TRAVEL_SOURCES,
   type TravelSource,
 } from "../../../../lib/travel";
+import { recordStepUsage } from "../../../../lib/security/usage";
 
 // Tryb „Porównaj”: agent poleca JEDNO z dwóch miast i uzasadnia to danymi z kart.
 export const maxDuration = 30;
@@ -43,6 +45,7 @@ export async function POST(req: Request) {
   // Lekcja 10, W2: wspólny limit wywołań – zaraz po sesji, przed walidacją i modelem.
   const limit = await checkRateLimit(user, "api/dashboard/compare");
   if (!limit.ok) return limitJson(limit);
+  bindUsageRow(limit.usageId, user); // W3: tokeny modelu z tego zapytania trafią do tego wiersza api_usage
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false, message: "Nieprawidłowe dane kart." }, { status: 400 });
   const { data, miasta } = parsed.data;
@@ -80,6 +83,7 @@ export async function POST(req: Request) {
   const openrouter = createOpenRouter({ apiKey: config.apiKey });
   try {
     const { output } = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model: openrouter.chat(config.modelId, {
         provider: { require_parameters: true },
         reasoning: { effort: "low", exclude: true },

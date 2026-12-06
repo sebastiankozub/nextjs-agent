@@ -3,6 +3,7 @@
 // Lekcja 7, W2 standard: baza wiedzy per użytkownik. Zapytania idą klientem zalogowanej osoby (getUserDb):
 // RLS pokazuje tylko jej dokumenty i fragmenty, user_id wpisuje baza (auth.uid()), match_chunks szuka
 // tylko w jej fragmentach. Klucza secret tu już nie używamy.
+import { recordUsage } from "./security/usage";
 import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { embed, embedMany } from "ai";
@@ -274,6 +275,7 @@ export async function importDocument(
       values: [...chunks, ...pending.map((p) => p.content)],
     });
     embeddings = result.embeddings;
+    await recordUsage(embeddingConfig.modelId, result.usage); // Lekcja 10, W3: tokeny z AI SDK → api_usage
   } catch (error) {
     console.error("[baza wiedzy: embeddingi]", error);
     const message = describeProviderError(error, "tworzenie embeddingów", embeddingConfig.modelId, "OPENROUTER_EMBEDDING_MODEL");
@@ -389,6 +391,7 @@ export async function searchKnowledge(query: string, count = 3): Promise<Result<
     const openrouter = createOpenRouter({ apiKey: embeddingConfig.apiKey });
     const result = await embed({ model: openrouter.textEmbeddingModel(embeddingConfig.modelId), value: query });
     vector = result.embedding;
+    await recordUsage(embeddingConfig.modelId, result.usage);
   } catch (error) {
     console.error("[baza wiedzy: embedding pytania]", error);
     return {

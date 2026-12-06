@@ -1,5 +1,7 @@
 import type { SessionUser } from "../auth";
 import { checkRateLimit } from "../security/rate-limit";
+import { currentUsageUser, withUsageRow } from "../security/usage";
+import { logSecurityEvent, SECURITY_KINDS } from "../security/events";
 import { containsLeak, payloadText } from "../security/output-filter";
 import type { OpenRouterProvider } from "@openrouter/ai-sdk-provider";
 import { tool, type UIMessageStreamWriter } from "ai";
@@ -142,6 +144,7 @@ function saveProfileTool() {
     execute: async ({ imie, fakty = [], nowePola = [], nieSledzParametrow }) => {
       // Lekcja 10, W2: filtr wyjścia na zapisach – profil trafia do instrukcji, więc tekstu instrukcji/znacznika nie zapisujemy.
       if (containsLeak(payloadText({ imie, fakty, nowePola }))) {
+        await logSecurityEvent(currentUsageUser(), SECURITY_KINDS.output, "narzędzie profilu: zapis zatrzymany filtrem");
         return { blad: "Tych danych nie zapisuję w profilu – zawierają wewnętrzne informacje asystenta." };
       }
       const safeFacts = fakty.filter((f) => !isSensitive(f.nazwa, f.wartosc));
@@ -194,7 +197,8 @@ function imageTool(user: SessionUser) {
       // Lekcja 10: obraz z narzędzia to osobne płatne wywołanie – liczy się do wspólnego limitu godzinowego.
       const limit = await checkRateLimit(user, "api/agent:generujObraz");
       if (!limit.ok) return { blad: limit.message };
-      const result = await generateStudioImage(opis, "api/agent generujObraz");
+      // W3: tokeny obrazu idą do jego własnego wiersza api_usage.
+      const result = await withUsageRow(limit.usageId, () => generateStudioImage(opis, "api/agent generujObraz"));
       if (!result.ok) return { blad: result.error };
       return { image: result.image, modelId: result.modelId, opis };
     },

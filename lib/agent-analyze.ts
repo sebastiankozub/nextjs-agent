@@ -5,6 +5,8 @@ import { analyzeDocumentImage } from "./analyze-image-run";
 import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "./images";
 import { ANALYSIS_INSTRUCTIONS } from "./instructions";
 import { getOpenRouterConfig } from "./openrouter-config";
+import type { SessionUser } from "./auth";
+import { logSecurityEvent, SECURITY_KINDS } from "./security/events";
 
 // Tryb "analyze" endpointu /api/agent: wynik ustrukturyzowany (JSON), bez streamingu i bez narzędzi.
 // - { message }: analiza wiadomości (category, priority, draft, needs_review) + reply (wspólne buildChatReply),
@@ -15,7 +17,12 @@ function fail(kind: string, message: string, status: number) {
   return Response.json({ ok: false, kind, message }, { status });
 }
 
-export async function handleAnalyze(body: unknown): Promise<Response> {
+export async function handleAnalyze(body: unknown, user: SessionUser): Promise<Response> {
+  // Lekcja 10, W3: zatrzymana odpowiedź → security_events (bez treści).
+  const blocked = async (what: string) => {
+    await logSecurityEvent(user, SECURITY_KINDS.output, `analiza ${what}: filtr wyjścia`);
+    return fail("filtered", BLOCKED_REPLY, 200);
+  };
   const config = getOpenRouterConfig();
   if (!config.ok) return fail("config", config.message, 500);
   const { apiKey, modelId } = config;
@@ -40,7 +47,7 @@ export async function handleAnalyze(body: unknown): Promise<Response> {
       mediaType,
       logTag: "api/agent analyze image",
     });
-    if (containsLeak(payloadText(rest))) return fail("filtered", BLOCKED_REPLY, 200);
+    if (containsLeak(payloadText(rest))) return blocked("zdjęcia");
     return Response.json(rest, { status });
   }
 
@@ -59,9 +66,9 @@ export async function handleAnalyze(body: unknown): Promise<Response> {
     // Tekst odpowiedzi budowany wspólnym kodem – tym samym co w trybie chat.
     // Lekcja 10, W2: filtr wyjścia – analiza dostaje instrukcję agenta, więc wynik sprawdzamy przed wysłaniem.
     const payload = { ...outcome, reply: buildChatReply(outcome.analysis) };
-    if (containsLeak(payloadText(payload))) return fail("filtered", BLOCKED_REPLY, 200);
+    if (containsLeak(payloadText(payload))) return blocked("wiadomości");
     return Response.json(payload, { status });
   }
-  if (containsLeak(payloadText(outcome))) return fail("filtered", BLOCKED_REPLY, 200);
+  if (containsLeak(payloadText(outcome))) return blocked("wiadomości");
   return Response.json(outcome, { status });
 }

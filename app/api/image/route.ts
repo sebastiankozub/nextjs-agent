@@ -1,4 +1,5 @@
 import { checkRateLimit, limitJson } from "../../../lib/security/rate-limit";
+import { bindUsageRow } from "../../../lib/security/usage";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { generateStudioImage } from "../../../lib/image-gen";
 import {
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
   // Lekcja 10, W2: wspólny limit wywołań – zaraz po sesji, przed walidacją i modelem.
   const limit = await checkRateLimit(user, "api/image");
   if (!limit.ok) return limitJson(limit);
+  bindUsageRow(limit.usageId, user); // W3: tokeny modelu z tego zapytania trafią do tego wiersza api_usage
   let prompt: unknown;
   let conversationId: number | null = null;
   try {

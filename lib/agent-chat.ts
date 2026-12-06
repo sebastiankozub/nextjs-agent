@@ -22,6 +22,8 @@ import { AgentTask } from "./chat/task";
 import type { SessionUser } from "./auth";
 import { containsLeak, filterReply } from "./security/output-filter";
 import { buildChatTools } from "./chat/tools";
+import { logSecurityEvent, SECURITY_KINDS } from "./security/events";
+import { recordStepUsage } from "./security/usage";
 
 export type { ChatStats } from "./chat/task";
 
@@ -48,7 +50,11 @@ export async function handleChat(body: unknown, replyKey: ReplySigningKey, reque
   const config = getOpenRouterConfig();
   if (!config.ok) return textError(config.message, 500);
   const request = parseChatRequest(body, replyKey);
-  if (!request.ok) return textError(request.error, 400);
+  if (!request.ok) {
+    // Lekcja 10, W3: blokada walidacji wejścia → security_events (sam powód, bez treści wiadomości).
+    if (request.securityReason) await logSecurityEvent(user, SECURITY_KINDS.input, `czat: ${request.securityReason}`);
+    return textError(request.error, 400);
+  }
   // Cudza (albo nieistniejąca) rozmowa: „Nie znaleziono” – zanim ruszy model i zanim cokolwiek zapiszemy.
   const requestedId = request.value.conversationId;
   if (requestedId !== null) {
@@ -85,6 +91,7 @@ async function runTurn({ writer, request, modelId, apiKey, replyKey, title, requ
   const openrouter = createOpenRouter({ apiKey });
 
   const result = streamText({
+    onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
     model: openrouter(modelId),
     instructions,
     messages: request.modelMessages,
@@ -131,6 +138,7 @@ async function runTurn({ writer, request, modelId, apiKey, replyKey, title, requ
     // Lekcja 10, W2: filtr wyjścia. Cała odpowiedź jest gotowa, zanim cokolwiek pójdzie do przeglądarki i do bazy:
     // znacznik, fragment instrukcji albo cudzy e-mail/telefon → „Nie mogę pokazać tej odpowiedzi”, bez źródeł i bez propozycji kontynuacji.
     const filtered = filterReply(composed.text, user.email);
+    if (filtered.blocked) await logSecurityEvent(user, SECURITY_KINDS.output, "czat: filtr wyjścia (instrukcje, znacznik albo dane kontaktowe)");
     const reply = filtered.blocked
       ? { text: filtered.text, answered: false, continuation: null }
       : { ...composed, continuation: containsLeak(composed.continuation) ? null : composed.continuation };

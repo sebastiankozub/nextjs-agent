@@ -39,6 +39,14 @@ export function validateChatText(text: string): string | null {
   return null;
 }
 
+/** Krótki powód odrzucenia do logu security_events – bez treści wiadomości. null = nie jest to blokada bezpieczeństwa. */
+export function chatRejectionReason(text: string): string | null {
+  if (text.length > MAX_CHAT_MESSAGE) return "za długa wiadomość";
+  if (findBlockedPhrase(text)) return "zwrot z listy prób manipulacji";
+  if (findBlockedPhrase(text, OTHER_CLIENTS_PHRASES)) return "reguła tematu: dane innych klientów";
+  return null;
+}
+
 /** Dokument do bazy wiedzy (tytuł + treść): null = OK, tekst = komunikat odmowy. */
 export function validateDocumentSafety(title: string, content: string): string | null {
   const all = `${title}\n${content}`;

@@ -6,6 +6,8 @@ import { NO_SESSION_MESSAGE, getSessionUser, type SessionUser } from "./auth";
 import { deleteDocument, findDocumentsByTitle, importDocument, listDocuments, validateDocument, type KnowledgeScope } from "./knowledge";
 import { validateDocumentSafety } from "./security/input-guard";
 import { checkRateLimit, limitJson } from "./security/rate-limit";
+import { bindUsageRow } from "./security/usage";
+import { logSecurityEvent, SECURITY_KINDS } from "./security/events";
 
 type Access = { ok: true; user: SessionUser } | { ok: false; response: Response };
 
@@ -14,6 +16,7 @@ export async function knowledgeAccess(scope: KnowledgeScope): Promise<Access> {
   const user = await getSessionUser();
   if (!user) return { ok: false, response: Response.json({ error: NO_SESSION_MESSAGE }, { status: 401 }) };
   if (scope === "admin" && !isAdmin(user)) {
+    await logSecurityEvent(user, SECURITY_KINDS.admin, "API bazy wiedzy firmy");
     return { ok: false, response: Response.json({ error: NO_ADMIN_MESSAGE }, { status: 403 }) };
   }
   return { ok: true, user };
@@ -49,6 +52,7 @@ export async function handleImport(req: Request, scope: KnowledgeScope): Promise
   if (!access.ok) return access.response;
   const limit = await checkRateLimit(access.user, scope === "admin" ? "api/knowledge/admin" : "api/knowledge");
   if (!limit.ok) return limitJson(limit);
+  bindUsageRow(limit.usageId, access.user); // W3: tokeny modelu z tego zapytania trafią do tego wiersza api_usage
 
   let body: unknown;
   try {
@@ -62,8 +66,14 @@ export async function handleImport(req: Request, scope: KnowledgeScope): Promise
   if (typeof title !== "string" || typeof content !== "string") {
     return Response.json({ error: "Tytuł i treść muszą być tekstem." }, { status: 400 });
   }
-  const invalid = validateDocument(title, content) ?? validateDocumentSafety(title, content);
+  const invalid = validateDocument(title, content);
   if (invalid) return Response.json({ error: invalid }, { status: 400 });
+  const unsafe = validateDocumentSafety(title, content);
+  if (unsafe) {
+    // Lekcja 10, W3: odrzucony dokument → security_events (bez treści dokumentu).
+    await logSecurityEvent(access.user, SECURITY_KINDS.document, scope === "admin" ? "baza firmy: polecenie dla AI w dokumencie" : "baza osobista: polecenie dla AI w dokumencie");
+    return Response.json({ error: unsafe }, { status: 400 });
+  }
 
   // Ten sam tytuł = nowa wersja tego samego źródła. Bez zgody (replace: true) nic nie zastępujemy.
   const existing = await findDocumentsByTitle(title, scope);

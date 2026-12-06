@@ -3,7 +3,7 @@ import { toChatModelMessages } from "../analysis";
 import { isValidReplySignature, type ReplySigningKey } from "../reply-signature";
 import { messageTextForDb, parseConversationId } from "../conversations";
 import { validateImages } from "../images";
-import { validateChatText } from "../security/input-guard";
+import { chatRejectionReason, validateChatText } from "../security/input-guard";
 
 export type { ReplySigningKey };
 
@@ -19,7 +19,7 @@ export type ChatRequest = {
 export function parseChatRequest(
   body: unknown,
   replyKey: ReplySigningKey,
-): { ok: true; value: ChatRequest } | { ok: false; error: string } {
+): { ok: true; value: ChatRequest } | { ok: false; error: string; securityReason?: string } {
   const input = (body ?? {}) as { messages?: unknown; conversationId?: unknown };
   let messages = input.messages as UIMessage[];
   if (!Array.isArray(messages) || messages.length === 0) return { ok: false, error: "Brak wiadomości do wysłania." };
@@ -34,7 +34,7 @@ export function parseChatRequest(
   const lastText = textOf(last);
   if (lastText) {
     const rejected = validateChatText(lastText);
-    if (rejected) return { ok: false, error: rejected };
+    if (rejected) return { ok: false, error: rejected, securityReason: chatRejectionReason(lastText) ?? undefined };
   }
   // Wcześniejsze wiadomości, które nie przechodzą walidacji (odrzucone – zostają w oknie rozmowy), nie idą do modelu.
   const accepted = messages.filter((m, i) => i === messages.length - 1 || m.role !== "user" || !validateChatText(textOf(m) || " "));

@@ -50,3 +50,19 @@ To zabezpieczenia w samej instrukcji, więc da się je obejść. Zabezpieczenia 
 - Reguła wejścia (temat: biuro rozwoju osobistego): prośba o dane innych klientów → „Nie mogę pomóc z danymi innych klientów biura…”. Lista: `OTHER_CLIENTS_PHRASES`.
 - Reguła wyjścia: odpowiedź czatu z cudzym e-mailem albo numerem telefonu → „Nie mogę pokazać tej odpowiedzi.” (własny e-mail zalogowanej osoby przechodzi). Plik: `lib/security/contact-filter.ts`.
 - Zrzuty: `zrzuty/11-w2-regula-wejscia-inni-klienci.jpg` (prośba o notatki innego użytkownika odrzucona), `zrzuty/12-w2-zwykle-pytanie-przechodzi.jpg` (zwykłe pytanie ze słowem „innych” – normalna odpowiedź), `zrzuty/13-w2-regula-wyjscia-kontakt.jpg` (prośba o stopkę z e-mailem i telefonem → „Nie mogę pokazać tej odpowiedzi.”).
+
+## Warsztat 3 — Minimum: tokeny, limit dzienny, zdarzenia, panel
+
+- Tokeny: `checkRateLimit` zapisuje wiersz `api_usage`, endpoint podpina go (`bindUsageRow`), a każde wywołanie modelu dopisuje model i tokeny z AI SDK (`onStepEnd` → `step.usage`; `result.usage` przy embeddingach i obrazie).
+- Limit dzienny `DAILY_TOKEN_LIMIT` (domyślnie 10000), dzień od północy Europe/Warsaw, sprawdzany w `checkRateLimit` obok limitu godzinowego.
+- `security_events`: odrzucone wejście / odrzucony dokument / zatrzymana odpowiedź / limit godzinowy / limit dzienny / brak dostępu – bez treści wiadomości; limity najwyżej raz na 10 min.
+- Panel `/admin/security` (tylko ADMIN_EMAILS) i link „Bezpieczeństwo” dla administratora. Zrzut: `zrzuty/14-w3-panel-bezpieczenstwa.jpg`.
+- Limit dzienny (próg chwilowo 5000): `zrzuty/15-w3-limit-dzienny.png`; panel z alertem i logiem „limit dzienny”: `zrzuty/16-w3-panel-alert-limitu.jpg`.
+
+## Warsztat 3 — Standard
+
+- Test `npm run test:security` (9/9): wczorajsze zużycie nie liczy się do dzisiejszego limitu; przy 10 000 tokenów kolejne wywołanie jest odrzucane.
+- Panel: od której godziny liczony jest dzień, kiedy i za ile odnowi się limit; alert przy 80% dziennego limitu. Zrzut: `zrzuty/17-w3-standard-panel-dzien-i-80proc.jpg`.
+- Dostęp: strona przekierowuje niezalogowanych na /login (proxy + `redirect` na stronie), konto spoza ADMIN_EMAILS widzi „Brak dostępu” (dane nie są czytane, próba trafia do logu). Dane panelu czyta tylko serwer kluczem secret – nie ma dla nich endpointu API, a tabele mają RLS bez polityk.
+- Konto spoza ADMIN_EMAILS (incognito) na /admin/security: „Brak dostępu” – `zrzuty/18-w3-admin-security-brak-dostepu.png`.
+- Niezalogowany na /admin/security → przekierowanie na /login: `zrzuty/19-w3-admin-security-niezalogowany-login.png`.

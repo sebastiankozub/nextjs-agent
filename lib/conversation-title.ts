@@ -4,6 +4,7 @@ import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { getOpenRouterConfig } from "./openrouter-config";
+import { recordStepUsage } from "./security/usage";
 
 const TITLE_INSTRUCTIONS = `Nadajesz tytuły rozmowom w panelu Studio Nova – asystenta, który pomaga
 przygotowywać szkice odpowiedzi dla klientów firmy (konsultacje online).
@@ -33,6 +34,7 @@ export async function generateConversationTitle(userText: string, replyText: str
   try {
     const openrouter = createOpenRouter({ apiKey: config.apiKey });
     const { text } = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model: openrouter(config.modelId),
       instructions: TITLE_INSTRUCTIONS,
       prompt:

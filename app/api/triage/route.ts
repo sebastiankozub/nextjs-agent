@@ -1,4 +1,5 @@
 import { checkRateLimit, limitJson } from "../../../lib/security/rate-limit";
+import { bindUsageRow } from "../../../lib/security/usage";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { getOpenRouterConfig } from "../../../lib/openrouter-config";
 import { triageEmails } from "../../../lib/triage";
@@ -19,6 +20,7 @@ export async function POST(req: Request) {
   // Lekcja 10, W2: wspólny limit wywołań – zaraz po sesji, przed walidacją i modelem.
   const limit = await checkRateLimit(user, "api/triage");
   if (!limit.ok) return limitJson(limit);
+  bindUsageRow(limit.usageId, user); // W3: tokeny modelu z tego zapytania trafią do tego wiersza api_usage
 
   let body: unknown;
   try {

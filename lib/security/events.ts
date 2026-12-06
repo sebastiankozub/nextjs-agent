@@ -1,0 +1,43 @@
+// Lekcja 10, W3: zdarzenia bezpieczeństwa (tabela security_events, RLS bez polityk → tylko klucz secret).
+// Zapisujemy RODZAJ blokady i krótki powód – nigdy treści rozmowy ani odrzuconej wiadomości.
+// Przekroczenia limitów: najwyżej raz na 10 minut dla jednej osoby i jednego rodzaju limitu.
+import "server-only";
+import type { SessionUser } from "../auth";
+import { getSupabase } from "../supabase";
+
+export const SECURITY_KINDS = {
+  input: "odrzucone wejście",
+  document: "odrzucony dokument",
+  output: "zatrzymana odpowiedź",
+  hourly: "limit godzinowy",
+  daily: "limit dzienny",
+  admin: "brak dostępu",
+} as const;
+export type SecurityKind = (typeof SECURITY_KINDS)[keyof typeof SECURITY_KINDS];
+
+const THROTTLE_MS = 10 * 60 * 1000;
+const THROTTLED: SecurityKind[] = [SECURITY_KINDS.hourly, SECURITY_KINDS.daily];
+
+/** Zapisuje zdarzenie. Nie rzuca błędów – log nie może zablokować aplikacji. */
+export async function logSecurityEvent(user: SessionUser | null, kind: SecurityKind, reason: string): Promise<void> {
+  const db = getSupabase();
+  if (!db) return;
+  try {
+    if (user && THROTTLED.includes(kind)) {
+      const since = new Date(Date.now() - THROTTLE_MS).toISOString();
+      const { count, error } = await db
+        .from("security_events")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("kind", kind)
+        .gte("created_at", since);
+      if (!error && (count ?? 0) > 0) return;
+    }
+    const { error } = await db
+      .from("security_events")
+      .insert({ user_id: user?.id ?? null, user_email: user?.email ?? null, kind, reason: reason.slice(0, 200) });
+    if (error) console.error("[security_events zapis]", error);
+  } catch (error) {
+    console.error("[security_events]", error);
+  }
+}

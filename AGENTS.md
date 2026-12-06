@@ -32,8 +32,9 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
      Brak/niezgodny sekret → **401**, zanim ruszą dane, model albo baza. Sekretu nigdy w adresie URL ani w logach.
      `proxy.ts` nie przekierowuje `/api/*` na /login (automat nie ma ciasteczek).
   Agent niczego nie wysyła na zewnątrz – wyniki to wpisy w `briefings`, które czyta człowiek.
-  3. **Tabela `api_usage` (lekcja 10) – tylko klucz secret** (`getSupabase()`), wyłącznie w `lib/security/rate-limit.ts`
-     i dopiero PO sprawdzeniu sesji. RLS włączony bez polityk – przeglądarka nie skasuje własnego licznika.
+  3. **Tabele `api_usage` i `security_events` (lekcja 10) – tylko klucz secret** (`getSupabase()`), RLS włączony bez polityk
+     (przeglądarka ani nie odczyta, ani nie skasuje). Zapis/odczyt wyłącznie w `lib/security/` (`rate-limit.ts`, `usage.ts`,
+     `events.ts`, `admin-report.ts`) i dopiero PO sprawdzeniu sesji (panel – po `isAdmin()`).
   4. **Baza wiedzy firmy (lekcja 10): `admin_documents` / `admin_chunks`.** Lista, import i usuwanie kluczem secret –
      tylko w `/api/knowledge/admin*` (`lib/knowledge-http.ts`) po `isAdmin()` z `lib/admin.ts` (e-mail z sesji w `ADMIN_EMAILS`).
      Wyszukiwanie (`searchKnowledge`) – klientem zalogowanej osoby (polityka „zalogowani czytają”, `match_admin_chunks`).
@@ -55,6 +56,18 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
   - Wyjście: `lib/security/output-filter.ts` (`containsLeak`: znacznik LABA-TEST-01 albo >80 znaków instrukcji, bez przykładów w „…”).
     Czat: odpowiedź zbierana w całości, sprawdzana przed wysłaniem i zapisem; części narzędzi w strumieniu też (`lib/chat/progress.ts`).
     Analiza: wynik sprawdzany przed wysłaniem. Zapisy narzędzi (notatki, profil) – tekst z przeciekiem nie jest zapisywany.
+- **Tokeny, limit dzienny i zdarzenia (lekcja 10, W3)**:
+  - `api_usage`: jeden wiersz na wywołanie użytkownika (zapisuje `checkRateLimit`); endpoint woła zaraz potem
+    `bindUsageRow(limit.usageId, user)` (`lib/security/usage.ts`). Każde wywołanie modelu dopisuje do tego wiersza nazwę modelu
+    i tokeny z AI SDK: `onStepEnd: recordStepUsage` w `generateText`/`streamText` (czat – każdy krok), `recordUsage(model, result.usage)`
+    po `embed`/`embedMany`/`generateImage`. Liczb nie szacujemy. Nowe wywołanie modelu = też jedno z tych.
+  - Limit dzienny: `DAILY_TOKEN_LIMIT` (domyślnie 10000) tokenów (wejście + wyjście) na osobę, dzień od północy Europe/Warsaw
+    (`lib/security/limit-decision.ts`), sprawdzany w `checkRateLimit` obok godzinowego, osobno od niego.
+  - `security_events` (`logSecurityEvent`, `lib/security/events.ts`): odrzucone wejście, odrzucony dokument, zatrzymana odpowiedź,
+    limit godzinowy, limit dzienny, brak dostępu. Tylko rodzaj i krótki powód – **nigdy treść rozmowy ani odrzuconej wiadomości**.
+    Limity: najwyżej jeden wpis na 10 minut dla osoby i rodzaju limitu.
+  - Panel `/admin/security` (logi 50 ostatnich, alerty limitów dziś, top tokenów dziś): `isAdmin()` na serwerze PRZED odczytem danych,
+    inni widzą „Brak dostępu” (i to też jest zdarzenie). Link „Bezpieczeństwo” w menu czatu tylko dla administratora.
 - Błędy dla użytkownika: po polsku, przez `publicMessage` / `describeProviderError` z `lib/openrouter-config.ts`
   (bez kluczy, szczegóły tylko w dev).
 

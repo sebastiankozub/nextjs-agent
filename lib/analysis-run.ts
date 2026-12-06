@@ -8,6 +8,7 @@ import {
 } from "ai";
 import { analysisSchema, interpretModelOutput, type AnalysisOutcome } from "./analysis";
 import { describeProviderError as providerMessage, publicMessage } from "./openrouter-config";
+import { recordStepUsage } from "./security/usage";
 
 // Wspólne wywołanie modelu dla analizy wiadomości. Używają go:
 // - /api/analyze (panel „Analiza wiadomości”).
@@ -78,6 +79,7 @@ export async function runAnalysis(options: {
 
   try {
     const result = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model,
       instructions: options.instructions,
       // Wiadomość klienta to wyłącznie dane do analizy (prompt z buildAnalysisPrompt).

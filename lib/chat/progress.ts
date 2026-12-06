@@ -2,6 +2,8 @@ import type { UIMessageChunk, UIMessageStreamWriter } from "ai";
 import { ANSWER_TOOL } from "./answer";
 import type { AgentTask } from "./task";
 import { containsLeak, payloadText } from "../security/output-filter";
+import { logSecurityEvent, SECURITY_KINDS } from "../security/events";
+import { currentUsageUser } from "../security/usage";
 
 export type ProgressResult = {
   /** Czas każdego kroku modelu (start-step → finish-step), także kroku przerwanego. */
@@ -94,9 +96,11 @@ function isHidden(chunk: UIMessageChunk, answerCallIds: Set<string>): boolean {
  */
 function redactTool(chunk: UIMessageChunk): UIMessageChunk {
   if (chunk.type === "tool-input-available" && containsLeak(payloadText(chunk.input))) {
+    void logSecurityEvent(currentUsageUser(), SECURITY_KINDS.output, "czat: ukryte dane wejściowe narzędzia");
     return { ...chunk, input: { ukryto: "Nie mogę pokazać tych danych." } };
   }
   if (chunk.type === "tool-output-available" && containsLeak(payloadText(chunk.output))) {
+    void logSecurityEvent(currentUsageUser(), SECURITY_KINDS.output, "czat: ukryty wynik narzędzia");
     return { ...chunk, output: { blad: "Nie mogę pokazać tego wyniku." } };
   }
   return chunk;

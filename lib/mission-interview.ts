@@ -18,6 +18,7 @@ import { asSingleUrl, fetchPageText } from "./fetch-page";
 import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "./knowledge";
 import type { MissionResponse, MissionSection } from "./missions-shared";
 import { searchWeb, type WebSource } from "./web-search";
+import { recordStepUsage } from "./security/usage";
 
 const MIN_POSTING_CHARS = 300;
 /** Minimalna długość wklejonego ogłoszenia (nie linku) – krótszy tekst to zwykle „zrób to” albo sam tytuł. */
@@ -213,6 +214,7 @@ export async function runInterviewMission(
   let raw: { finishReason?: string; text?: string };
   try {
     const result = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model,
       instructions: INTERVIEW_INSTRUCTIONS,
       prompt,

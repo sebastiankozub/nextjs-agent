@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "../../lib/admin";
 import { getSessionUser } from "../../lib/auth";
+import { logSecurityEvent, SECURITY_KINDS } from "../../lib/security/events";
 import { getFixedChunkConfig, listDocuments } from "../../lib/knowledge";
 import ThemePicker from "../theme-picker";
 import UploadForm from "../upload/upload-form";
@@ -14,6 +15,7 @@ export default async function CompanyKnowledgePage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
   const admin = isAdmin(user);
+  if (!admin) await logSecurityEvent(user, SECURITY_KINDS.admin, "strona /baza-firmy");
   const documents = admin ? await listDocuments("admin") : null;
 
   return (

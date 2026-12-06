@@ -12,6 +12,7 @@ import { describeProviderError as analysisProviderError } from "./analysis-run";
 import { AGENT_LIMITS } from "./instructions";
 import type { MissionResponse, MissionSection } from "./missions-shared";
 import { searchWeb, type WebSource, type WebSourceWithFragment } from "./web-search";
+import { recordStepUsage } from "./security/usage";
 
 /** Najwyżej tyle wyszukiwań na jedną misję (każde to osobne wywołanie modelu z wyszukiwarką). */
 const MAX_SEARCHES = 3;
@@ -79,6 +80,7 @@ export async function runReportMission(input: { temat: string }, ctx: { apiKey: 
   const researchSignal = AbortSignal.timeout(SEARCH_PHASE_MS);
   try {
     await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model: openrouter(ctx.modelId),
       instructions: REPORT_RESEARCH_INSTRUCTIONS,
       prompt: `Temat raportu:\n<<<\n${neutralizeDelimiters(topic)}\n>>>`,
@@ -153,6 +155,7 @@ export async function runReportMission(input: { temat: string }, ctx: { apiKey: 
   let raw: { finishReason?: string; text?: string };
   try {
     const result = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model,
       instructions: REPORT_WRITING_INSTRUCTIONS,
       prompt: `Temat: ${neutralizeDelimiters(topic)}\n\nWyniki wyszukiwania:\n<<<\n${data}\n>>>`,

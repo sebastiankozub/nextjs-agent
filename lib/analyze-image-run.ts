@@ -17,6 +17,7 @@ import {
   headerSchema,
   type DocumentTypeKey,
 } from "./documents";
+import { recordStepUsage } from "./security/usage";
 
 // Analiza zdjęcia dokumentu w dwóch krokach (bez streamingu):
 // 1. header – rozpoznanie typu, czytelność, needs_review,
@@ -37,6 +38,7 @@ async function runStep<T>(options: {
 }): Promise<StepOk<T> | StepFail> {
   try {
     const result = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model: options.model,
       instructions: options.instructions,
       messages: [

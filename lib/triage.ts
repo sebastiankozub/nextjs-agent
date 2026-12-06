@@ -15,6 +15,7 @@ import {
   type TriageItem,
   type TriageResult,
 } from "./triage-shared";
+import { recordStepUsage } from "./security/usage";
 
 export const TRIAGE_SIGNATURE = "Sebastian";
 /** Szkic dla maili, na które nie odpowiadamy (newsletter, reklama) – bez podpisu. */
@@ -188,6 +189,7 @@ export async function triageEmail(options: { apiKey: string; modelId: string; em
   });
   try {
     const result = await generateText({
+      onStepEnd: recordStepUsage, // Lekcja 10, W3: tokeny z AI SDK → api_usage
       model,
       instructions: TRIAGE_INSTRUCTIONS,
       prompt: buildTriagePrompt(options.email, fragments),
