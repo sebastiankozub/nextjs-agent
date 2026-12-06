@@ -29,6 +29,7 @@ export default function Chat({
   onboarding = null,
   accountName = null,
   avatarUrl = null,
+  isAdmin = false,
 }: {
   modelId: string | null;
   initialConversationId?: number | null;
@@ -42,6 +43,8 @@ export default function Chat({
   /** Imię i zdjęcie z konta Google (lekcja 7, W3) – ustala je serwer z sesji. */
   accountName?: string | null;
   avatarUrl?: string | null;
+  /** Lekcja 10: administrator (ADMIN_EMAILS, sprawdza serwer) – widzi link do bazy wiedzy firmy. */
+  isAdmin?: boolean;
 }) {
   const [mode, setMode] = useState<Mode>("chat");
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
@@ -81,6 +84,11 @@ export default function Chat({
             <Link href="/upload" className="nav-link">
               📚 Baza wiedzy
             </Link>
+            {isAdmin && (
+              <Link href="/baza-firmy" className="nav-link">
+                🏢 Baza firmy
+              </Link>
+            )}
             <Link href="/dashboard" className="nav-link">
               ✈ Asystent podróży
             </Link>

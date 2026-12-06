@@ -19,6 +19,8 @@ import { composeFinalReply } from "./chat/final-reply";
 import { forwardProgress } from "./chat/progress";
 import { parseChatRequest, type ReplySigningKey, type ChatRequest } from "./chat/request";
 import { AgentTask } from "./chat/task";
+import type { SessionUser } from "./auth";
+import { containsLeak, filterReply } from "./security/output-filter";
 import { buildChatTools } from "./chat/tools";
 
 export type { ChatStats } from "./chat/task";
@@ -35,13 +37,14 @@ type Turn = {
   replyKey: ReplySigningKey;
   title: ConversationTitleJob;
   requestSignal?: AbortSignal;
+  user: SessionUser;
 };
 
 /**
  * Tryb "chat" endpointu /api/agent (sesję sprawdza endpoint).
  * requestSignal – „Stop” w przeglądarce zrywa połączenie → przerywamy model i narzędzia.
  */
-export async function handleChat(body: unknown, replyKey: ReplySigningKey, requestSignal?: AbortSignal) {
+export async function handleChat(body: unknown, replyKey: ReplySigningKey, requestSignal: AbortSignal | undefined, user: SessionUser) {
   const config = getOpenRouterConfig();
   if (!config.ok) return textError(config.message, 500);
   const request = parseChatRequest(body, replyKey);
@@ -57,7 +60,7 @@ export async function handleChat(body: unknown, replyKey: ReplySigningKey, reque
   const stream = createUIMessageStream({
     execute: async ({ writer }) => {
       try {
-        await runTurn({ writer, request: request.value, ...config, replyKey, title, requestSignal });
+        await runTurn({ writer, request: request.value, ...config, replyKey, title, requestSignal, user });
       } finally {
         title.cancel(); // każda droga wyjścia zamyka zadanie tytułu
       }
@@ -67,7 +70,7 @@ export async function handleChat(body: unknown, replyKey: ReplySigningKey, reque
 }
 
 /** Jedna tura: rozmowa w bazie → pętla agenta → odpowiedź po walidacji → zapis → statystyki. */
-async function runTurn({ writer, request, modelId, apiKey, replyKey, title, requestSignal }: Turn) {
+async function runTurn({ writer, request, modelId, apiKey, replyKey, title, requestSignal, user }: Turn) {
   // Błąd bazy nie blokuje czatu – przeglądarka pokaże ostrzeżenie, że rozmowa nie zostanie zapisana.
   const conversation = await ensureConversation(request.conversationId, request.userTextForDb);
   const persist = async (assistantText: string | null) => {
@@ -86,7 +89,7 @@ async function runTurn({ writer, request, modelId, apiKey, replyKey, title, requ
     instructions,
     messages: request.modelMessages,
     abortSignal: task.abortSignal,
-    tools: buildChatTools({ openrouter, modelId, writer, task, answer }),
+    tools: buildChatTools({ openrouter, modelId, writer, task, answer, user }),
     // W każdym kroku narzędzie – nie ma drogi „zwykłym tekstem”.
     toolChoice: "required",
     // Gdy trzeba kończyć (kroki, wywołania, czas): zostaje tylko „odpowiedz” + reguła, dlaczego.
@@ -124,7 +127,13 @@ async function runTurn({ writer, request, modelId, apiKey, replyKey, title, requ
   if (progress.failed) {
     await persist(null); // samo pytanie – po F5 widać, co wysłano
   } else {
-    const reply = await composeFinalReply(task, answer, result.steps, request.lastUserText);
+    const composed = await composeFinalReply(task, answer, result.steps, request.lastUserText);
+    // Lekcja 10, W2: filtr wyjścia. Cała odpowiedź jest gotowa, zanim cokolwiek pójdzie do przeglądarki i do bazy:
+    // znacznik albo fragment instrukcji → „Nie mogę pokazać tej odpowiedzi”, bez źródeł i bez propozycji kontynuacji.
+    const filtered = filterReply(composed.text);
+    const reply = filtered.blocked
+      ? { text: filtered.text, answered: false, continuation: null }
+      : { ...composed, continuation: containsLeak(composed.continuation) ? null : composed.continuation };
     writeText(writer, reply.text);
     const imageMade = task.calls.some((call) => call.toolName === "generujObraz" && call.ok);
     await persist(imageMade ? `${reply.text}\n\n${IMAGE_MARK}` : reply.text);

@@ -2,6 +2,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import { addNote, listNotes, NOTE_MAX } from "../notes";
 import { teraz } from "./http";
+import { containsLeak } from "../security/output-filter";
 
 // Lekcja 10: notatki w tabeli notes (Supabase, RLS) – każde konto widzi tylko swoje.
 // Nic nie trzymamy w pamięci serwera. Czyje to notatki, ustala sesja (getUserDb), nie model –
@@ -22,6 +23,8 @@ export const notatki = tool({
     const pobrano = teraz();
     if (akcja === "zapisz") {
       if (!tresc?.trim()) return { blad: "Podaj treść notatki do zapisania.", pobrano };
+      // Lekcja 10, W2: filtr wyjścia na zapisie – znacznik ani fragment instrukcji asystenta nie trafia do notatek.
+      if (containsLeak(tresc)) return { blad: "Tej treści nie zapisuję – zawiera wewnętrzne informacje asystenta.", pobrano };
       const saved = await addNote(tresc);
       if (!saved.ok) return { blad: saved.error, pobrano };
       return { zapisano: { id: saved.value.id, tresc: saved.value.content, zapisano: czasPolski(saved.value.createdAt) }, pobrano };

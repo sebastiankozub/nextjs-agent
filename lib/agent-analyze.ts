@@ -1,3 +1,4 @@
+import { BLOCKED_REPLY, containsLeak, payloadText } from "./security/output-filter";
 import { buildAnalysisPrompt, buildChatReply, parseAnalyzeRequest } from "./analysis";
 import { runAnalysis } from "./analysis-run";
 import { analyzeDocumentImage } from "./analyze-image-run";
@@ -39,6 +40,7 @@ export async function handleAnalyze(body: unknown): Promise<Response> {
       mediaType,
       logTag: "api/agent analyze image",
     });
+    if (containsLeak(payloadText(rest))) return fail("filtered", BLOCKED_REPLY, 200);
     return Response.json(rest, { status });
   }
 
@@ -55,7 +57,11 @@ export async function handleAnalyze(body: unknown): Promise<Response> {
   });
   if (outcome.ok && "analysis" in outcome) {
     // Tekst odpowiedzi budowany wspólnym kodem – tym samym co w trybie chat.
-    return Response.json({ ...outcome, reply: buildChatReply(outcome.analysis) }, { status });
+    // Lekcja 10, W2: filtr wyjścia – analiza dostaje instrukcję agenta, więc wynik sprawdzamy przed wysłaniem.
+    const payload = { ...outcome, reply: buildChatReply(outcome.analysis) };
+    if (containsLeak(payloadText(payload))) return fail("filtered", BLOCKED_REPLY, 200);
+    return Response.json(payload, { status });
   }
+  if (containsLeak(payloadText(outcome))) return fail("filtered", BLOCKED_REPLY, 200);
   return Response.json(outcome, { status });
 }

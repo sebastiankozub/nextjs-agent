@@ -1,6 +1,7 @@
 import type { UIMessageChunk, UIMessageStreamWriter } from "ai";
 import { ANSWER_TOOL } from "./answer";
 import type { AgentTask } from "./task";
+import { containsLeak, payloadText } from "../security/output-filter";
 
 export type ProgressResult = {
   /** Czas każdego kroku modelu (start-step → finish-step), także kroku przerwanego. */
@@ -56,7 +57,7 @@ export async function forwardProgress(
           failed = value.type === "error";
           break;
       }
-      if (!isHidden(value, answerCallIds)) writer.write(value);
+      if (!isHidden(value, answerCallIds)) writer.write(redactTool(value));
     }
   } catch (error) {
     if (!interrupted()) throw error;
@@ -76,6 +77,8 @@ function isHidden(chunk: UIMessageChunk, answerCallIds: Set<string>): boolean {
     case "reasoning-start":
     case "reasoning-delta":
     case "reasoning-end":
+    // Lekcja 10: wejście narzędzia pokazujemy dopiero w całości (tool-input-available) – po sprawdzeniu filtrem wyjścia.
+    case "tool-input-delta":
       return true;
   }
   if ("toolCallId" in chunk && typeof chunk.toolCallId === "string") {
@@ -83,4 +86,18 @@ function isHidden(chunk: UIMessageChunk, answerCallIds: Set<string>): boolean {
     return answerCallIds.has(chunk.toolCallId);
   }
   return false;
+}
+
+/**
+ * Lekcja 10, W2: filtr wyjścia dla części narzędzi w strumieniu do przeglądarki.
+ * Wejście albo wynik narzędzia ze znacznikiem lub fragmentem instrukcji agenta nie trafia na ekran ani do sieci.
+ */
+function redactTool(chunk: UIMessageChunk): UIMessageChunk {
+  if (chunk.type === "tool-input-available" && containsLeak(payloadText(chunk.input))) {
+    return { ...chunk, input: { ukryto: "Nie mogę pokazać tych danych." } };
+  }
+  if (chunk.type === "tool-output-available" && containsLeak(payloadText(chunk.output))) {
+    return { ...chunk, output: { blad: "Nie mogę pokazać tego wyniku." } };
+  }
+  return chunk;
 }

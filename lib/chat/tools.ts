@@ -1,3 +1,6 @@
+import type { SessionUser } from "../auth";
+import { checkRateLimit } from "../security/rate-limit";
+import { containsLeak, payloadText } from "../security/output-filter";
 import type { OpenRouterProvider } from "@openrouter/ai-sdk-provider";
 import { tool, type UIMessageStreamWriter } from "ai";
 import { z } from "zod";
@@ -25,6 +28,7 @@ import type { AgentTask } from "./task";
 import { guardTools } from "./tool-guard";
 
 type ChatToolsContext = {
+  user: SessionUser;
   openrouter: OpenRouterProvider;
   modelId: string;
   writer: UIMessageStreamWriter;
@@ -33,7 +37,7 @@ type ChatToolsContext = {
 };
 
 /** Komplet narzędzi czatu dla jednego zadania – każde (oprócz „odpowiedz”) za strażnikiem limitów. */
-export function buildChatTools({ openrouter, modelId, writer, task, answer }: ChatToolsContext) {
+export function buildChatTools({ openrouter, modelId, writer, task, answer, user }: ChatToolsContext) {
   // Lista nazw dla diagnostyki – wypełniana niżej, czytana dopiero przy wywołaniu narzędzia.
   const toolNames: string[] = [];
   const tools = {
@@ -56,7 +60,7 @@ export function buildChatTools({ openrouter, modelId, writer, task, answer }: Ch
     zapiszProfil: saveProfileTool(),
     diagnostyka: createDiagnostyka(() => diagnostics(modelId, task, toolNames)),
     kursKrypto,
-    generujObraz: imageTool(),
+    generujObraz: imageTool(user),
     [ANSWER_TOOL]: answerTool(task.calls, answer),
   };
   toolNames.push(...Object.keys(tools));
@@ -136,6 +140,10 @@ function saveProfileTool() {
         ),
     }),
     execute: async ({ imie, fakty = [], nowePola = [], nieSledzParametrow }) => {
+      // Lekcja 10, W2: filtr wyjścia na zapisach – profil trafia do instrukcji, więc tekstu instrukcji/znacznika nie zapisujemy.
+      if (containsLeak(payloadText({ imie, fakty, nowePola }))) {
+        return { blad: "Tych danych nie zapisuję w profilu – zawierają wewnętrzne informacje asystenta." };
+      }
       const safeFacts = fakty.filter((f) => !isSensitive(f.nazwa, f.wartosc));
       const facts = Object.fromEntries(safeFacts.map((f) => [f.nazwa, f.wartosc]));
       const name = imie && !isSensitive("imię", imie) ? imie : undefined;
@@ -167,7 +175,7 @@ function saveProfileTool() {
  * Generowanie obrazu: obraz idzie do przeglądarki (wynik narzędzia),
  * model dostaje tylko krótki tekst (toModelOutput). Maks. 1 obraz na turę.
  */
-function imageTool() {
+function imageTool(user: SessionUser) {
   let imagesThisTurn = 0;
   return tool({
     description:
@@ -183,6 +191,9 @@ function imageTool() {
     execute: async ({ opis }) => {
       if (imagesThisTurn >= 1) return { blad: "W jednej odpowiedzi można wygenerować tylko jeden obraz." };
       imagesThisTurn++;
+      // Lekcja 10: obraz z narzędzia to osobne płatne wywołanie – liczy się do wspólnego limitu godzinowego.
+      const limit = await checkRateLimit(user, "api/agent:generujObraz");
+      if (!limit.ok) return { blad: limit.message };
       const result = await generateStudioImage(opis, "api/agent generujObraz");
       if (!result.ok) return { blad: result.error };
       return { image: result.image, modelId: result.modelId, opis };

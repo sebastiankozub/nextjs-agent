@@ -51,7 +51,10 @@ export default function UploadForm({
   initialDocuments,
   initialListError,
   fixedChunk,
+  apiBase = "/api/knowledge",
 }: {
+  /** Endpoint bazy: osobista "/api/knowledge" albo firmy "/api/knowledge/admin" (lekcja 10). */
+  apiBase?: string;
   initialDocuments: DocumentInfo[];
   initialListError: string | null;
   fixedChunk: { size: number; overlap: number };
@@ -69,7 +72,7 @@ export default function UploadForm({
 
   async function refreshList() {
     try {
-      const res = await fetch("/api/knowledge", { cache: "no-store" });
+      const res = await fetch(apiBase, { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Nie udało się wczytać listy dokumentów.");
       setDocuments(data.documents as DocumentInfo[]);
@@ -109,7 +112,7 @@ export default function UploadForm({
     const mark = (stage: Stage, state: StageState) => setStages((s) => (s ? { ...s, [stage]: state } : s));
 
     try {
-      const res = await fetch("/api/knowledge", {
+      const res = await fetch(apiBase, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ title, content, replace, method }),
@@ -204,7 +207,7 @@ export default function UploadForm({
     setDeleting(doc.id);
     setListError(null);
     try {
-      const res = await fetch(`/api/knowledge/${doc.id}`, { method: "DELETE" });
+      const res = await fetch(`${apiBase}/${doc.id}`, { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       // 404 = dokumentu już nie ma, więc i tak odświeżamy listę.
       if (!res.ok && res.status !== 404) throw new Error(data.error || "Nie udało się usunąć dokumentu.");

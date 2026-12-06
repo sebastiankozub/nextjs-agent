@@ -32,6 +32,12 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
      Brak/niezgodny sekret → **401**, zanim ruszą dane, model albo baza. Sekretu nigdy w adresie URL ani w logach.
      `proxy.ts` nie przekierowuje `/api/*` na /login (automat nie ma ciasteczek).
   Agent niczego nie wysyła na zewnątrz – wyniki to wpisy w `briefings`, które czyta człowiek.
+  3. **Tabela `api_usage` (lekcja 10) – tylko klucz secret** (`getSupabase()`), wyłącznie w `lib/security/rate-limit.ts`
+     i dopiero PO sprawdzeniu sesji. RLS włączony bez polityk – przeglądarka nie skasuje własnego licznika.
+  4. **Baza wiedzy firmy (lekcja 10): `admin_documents` / `admin_chunks`.** Lista, import i usuwanie kluczem secret –
+     tylko w `/api/knowledge/admin*` (`lib/knowledge-http.ts`) po `isAdmin()` z `lib/admin.ts` (e-mail z sesji w `ADMIN_EMAILS`).
+     Wyszukiwanie (`searchKnowledge`) – klientem zalogowanej osoby (polityka „zalogowani czytają”, `match_admin_chunks`).
+     SQL: `docs/lekcja-10-baza-wiedzy-firmy.sql` (też w `baza.sql`). Osobista baza (`documents`/`chunks`) bez zmian.
 - Podpis odpowiedzi asystenta: `lib/reply-signature.ts` (klucz wyprowadzony z `SUPABASE_SECRET_KEY`).
 - **Dane użytkownika nie żyją w pamięci serwera** (lekcja 10). Notatki agenta: tabela `notes` (`lib/notes.ts`,
   narzędzie `lib/tools/notatki.ts`) – zapis i odczyt klientem zalogowanej osoby `getUserDb()`, nigdy kluczem secret.
@@ -40,6 +46,15 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
 - RLS na wszystkich tabelach zostaje włączony. Polityki „tylko własne wiersze” (`user_id = auth.uid()`) dla roli
   `authenticated`; `user_id` wpisuje baza – nigdy nie przyjmujemy go z przeglądarki ani od modelu. Brak polityk dla `anon`.
 - Instrukcje agenta żyją tylko na serwerze (`lib/instructions.ts`).
+- **Warstwy ochrony (lekcja 10, W2)** – dodatek do logowania i RLS, nie zamiennik. Kolejność w każdym endpoincie z modelem:
+  sesja → `checkRateLimit(user, endpoint)` (`lib/security/rate-limit.ts`, `RATE_LIMIT_PER_HOUR`, domyślnie 50; 429 z minutami;
+  licznik nieczytelny → odmowa) → walidacja → model. Nowe miejsce z modelem/płatną usługą = też `checkRateLimit`.
+  Cron i webhook bez tego limitu (chroni je sekret).
+  - Wejście: `lib/security/input-guard.ts`, lista zwrotów w JEDNYM pliku `lib/security/blocked-phrases.ts`
+    (czat: ostatnia wiadomość odrzucana, starsze odrzucone pomijane; dokumenty obu baz wiedzy).
+  - Wyjście: `lib/security/output-filter.ts` (`containsLeak`: znacznik LABA-TEST-01 albo >80 znaków instrukcji, bez przykładów w „…”).
+    Czat: odpowiedź zbierana w całości, sprawdzana przed wysłaniem i zapisem; części narzędzi w strumieniu też (`lib/chat/progress.ts`).
+    Analiza: wynik sprawdzany przed wysłaniem. Zapisy narzędzi (notatki, profil) – tekst z przeciekiem nie jest zapisywany.
 - Błędy dla użytkownika: po polsku, przez `publicMessage` / `describeProviderError` z `lib/openrouter-config.ts`
   (bez kluczy, szczegóły tylko w dev).
 

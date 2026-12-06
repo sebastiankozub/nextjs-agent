@@ -1,3 +1,4 @@
+import { checkRateLimit, limitJson } from "../../../lib/security/rate-limit";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { findMission, parseMissionInput } from "../../../lib/missions";
 import { getOpenRouterConfig } from "../../../lib/openrouter-config";
@@ -13,7 +14,11 @@ function fail(kind: string, message: string, status: number) {
 
 export async function POST(req: Request) {
   // 1. Zweryfikowana sesja – bez niej żaden model nie jest wywoływany.
-  if (!(await getSessionUser())) return fail("auth", NO_SESSION_MESSAGE, 401);
+  const user = await getSessionUser();
+  if (!user) return fail("auth", NO_SESSION_MESSAGE, 401);
+  // Lekcja 10, W2: wspólny limit wywołań – zaraz po sesji, przed walidacją i modelem.
+  const limit = await checkRateLimit(user, "api/missions");
+  if (!limit.ok) return limitJson(limit);
 
   let body: unknown;
   try {

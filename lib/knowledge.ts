@@ -8,7 +8,25 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { embed, embedMany } from "ai";
 import { describeProviderError, getEmbeddingConfig } from "./openrouter-config";
 import { AUTH_NOT_CONFIGURED } from "./supabase-config";
+import { getSupabase } from "./supabase";
 import { getUserDb } from "./supabase-server";
+
+// Lekcja 10: dwie bazy wiedzy.
+// - "personal" – osobista (documents/chunks): każde konto swoja, klient zalogowanej osoby + RLS.
+// - "admin" – baza wiedzy firmy (admin_documents/admin_chunks): wspólna. Zapis/lista/usuwanie kluczem secret –
+//   WYŁĄCZNIE w endpointach /api/knowledge/admin po sprawdzeniu ADMIN_EMAILS. Wyszukiwanie: klient zalogowanej osoby
+//   (polityka „zalogowani czytają”, funkcja match_admin_chunks).
+export type KnowledgeScope = "personal" | "admin";
+const TABLES: Record<KnowledgeScope, { documents: string; chunks: string }> = {
+  personal: { documents: "documents", chunks: "chunks" },
+  admin: { documents: "admin_documents", chunks: "admin_chunks" },
+};
+/** Id fragmentów bazy firmy w wynikach wyszukiwania są przesunięte, żeby nie myliły się z osobistymi. */
+export const ADMIN_CHUNK_ID_OFFSET = 1_000_000_000;
+
+async function scopeDb(scope: KnowledgeScope) {
+  return scope === "admin" ? getSupabase() : await getUserDb();
+}
 
 export const MAX_TITLE = 200;
 export const MAX_CONTENT = 20_000;
@@ -138,13 +156,13 @@ export const titleKey = (title: string) => cleanTitle(title).toLocaleLowerCase("
 export type DocumentInfo = { id: number; title: string; createdAt: string; chunkCount: number };
 
 /** Dokumenty w bazie: tytuł (nazwa źródła), data dodania (wersja), liczba fragmentów. Najnowsze na górze. */
-export async function listDocuments(): Promise<Result<DocumentInfo[]>> {
-  const db = await getUserDb();
+export async function listDocuments(scope: KnowledgeScope = "personal"): Promise<Result<DocumentInfo[]>> {
+  const db = await scopeDb(scope);
   if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
-  const { data, error } = await db
-    .from("documents")
-    .select("id, title, created_at, chunks(count)")
-    .order("created_at", { ascending: false });
+  const { data, error } =
+    scope === "admin"
+      ? await db.from("admin_documents").select("id, title, created_at, chunk_count:admin_chunks(count)").order("created_at", { ascending: false })
+      : await db.from("documents").select("id, title, created_at, chunk_count:chunks(count)").order("created_at", { ascending: false });
   if (error) {
     console.error("[baza wiedzy: lista dokumentów]", error);
     return { ok: false, error: dbMessage(error, "Nie udało się wczytać listy dokumentów.") };
@@ -155,24 +173,24 @@ export async function listDocuments(): Promise<Result<DocumentInfo[]>> {
       id: d.id as number,
       title: d.title as string,
       createdAt: d.created_at as string,
-      chunkCount: ((d.chunks as { count: number }[] | null)?.[0]?.count) ?? 0,
+      chunkCount: ((d.chunk_count as { count: number }[] | null)?.[0]?.count) ?? 0,
     })),
   };
 }
 
 /** Dokumenty o tym samym tytule (bez względu na wielkość liter i spacje). */
-export async function findDocumentsByTitle(title: string): Promise<Result<DocumentInfo[]>> {
-  const all = await listDocuments();
+export async function findDocumentsByTitle(title: string, scope: KnowledgeScope = "personal"): Promise<Result<DocumentInfo[]>> {
+  const all = await listDocuments(scope);
   if (!all.ok) return all;
   const key = titleKey(title);
   return { ok: true, value: all.value.filter((d) => titleKey(d.title) === key) };
 }
 
 /** Usuwa dokument; fragmenty znikają kaskadowo. value = false, gdy dokumentu już nie było. */
-export async function deleteDocument(id: number): Promise<Result<boolean>> {
-  const db = await getUserDb();
+export async function deleteDocument(id: number, scope: KnowledgeScope = "personal"): Promise<Result<boolean>> {
+  const db = await scopeDb(scope);
   if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
-  const { data, error } = await db.from("documents").delete().eq("id", id).select("id");
+  const { data, error } = await db.from(TABLES[scope].documents).delete().eq("id", id).select("id");
   if (error) {
     console.error("[baza wiedzy: usuwanie dokumentu]", error);
     return { ok: false, error: dbMessage(error, "Nie udało się usunąć dokumentu.") };
@@ -215,8 +233,10 @@ export async function importDocument(
   replaceIds: number[],
   onStage: (stage: ImportStage) => void,
   method: ChunkMethod = "paragraphs",
+  scope: KnowledgeScope = "personal",
 ): Promise<{ ok: true; value: ImportSuccess } | ImportFailure> {
-  const db = await getUserDb();
+  const db = await scopeDb(scope);
+  const t = TABLES[scope];
   if (!db) return { ok: false, stage: "save", error: AUTH_NOT_CONFIGURED, hint: HINT_DB };
   const embeddingConfig = getEmbeddingConfig();
   if (!embeddingConfig.ok) return { ok: false, stage: "embed", error: embeddingConfig.message, hint: HINT_EMBED_CONFIG };
@@ -232,7 +252,7 @@ export async function importDocument(
   // 2) Embeddingi
   onStage("embed");
   const { data: pendingRows, error: pendingError } = await db
-    .from("chunks")
+    .from(t.chunks)
     .select("id, document_id, content")
     .is("embedding", null)
     .order("id", { ascending: true })
@@ -280,7 +300,7 @@ export async function importDocument(
 
   // 3) Zapis
   onStage("save");
-  const { data: doc, error: docError } = await db.from("documents").insert({ title: savedTitle }).select("id").single();
+  const { data: doc, error: docError } = await db.from(t.documents).insert({ title: savedTitle }).select("id").single();
   if (docError || !doc) {
     console.error("[baza wiedzy: zapis dokumentu]", docError);
     return { ok: false, stage: "save", error: dbMessage(docError, "Nie udało się zapisać dokumentu w bazie."), hint: HINT_DB };
@@ -294,10 +314,10 @@ export async function importDocument(
     content: text,
     embedding: JSON.stringify(embeddings[index]),
   }));
-  const { error: chunkError } = await db.from("chunks").insert(rows);
+  const { error: chunkError } = await db.from(t.chunks).insert(rows);
   if (chunkError) {
     console.error("[baza wiedzy: zapis fragmentów]", chunkError);
-    const { error: cleanupError } = await db.from("documents").delete().eq("id", documentId);
+    const { error: cleanupError } = await db.from(t.documents).delete().eq("id", documentId);
     if (cleanupError) console.error("[baza wiedzy: usuwanie niedokończonego dokumentu]", cleanupError);
     return {
       ok: false,
@@ -314,7 +334,7 @@ export async function importDocument(
   // Uzupełnienie starszych fragmentów – nowy dokument jest już kompletny, więc błąd tutaj go nie cofa.
   const oldEmbeddings = embeddings.slice(chunks.length);
   const updates = await Promise.all(
-    pending.map((p, i) => db.from("chunks").update({ embedding: JSON.stringify(oldEmbeddings[i]) }).eq("id", p.id)),
+    pending.map((p, i) => db.from(t.chunks).update({ embedding: JSON.stringify(oldEmbeddings[i]) }).eq("id", p.id)),
   );
   const failed = updates.filter((u) => u.error);
   failed.forEach((u) => console.error("[baza wiedzy: uzupełnianie embeddingów]", u.error));
@@ -324,7 +344,7 @@ export async function importDocument(
   // Zastąpienie: stara wersja znika dopiero teraz, po udanym zapisie nowej.
   let replaced = 0;
   if (replaceIds.length) {
-    const { data: removed, error: removeError } = await db.from("documents").delete().in("id", replaceIds).select("id");
+    const { data: removed, error: removeError } = await db.from(t.documents).delete().in("id", replaceIds).select("id");
     if (removeError) {
       console.error("[baza wiedzy: usuwanie poprzedniej wersji]", removeError);
       warnings.push("Nowa wersja jest zapisana, ale poprzedniej nie udało się usunąć – usuń ją przyciskiem „Usuń” na liście.");
@@ -354,18 +374,16 @@ export async function importDocument(
  */
 export const KNOWLEDGE_MIN_SIMILARITY = 0.5;
 
-export type KnowledgeMatch = { id: number; title: string; content: string; similarity: number };
+export type KnowledgeMatch = { id: number; title: string; content: string; similarity: number; scope: KnowledgeScope };
 
-/**
- * Zamienia pytanie na embedding (TEN SAM model co przy imporcie) i woła w Supabase funkcję match_chunks.
- * Zwraca najlepiej pasujące fragmenty: tytuł dokumentu, treść, podobieństwo (0–1, im więcej, tym bliżej).
- */
+type MatchRow = { id: number; title: string; content: string; similarity: number | null };
+
+/** Szuka w obu bazach naraz (osobista + firmy) i zwraca najlepsze fragmenty. Klient zalogowanej osoby (RLS). */
 export async function searchKnowledge(query: string, count = 3): Promise<Result<KnowledgeMatch[]>> {
   const db = await getUserDb();
   if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   const embeddingConfig = getEmbeddingConfig();
   if (!embeddingConfig.ok) return { ok: false, error: embeddingConfig.message };
-
   let vector: number[];
   try {
     const openrouter = createOpenRouter({ apiKey: embeddingConfig.apiKey });
@@ -378,12 +396,10 @@ export async function searchKnowledge(query: string, count = 3): Promise<Result<
       error: describeProviderError(error, "embedding pytania", embeddingConfig.modelId, "OPENROUTER_EMBEDDING_MODEL"),
     };
   }
-
-  const { data, error } = await db.rpc("match_chunks", {
-    query_embedding: JSON.stringify(vector),
-    match_count: count,
-  });
-  if (error) {
+  const args = { query_embedding: JSON.stringify(vector), match_count: count };
+  const [personal, admin] = await Promise.all([db.rpc("match_chunks", args), db.rpc("match_admin_chunks", args)]);
+  if (personal.error) {
+    const error = personal.error;
     console.error("[baza wiedzy: match_chunks]", error);
     const missing = error.code === "PGRST202" || /match_chunks/i.test(error.message ?? "");
     return {
@@ -393,19 +409,22 @@ export async function searchKnowledge(query: string, count = 3): Promise<Result<
         : dbMessage(error, "Nie udało się przeszukać bazy wiedzy."),
     };
   }
-  const rows = (data ?? []) as { id: number; title: string; content: string; similarity: number | null }[];
-  return {
-    ok: true,
-    value: rows
-      // Fragmenty bez embeddingu (similarity = null) nie są wynikami.
+  // Baza firmy jest dodatkiem: gdy jej brak (skrypt SQL nieuruchomiony) – szukamy dalej tylko w osobistej.
+  if (admin.error) console.error("[baza wiedzy firmy: match_admin_chunks]", admin.error.message);
+  const toMatches = (rows: unknown, scope: KnowledgeScope): KnowledgeMatch[] =>
+    ((rows ?? []) as MatchRow[])
       .filter((r) => typeof r.similarity === "number")
       .map((r) => ({
-        id: r.id,
+        id: scope === "admin" ? ADMIN_CHUNK_ID_OFFSET + r.id : r.id,
         title: r.title,
         content: r.content,
         similarity: Math.round((r.similarity as number) * 1000) / 1000,
-      })),
-  };
+        scope,
+      }));
+  const merged = [...toMatches(personal.data, "personal"), ...(admin.error ? [] : toMatches(admin.data, "admin"))]
+    .sort((a, b) => b.similarity - a.similarity)
+    .slice(0, count);
+  return { ok: true, value: merged };
 }
 
 const HINT_DB =

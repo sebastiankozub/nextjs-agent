@@ -2,6 +2,7 @@ import { handleAnalyze } from "../../../lib/agent-analyze";
 import { handleChat } from "../../../lib/agent-chat";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { getReplySigningKey } from "../../../lib/reply-signature";
+import { checkRateLimit, limitJson, limitText } from "../../../lib/security/rate-limit";
 
 // Jeden endpoint agenta (lekcja 3, W3):
 // - mode "chat":    narzędzia (w tym generowanie obrazu), streaming postępu, odpowiedź po walidacji Zod,
@@ -11,7 +12,8 @@ export const maxDuration = 90;
 
 export async function POST(req: Request) {
   // 1. Zweryfikowana sesja Supabase – bez niej żaden model ani baza nie są ruszane.
-  if (!(await getSessionUser())) {
+  const user = await getSessionUser();
+  if (!user) {
     return Response.json({ ok: false, kind: "auth", message: NO_SESSION_MESSAGE }, { status: 401 });
   }
 
@@ -23,6 +25,11 @@ export async function POST(req: Request) {
   }
 
   const mode = (body as { mode?: unknown } | null)?.mode;
+  // Lekcja 10, W2: wspólny limit wywołań – zaraz po sesji, przed walidacją i modelem. Czat dostaje tekst (pokazuje go useChat).
+  if (mode === "chat" || mode === "analyze") {
+    const limit = await checkRateLimit(user, `api/agent:${mode}`);
+    if (!limit.ok) return mode === "chat" ? limitText(limit) : limitJson(limit);
+  }
   if (mode === "chat") {
     // Klucz do podpisu odpowiedzi asystenta (ochrona historii rozmowy przed podróbką).
     const replyKey = getReplySigningKey();
@@ -32,7 +39,7 @@ export async function POST(req: Request) {
         { status: 500 },
       );
     }
-    return handleChat(body, replyKey, req.signal);
+    return handleChat(body, replyKey, req.signal, user);
   }
   if (mode === "analyze") return handleAnalyze(body);
   return Response.json(

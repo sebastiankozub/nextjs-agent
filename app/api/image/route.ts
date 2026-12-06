@@ -1,3 +1,4 @@
+import { checkRateLimit, limitJson } from "../../../lib/security/rate-limit";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { generateStudioImage } from "../../../lib/image-gen";
 import {
@@ -14,12 +15,16 @@ export const maxDuration = 60;
 
 export async function POST(req: Request) {
   // Najpierw sesja – bez niej model nie zostanie wywołany.
-  if (!(await getSessionUser())) {
+  const user = await getSessionUser();
+  if (!user) {
     return Response.json(
       { error: NO_SESSION_MESSAGE },
       { status: 401 },
     );
   }
+  // Lekcja 10, W2: wspólny limit wywołań – zaraz po sesji, przed walidacją i modelem.
+  const limit = await checkRateLimit(user, "api/image");
+  if (!limit.ok) return limitJson(limit);
   let prompt: unknown;
   let conversationId: number | null = null;
   try {

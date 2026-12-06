@@ -3,6 +3,7 @@ import { toChatModelMessages } from "../analysis";
 import { isValidReplySignature, type ReplySigningKey } from "../reply-signature";
 import { messageTextForDb, parseConversationId } from "../conversations";
 import { validateImages } from "../images";
+import { validateChatText } from "../security/input-guard";
 
 export type { ReplySigningKey };
 
@@ -20,7 +21,7 @@ export function parseChatRequest(
   replyKey: ReplySigningKey,
 ): { ok: true; value: ChatRequest } | { ok: false; error: string } {
   const input = (body ?? {}) as { messages?: unknown; conversationId?: unknown };
-  const messages = input.messages as UIMessage[];
+  let messages = input.messages as UIMessage[];
   if (!Array.isArray(messages) || messages.length === 0) return { ok: false, error: "Brak wiadomości do wysłania." };
 
   const last = messages[messages.length - 1];
@@ -29,6 +30,15 @@ export function parseChatRequest(
   );
   if (last?.role !== "user" || !lastHasContent) return { ok: false, error: "Wiadomość nie może być pusta." };
 
+  // Lekcja 10, W2: walidacja wejścia. Ostatnia wiadomość: pusta, za długa albo z próbą manipulacji → odmowa (model nie rusza).
+  const lastText = textOf(last);
+  if (lastText) {
+    const rejected = validateChatText(lastText);
+    if (rejected) return { ok: false, error: rejected };
+  }
+  // Wcześniejsze wiadomości, które nie przechodzą walidacji (odrzucone – zostają w oknie rozmowy), nie idą do modelu.
+  const accepted = messages.filter((m, i) => i === messages.length - 1 || m.role !== "user" || !validateChatText(textOf(m) || " "));
+  messages = accepted;
   const imageError = validateImages(messages);
   if (imageError) return { ok: false, error: imageError };
 
@@ -45,4 +55,9 @@ export function parseChatRequest(
       lastUserText: last.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim(),
     },
   };
+}
+
+/** Sam tekst wiadomości (bez zdjęć). */
+function textOf(message: UIMessage): string {
+  return message.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
 }

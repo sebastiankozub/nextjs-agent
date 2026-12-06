@@ -13,7 +13,9 @@ type Summary =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "ok"; text: string; fetchedAt: string; polecam?: string | null }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string }
+  // Lekcja 10: limit wywołań – komunikat serwera pokazujemy wprost w miejscu podsumowania.
+  | { status: "limit"; message: string };
 
 type Mode = "single" | "compare";
 type Query = { miasta: string[]; data: string };
@@ -63,6 +65,7 @@ async function postJson(url: string, body: unknown): Promise<Summary> {
     if (res.ok && data?.ok && typeof data.text === "string") {
       return { status: "ok", text: data.text, fetchedAt: data.fetchedAt, polecam: data.polecam };
     }
+    if (data?.kind === "limit" && typeof data.message === "string") return { status: "limit", message: data.message };
     return { status: "error", message: data?.message ?? "Agent nie odpowiedział." };
   } catch {
     return { status: "error", message: "Agent nie odpowiedział." };
@@ -233,6 +236,11 @@ export default function TravelDashboard() {
               <p>{summary.text}</p>
               <small className="card-meta">pobrano: {timeLabel(summary.fetchedAt)}</small>
             </>
+          )}
+          {summary.status === "limit" && (
+            <p className="card-missing" role="alert">
+              ⚠️ {summary.message}
+            </p>
           )}
           {summary.status === "error" && (
             <p className="card-missing">

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { UIMessage } from "ai";
+import { isAdmin } from "../lib/admin";
 import { getSessionUser } from "../lib/auth";
 import { getReplySigningKey, signReply } from "../lib/reply-signature";
 import { loadConversation, parseConversationId } from "../lib/conversations";
@@ -55,6 +56,8 @@ export default async function Home({
       userEmail={user.email}
       accountName={user.name}
       avatarUrl={user.avatarUrl}
+      // Lekcja 10: link do bazy wiedzy firmy tylko dla administratora (rolę ustala serwer).
+      isAdmin={isAdmin(user)}
     />
   );
 }

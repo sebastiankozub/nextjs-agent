@@ -1,3 +1,4 @@
+import { checkRateLimit, limitJson } from "../../../../lib/security/rate-limit";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText, Output } from "ai";
 import { z } from "zod";
@@ -35,9 +36,13 @@ const bodySchema = z.object({ data: z.string().refine(isValidDate), miasta: z.tu
 
 export async function POST(req: Request) {
   // Najpierw zweryfikowana sesja – bez niej ani baza, ani model.
-  if (!(await getSessionUser())) {
+  const user = await getSessionUser();
+  if (!user) {
     return Response.json({ ok: false, message: NO_SESSION_MESSAGE }, { status: 401 });
   }
+  // Lekcja 10, W2: wspólny limit wywołań – zaraz po sesji, przed walidacją i modelem.
+  const limit = await checkRateLimit(user, "api/dashboard/compare");
+  if (!limit.ok) return limitJson(limit);
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false, message: "Nieprawidłowe dane kart." }, { status: 400 });
   const { data, miasta } = parsed.data;
