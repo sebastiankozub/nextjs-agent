@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { isAdmin } from "../../lib/admin";
 import { getSessionUser } from "../../lib/auth";
+import { logSecurityEvent, SECURITY_KINDS } from "../../lib/security/events";
 import { czasPolski, listBriefings } from "../../lib/briefings-store";
 import { DB_NOT_CONFIGURED, getSupabase } from "../../lib/supabase";
 import ThemePicker from "../theme-picker";
 
 // Lekcja 9, W3: historia tego, co agent zrobił sam – poranne briefingi (cron, ręcznie) i reakcje na webhook.
-// Wpisy są WSPÓLNE dla wszystkich zalogowanych (bez user_id). Najpierw sesja; dopiero potem serwer czyta tabelę kluczem secret.
+// Wpisy są wspólne (bez user_id) – od lekcji 10 widzi je tylko administrator (ADMIN_EMAILS). Najpierw sesja; dopiero potem serwer czyta tabelę kluczem secret.
 export const dynamic = "force-dynamic";
 
 const LABELS: Record<string, string> = { cron: "cron", "ręcznie": "ręcznie", webhook: "webhook" };
@@ -26,10 +28,19 @@ function withLinks(text: string) {
 
 export default async function BriefingsPage() {
   // Zweryfikowana sesja Supabase – bez niej na /login (proxy.ts robi to samo wcześniej).
-  if (!(await getSessionUser())) redirect("/login");
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+  // Lekcja 10 (audyt, poz. 3): briefingi i reakcje na webhooki tylko dla administratora (ADMIN_EMAILS).
+  // Rolę sprawdzamy PRZED odczytem tabeli; pozostali widzą „Brak dostępu”, a próba trafia do security_events.
+  const admin = isAdmin(user);
+  if (!admin) await logSecurityEvent(user, SECURITY_KINDS.admin, "strona /briefings");
 
   const db = getSupabase();
-  const result = db ? await listBriefings(db, 20) : ({ ok: false, message: DB_NOT_CONFIGURED } as const);
+  const result = !admin
+    ? ({ ok: false, message: "Brak dostępu. Ta strona jest tylko dla administratora." } as const)
+    : db
+      ? await listBriefings(db, 20)
+      : ({ ok: false, message: DB_NOT_CONFIGURED } as const);
 
   return (
     <main className="chat history briefings">
@@ -40,8 +51,8 @@ export default async function BriefingsPage() {
             <div>
               <h1>Briefingi</h1>
               <p className="tagline">
-                Co agent zrobił sam: poranne briefingi i reakcje na zdarzenia – 20 ostatnich, najnowsze na górze. Wpisy są wspólne dla wszystkich
-                zalogowanych. Kliknij wpis, żeby rozwinąć pełną treść.
+                Co agent zrobił sam: poranne briefingi i reakcje na zdarzenia – 20 ostatnich, najnowsze na górze. Widzi je tylko
+                administrator. Kliknij wpis, żeby rozwinąć pełną treść.
               </p>
             </div>
           </div>

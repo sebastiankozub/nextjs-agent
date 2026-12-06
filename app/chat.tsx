@@ -78,9 +78,11 @@ export default function Chat({
             <Link href="/email-triage" className="nav-link">
               📬 Triage
             </Link>
-            <Link href="/briefings" className="nav-link">
-              🌅 Briefingi
-            </Link>
+            {isAdmin && (
+              <Link href="/briefings" className="nav-link">
+                🌅 Briefingi
+              </Link>
+            )}
             <Link href="/upload" className="nav-link">
               📚 Baza wiedzy
             </Link>
