@@ -5,7 +5,14 @@ export const TRIAGE_MAX_EMAILS = 10;
 export const TRIAGE_MAX_EMAIL_LENGTH = 4000;
 export const TRIAGE_MAX_TOTAL_LENGTH = TRIAGE_MAX_EMAILS * TRIAGE_MAX_EMAIL_LENGTH + 200;
 
-export const TRIAGE_CATEGORIES = ["oferta i ceny", "problem techniczny", "płatności", "reklamacja", "inne"] as const;
+// Lekcja 8, W1 🟣: kategorie pod skrzynkę osobistego asystenta (praca, firma, hobby, sprawy osobiste).
+export const TRIAGE_CATEGORIES = [
+  "praca",
+  "firma i zlecenia",
+  "hobby i nauka",
+  "sprawy osobiste i urzędowe",
+  "newslettery i reklamy",
+] as const;
 export const TRIAGE_PRIORITIES = ["wysoki", "średni", "niski"] as const;
 
 export type TriageCategory = (typeof TRIAGE_CATEGORIES)[number];

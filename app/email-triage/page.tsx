@@ -20,7 +20,7 @@ export default async function EmailTriagePage() {
             <div>
               <h1>Triage maili</h1>
               <p className="tagline">
-                Wklej maile oddzielone linią „---”. Agent nada kategorię i priorytet oraz przygotuje szkic odpowiedzi.
+                Wklej maile oddzielone linią „---”. Asystent nada kategorię (praca, firma, hobby, sprawy osobiste, newslettery) i priorytet oraz przygotuje szkic odpowiedzi w Twoim imieniu.
                 Niczego nie wysyła – szkic czytasz i kopiujesz sam.
               </p>
             </div>
