@@ -94,9 +94,10 @@ export default function Chat({
                 🏢 Baza firmy
               </Link>
             )}
+            {/* Lekcja 11: jeden link do panelu (przegląd, użytkownicy, bezpieczeństwo) – tylko dla administratora. */}
             {isAdmin && (
-              <Link href="/admin/security" className="nav-link">
-                🛡️ Bezpieczeństwo
+              <Link href="/admin/dashboard" className="nav-link">
+                🧭 Panel
               </Link>
             )}
             <Link href="/dashboard" className="nav-link">

@@ -11,7 +11,9 @@ import { logSecurityEvent, SECURITY_KINDS } from "./events";
 
 const DEFAULT_PER_HOUR = 50;
 
-export type LimitResult = { ok: true; usageId: number } | { ok: false; status: 429 | 503; message: string; retryAfterS?: number };
+export type LimitResult = { ok: true; usageId: number } | { ok: false; status: 403 | 429 | 503; message: string; retryAfterS?: number };
+
+export const BANNED_MESSAGE = "To konto zostało zablokowane przez administratora. Asystent nie odpowie na kolejne pytania.";
 
 export function hourlyLimit(env: Record<string, string | undefined> = process.env): number {
   const n = Number(env.RATE_LIMIT_PER_HOUR?.trim());
@@ -41,6 +43,14 @@ export async function checkRateLimit(user: SessionUser, endpoint: string): Promi
   const now = Date.now();
   const since = new Date(now - LIMIT_WINDOW_MS).toISOString();
   try {
+    // Lekcja 11, W2: blokada konta z panelu /admin/users działa od razu – sesja (token) bywa ważna jeszcze do godziny,
+    // ale model i płatne usługi sprawdzają tu stan konta w Supabase Auth. Nie da się sprawdzić → odmowa.
+    const banned = await isBanned(db, user.id, now);
+    if (banned === null) return UNAVAILABLE;
+    if (banned) {
+      await logSecurityEvent(user, SECURITY_KINDS.banned, `próba użycia modelu (${endpoint})`);
+      return { ok: false, status: 403, message: BANNED_MESSAGE };
+    }
     // Czasy wywołań tej osoby z ostatniej godziny (najwyżej `limit` najstarszych wystarczy do decyzji).
     const { data: rows, error } = await db
       .from("api_usage")
@@ -81,6 +91,17 @@ export async function checkRateLimit(user: SessionUser, endpoint: string): Promi
     console.error("[limit api_usage]", error);
     return UNAVAILABLE;
   }
+}
+
+/** Czy konto ma aktywną blokadę Supabase Auth (banned_until w przyszłości); null = nie da się sprawdzić. */
+async function isBanned(db: NonNullable<ReturnType<typeof getSupabase>>, userId: string, nowMs: number): Promise<boolean | null> {
+  const { data, error } = await db.auth.admin.getUserById(userId);
+  if (error || !data.user) {
+    console.error("[limit blokada konta]", error);
+    return null;
+  }
+  const until = data.user.banned_until ? Date.parse(data.user.banned_until) : NaN;
+  return Number.isFinite(until) && until > nowMs;
 }
 
 /** Suma tokenów (wejście + wyjście) osoby od podanej chwili; null = nie da się odczytać. */

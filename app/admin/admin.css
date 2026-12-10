@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Panel administratora (lekcja 11, W2) – charakter jak strona powitalna:
+   kremowe/granatowe tło motywu, indygo jako akcent, nagłówki krojem Fraunces, dużo miejsca.
+   Kolory tylko ze zmiennych motywu (app/globals.css).
+   ========================================================================== */
+
+.admin {
+  --admin-display: var(--font-fraunces), Georgia, serif;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 4vw, 40px) 64px;
+}
+
+.admin-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.admin-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+.admin-brand:hover { color: var(--text); }
+.admin-brand-sub { color: var(--muted); font-weight: 600; }
+.admin-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-btn);
+  color: var(--on-accent);
+  box-shadow: 0 4px 14px var(--brand-glow);
+}
+.admin-top-actions { display: flex; align-items: center; gap: 10px; }
+
+.admin-nav {
+  display: flex;
+  gap: 6px;
+  margin: 22px 0 0;
+  padding: 5px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.admin-nav a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--muted);
+  transition: background-color 0.2s, color 0.2s;
+}
+.admin-nav a:hover { color: var(--text); }
+.admin-nav a.active { background: var(--accent-btn); color: var(--on-accent); }
+
+.admin-head { margin: 28px 0 22px; }
+.admin-head h1 {
+  font-family: var(--admin-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  letter-spacing: -0.03em;
+}
+.admin-head p { margin: 6px 0 0; color: var(--muted); max-width: 46rem; }
+
+/* Bez nagłówka z /admin/security (ma własne sekcje) – odstępy jak w panelu. */
+.admin section { margin-top: 28px; }
+.admin h2 { font-size: 1.15rem; margin: 0 0 10px; }
+
+/* --- Kafelki --- */
+.admin-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.admin-tile {
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.admin-tile-label { margin: 0; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.admin-tile-value {
+  margin: 8px 0 6px;
+  font-family: var(--admin-display);
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.admin-tile-value.is-missing { font-family: var(--font-body); font-size: 1.25rem; color: var(--muted); }
+.admin-tile-source { margin: 0; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+.admin-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: middle;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-border);
+  color: var(--accent-text);
+}
+
+/* --- Wykresy --- */
+.admin-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.admin-chart {
+  padding: 18px 16px 10px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.admin-chart h2 { font-size: 1rem; margin: 0 0 10px 6px; }
+.admin-note { color: var(--muted); font-size: 0.85rem; margin: 14px 0 0; }
+
+/* --- Tabela użytkowników --- */
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.admin-toolbar input {
+  flex: 1 1 260px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+.admin-toolbar label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; }
+.admin-toolbar select {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.admin-table-wrap {
+  overflow-x: auto; /* na telefonie tabela przewija się w poziomie */
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.admin-table { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 0.92rem; }
+.admin-table th, .admin-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.admin-table th { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+.admin-table td.num, .admin-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-table tbody tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+.admin-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.admin-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22a06b; }
+.admin-status.is-banned { color: var(--danger); }
+.admin-status.is-banned::before { background: var(--danger); }
+.admin-table button { min-height: 36px; padding: 0 14px; font-size: 0.85rem; }
+.admin-table button.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); box-shadow: none; }
+.admin-table button.danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+.admin-muted { color: var(--muted); font-size: 0.85rem; }
+.admin-flash { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-soft-border); color: var(--accent-text); }
+.admin-flash.is-error { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+@media (max-width: 900px) {
+  .admin-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-charts { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .admin-tiles { grid-template-columns: 1fr; }
+}

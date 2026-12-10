@@ -12,11 +12,16 @@ export const SECURITY_KINDS = {
   hourly: "limit godzinowy",
   daily: "limit dzienny",
   admin: "brak dostępu",
+  // Lekcja 11, W2: panel /admin/users – kto (user_email zdarzenia = administrator), kogo (powód) i kiedy (created_at).
+  ban: "blokada konta",
+  unban: "odblokowanie konta",
+  // Zablokowane konto próbowało użyć modelu (sprawdzane w checkRateLimit).
+  banned: "zablokowane konto",
 } as const;
 export type SecurityKind = (typeof SECURITY_KINDS)[keyof typeof SECURITY_KINDS];
 
 const THROTTLE_MS = 10 * 60 * 1000;
-const THROTTLED: SecurityKind[] = [SECURITY_KINDS.hourly, SECURITY_KINDS.daily];
+const THROTTLED: SecurityKind[] = [SECURITY_KINDS.hourly, SECURITY_KINDS.daily, SECURITY_KINDS.banned];
 
 /** Zapisuje zdarzenie. Nie rzuca błędów – log nie może zablokować aplikacji. */
 export async function logSecurityEvent(user: SessionUser | null, kind: SecurityKind, reason: string): Promise<void> {

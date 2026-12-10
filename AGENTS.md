@@ -39,6 +39,14 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
      tylko w `/api/knowledge/admin*` (`lib/knowledge-http.ts`) po `isAdmin()` z `lib/admin.ts` (e-mail z sesji w `ADMIN_EMAILS`).
      Wyszukiwanie (`searchKnowledge`) – klientem zalogowanej osoby (polityka „zalogowani czytają”, `match_admin_chunks`).
      SQL: `docs/lekcja-10-baza-wiedzy-firmy.sql` (też w `baza.sql`). Osobista baza (`documents`/`chunks`) bez zmian.
+  5. **Panel administratora (lekcja 11): `/admin/dashboard`, `/admin/users`, `/admin/security`** (rama `app/admin/admin-shell.tsx`).
+     Każda strona: `getAdminContext()` z `lib/admin-panel/guard.ts` (sesja → `isAdmin()`), dopiero potem dane z `lib/admin-panel/data.ts`
+     (klucz secret): `api_usage`, `security_events`, Supabase Auth Admin API (lista kont, blokada) i z `conversations`
+     **wyłącznie kolumny `user_id`, `created_at`** (liczby rozmów) – nigdy tytułów ani wiadomości. Bez usuwania kont i podglądu rozmów.
+     Blokada: akcja serwera `app/admin/users/actions.ts` (sesja, `isAdmin`, UUID, nie siebie, nie adres z `ADMIN_EMAILS`
+     sprawdzony na koncie z Supabase) → `ban_duration` Supabase Auth → wpis w `security_events` („blokada konta” / „odblokowanie konta”).
+     Działa od razu dla modelu: `checkRateLimit` sprawdza `banned_until` (403); strony – po wygaśnięciu tokenu sesji.
+     Koszty to szacunek: tokeny × ceny z `lib/admin-panel/prices.ts` (null = „brak danych”).
 - Podpis odpowiedzi asystenta: `lib/reply-signature.ts` (klucz wyprowadzony z `SUPABASE_SECRET_KEY`).
 - **Dane użytkownika nie żyją w pamięci serwera** (lekcja 10). Notatki agenta: tabela `notes` (`lib/notes.ts`,
   narzędzie `lib/tools/notatki.ts`) – zapis i odczyt klientem zalogowanej osoby `getUserDb()`, nigdy kluczem secret.

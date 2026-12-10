@@ -13,6 +13,11 @@ function adminEmails(): string[] {
 }
 
 export function isAdmin(user: SessionUser | null): boolean {
-  const email = user?.email?.trim().toLowerCase();
-  return Boolean(email) && adminEmails().includes(email!);
+  return isAdminEmail(user?.email);
+}
+
+/** Czy adres jest na liście ADMIN_EMAILS (lekcja 11: takiego konta nie da się zablokować z panelu). */
+export function isAdminEmail(email: string | null | undefined): boolean {
+  const normalized = email?.trim().toLowerCase();
+  return Boolean(normalized) && adminEmails().includes(normalized!);
 }

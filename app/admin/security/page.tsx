@@ -1,12 +1,9 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { isAdmin } from "../../../lib/admin";
-import { getSessionUser } from "../../../lib/auth";
+import { getAdminContext } from "../../../lib/admin-panel/guard";
 import { loadSecurityReport } from "../../../lib/security/admin-report";
-import { logSecurityEvent, SECURITY_KINDS } from "../../../lib/security/events";
-import ThemePicker from "../../theme-picker";
+import AdminShell, { NoAccess } from "../admin-shell";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Panel – bezpieczeństwo" };
 
 const czasPolski = (iso: string) => new Date(iso).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" });
 const liczba = (n: number) => n.toLocaleString("pl-PL");
@@ -17,37 +14,19 @@ function doOdnowienia(iso: string): string {
 
 // Lekcja 10, W3: panel bezpieczeństwa. Rolę (ADMIN_EMAILS) sprawdza serwer ZANIM odczyta dane;
 // pozostali widzą „Brak dostępu”, a próba trafia do security_events.
+// Lekcja 11, W2: strona jest częścią wspólnego panelu (AdminShell); sprawdzenie dostępu – getAdminContext.
 export default async function SecurityPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
-  const admin = isAdmin(user);
-  if (!admin) await logSecurityEvent(user, SECURITY_KINDS.admin, "strona /admin/security");
+  const { admin } = await getAdminContext("/admin/security");
   const report = admin ? await loadSecurityReport() : null;
 
   return (
-    <main className="chat history upload">
-      <header className="chat-header">
-        <div className="header-row">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">🛡️</span>
-            <div>
-              <h1>Bezpieczeństwo</h1>
-              <p className="tagline">Zdarzenia bezpieczeństwa, alerty limitów i zużycie tokenów (dzień od północy czasu polskiego).</p>
-            </div>
-          </div>
-          <div className="header-actions">
-            <Link href="/" className="nav-link">
-              ← Czat
-            </Link>
-            <ThemePicker />
-          </div>
-        </div>
-      </header>
-
+    <AdminShell
+      current="security"
+      title="Bezpieczeństwo"
+      description="Zdarzenia bezpieczeństwa, alerty limitów i zużycie tokenów (dzień od północy czasu polskiego)."
+    >
       {!report ? (
-        <p className="msg-error" role="alert">
-          ⚠️ Brak dostępu. Ta strona jest tylko dla administratora.
-        </p>
+        <NoAccess />
       ) : !report.ok ? (
         <p className="msg-error" role="alert">
           ⚠️ {report.error}
@@ -170,6 +149,6 @@ export default async function SecurityPage() {
           </section>
         </>
       )}
-    </main>
+    </AdminShell>
   );
 }
