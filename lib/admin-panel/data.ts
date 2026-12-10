@@ -90,25 +90,54 @@ function conversations(db: SupabaseClient, sinceIso: string | null) {
 
 // ── /admin/dashboard ──────────────────────────────────────────────────────────
 
-export type DayPoint = { key: string; users: number; conversations: number; tokens: number; cost: number | null };
+export type DayPoint = {
+  key: string;
+  users: number;
+  conversations: number;
+  tokens: number;
+  inputTokens: number;
+  outputTokens: number;
+  cost: number | null;
+};
 export type Dashboard = {
+  period: DashboardPeriod;
   days: DayPoint[];
-  totals: { users: number; conversations: number; tokens: number; cost: number | null; unpricedCalls: number; calls: number };
+  totals: {
+    users: number;
+    conversations: number;
+    tokens: number;
+    inputTokens: number;
+    outputTokens: number;
+    cost: number | null;
+    /** Wywołania z tokenami, których kosztu nie da się policzyć (brak ceny albo kilka modeli w jednym wierszu). */
+    unpricedCalls: number;
+    calls: number;
+  };
   sinceIso: string;
   generatedAt: string;
 };
 
-export async function loadDashboard(): Promise<Result<Dashboard>> {
+/** Dozwolone okresy panelu – tylko te dwie wartości, reszta adresu jest ignorowana. */
+export const DASHBOARD_PERIODS = [7, 30] as const;
+export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number];
+export function parsePeriod(raw: unknown): DashboardPeriod {
+  return raw === "30" ? 30 : 7;
+}
+
+export async function loadDashboard(period: DashboardPeriod = 7): Promise<Result<Dashboard>> {
   const db = getSupabase();
   if (!db) return { ok: false, error: "Brak konfiguracji serwera (SUPABASE_SECRET_KEY)." };
   const now = Date.now();
-  const { keys, sinceIso } = lastDays(now);
+  const { keys, sinceIso } = lastDays(now, period);
   try {
     const [usage, convs] = await Promise.all([usageSince(db, sinceIso), conversations(db, sinceIso)]);
 
     // Każdy dzień z zerami na start – dzień bez danych zostaje na wykresie jako 0.
     const byDay = new Map(
-      keys.map((key) => [key, { users: new Set<string>(), conversations: 0, tokens: 0, cost: 0, unpriced: 0, calls: 0 }]),
+      keys.map((key) => [
+        key,
+        { users: new Set<string>(), conversations: 0, input: 0, output: 0, cost: 0, unpriced: 0, calls: 0 },
+      ]),
     );
     const allUsers = new Set<string>();
     let cost = 0;
@@ -122,7 +151,8 @@ export async function loadDashboard(): Promise<Result<Dashboard>> {
       const output = Number(r.output_tokens ?? 0);
       day.users.add(r.user_id);
       allUsers.add(r.user_id);
-      day.tokens += input + output;
+      day.input += input;
+      day.output += output;
       day.calls += 1;
       const c = estimateCost(r.model, input, output);
       if (c === null) {
@@ -142,17 +172,29 @@ export async function loadDashboard(): Promise<Result<Dashboard>> {
     const days = keys.map((key) => {
       const d = byDay.get(key)!;
       // Koszt dnia: gdy choć jedno wywołanie tego dnia nie ma ceny – „brak danych” (null), a nie zaniżona liczba.
-      return { key, users: d.users.size, conversations: d.conversations, tokens: d.tokens, cost: d.unpriced > 0 ? null : d.cost };
+      return {
+        key,
+        users: d.users.size,
+        conversations: d.conversations,
+        tokens: d.input + d.output,
+        inputTokens: d.input,
+        outputTokens: d.output,
+        cost: d.unpriced > 0 ? null : d.cost,
+      };
     });
-    const tokens = days.reduce((s, d) => s + d.tokens, 0);
+    const inputTokens = days.reduce((s, d) => s + d.inputTokens, 0);
+    const outputTokens = days.reduce((s, d) => s + d.outputTokens, 0);
     return {
       ok: true,
       value: {
+        period,
         days,
         totals: {
           users: allUsers.size,
           conversations: convs.length,
-          tokens,
+          tokens: inputTokens + outputTokens,
+          inputTokens,
+          outputTokens,
           // Brak jakiejkolwiek ceny przy wywołaniach z tokenami → „brak danych”.
           cost: unpriced > 0 && priced === 0 ? null : cost,
           unpricedCalls: unpriced,

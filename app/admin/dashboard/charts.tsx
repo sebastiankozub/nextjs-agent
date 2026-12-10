@@ -1,7 +1,7 @@
 "use client";
 
 // Wykresy panelu (Recharts działa w przeglądarce). Dostaje gotowe liczby policzone na serwerze – żadnych kluczy ani zapytań.
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { DayPoint } from "../../../lib/admin-panel/data";
 
 const liczba = (n: number) => n.toLocaleString("pl-PL");
@@ -13,51 +13,70 @@ const dzien = (key: string) => {
 
 const tick = { fill: "var(--muted)", fontSize: 12 };
 const tooltipStyle = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--text)" };
+const margin = { top: 8, right: 12, bottom: 0, left: 0 };
 
-type Metric = "users" | "conversations" | "tokens" | "cost";
-
-function Chart({ days, metric, title, kind }: { days: DayPoint[]; metric: Metric; title: string; kind: "line" | "bar" }) {
-  const format = metric === "cost" ? usd : liczba;
-  const data = days.map((d) => ({ day: dzien(d.key), value: d[metric] }));
-  const axes = (
+function Axes({ format, decimals = false }: { format: (n: number) => string; decimals?: boolean }) {
+  return (
     <>
       <CartesianGrid stroke="var(--border)" vertical={false} />
-      <XAxis dataKey="day" tick={tick} stroke="var(--border)" tickLine={false} />
-      <YAxis tick={tick} axisLine={false} tickLine={false} width={52} allowDecimals={metric === "cost"} tickFormatter={(v) => format(Number(v))} />
-      <Tooltip
-        contentStyle={tooltipStyle}
-        cursor={{ fill: "var(--accent-soft)", opacity: 0.5 }}
-        formatter={(v) => [v === null || v === undefined ? "brak danych" : format(Number(v)), title]}
-      />
+      {/* Przy 30 dniach etykiety się rozrzedzają (minTickGap), ale każdy dzień ma swój punkt/słupek. */}
+      <XAxis dataKey="day" tick={tick} stroke="var(--border)" tickLine={false} minTickGap={16} />
+      <YAxis tick={tick} axisLine={false} tickLine={false} width={56} allowDecimals={decimals} tickFormatter={(v) => format(Number(v))} />
     </>
   );
+}
+
+function Card({ title, children }: { title: string; children: React.ReactElement }) {
   return (
-    <div className="admin-chart" role="img" aria-label={`Wykres: ${title}, ostatnie 7 dni`}>
+    <div className="admin-chart" role="img" aria-label={`Wykres: ${title}`}>
       <h2>{title}</h2>
-      <ResponsiveContainer width="100%" height={200}>
-        {kind === "line" ? (
-          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-            {axes}
-            <Line type="linear" dataKey="value" stroke="var(--accent)" strokeWidth={3} dot={{ r: 4, fill: "var(--accent)" }} connectNulls={false} />
-          </LineChart>
-        ) : (
-          <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-            {axes}
-            <Bar dataKey="value" fill="var(--accent-btn)" radius={[8, 8, 0, 0]} />
-          </BarChart>
-        )}
+      <ResponsiveContainer width="100%" height={220}>
+        {children}
       </ResponsiveContainer>
     </div>
   );
 }
 
 export default function DashboardCharts({ days }: { days: DayPoint[] }) {
+  const data = days.map((d) => ({ ...d, day: dzien(d.key) }));
+  const show = (format: (n: number) => string, name: string) => (v: unknown) =>
+    [v === null || v === undefined ? "brak danych" : format(Number(v)), name] as [string, string];
+
   return (
     <div className="admin-charts">
-      <Chart days={days} metric="users" title="Aktywni użytkownicy" kind="line" />
-      <Chart days={days} metric="conversations" title="Nowe rozmowy" kind="bar" />
-      <Chart days={days} metric="tokens" title="Tokeny" kind="bar" />
-      <Chart days={days} metric="cost" title="Koszt (szacunek, USD)" kind="bar" />
+      <Card title="Aktywni użytkownicy">
+        <LineChart data={data} margin={margin}>
+          {Axes({ format: liczba })}
+          <Tooltip contentStyle={tooltipStyle} formatter={show(liczba, "Użytkownicy")} />
+          <Line type="linear" dataKey="users" stroke="var(--accent)" strokeWidth={3} dot={{ r: 3, fill: "var(--accent)" }} />
+        </LineChart>
+      </Card>
+
+      <Card title="Nowe rozmowy">
+        <BarChart data={data} margin={margin}>
+          {Axes({ format: liczba })}
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--accent-soft)", opacity: 0.5 }} formatter={show(liczba, "Rozmowy")} />
+          <Bar dataKey="conversations" fill="var(--accent-btn)" radius={[6, 6, 0, 0]} />
+        </BarChart>
+      </Card>
+
+      <Card title="Tokeny: wejście i wyjście">
+        <BarChart data={data} margin={margin}>
+          {Axes({ format: liczba })}
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--accent-soft)", opacity: 0.5 }} formatter={(v, name) => [liczba(Number(v)), String(name)]} />
+          <Legend wrapperStyle={{ fontSize: 12, color: "var(--muted)" }} />
+          <Bar dataKey="inputTokens" name="wejście" stackId="t" fill="var(--accent-btn)" />
+          <Bar dataKey="outputTokens" name="wyjście" stackId="t" fill="var(--lp-sun, #f2c14e)" radius={[6, 6, 0, 0]} />
+        </BarChart>
+      </Card>
+
+      <Card title="Koszt (szacunek, USD)">
+        <BarChart data={data} margin={margin}>
+          {Axes({ format: usd, decimals: true })}
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--accent-soft)", opacity: 0.5 }} formatter={show(usd, "Koszt")} />
+          <Bar dataKey="cost" fill="var(--accent-btn)" radius={[6, 6, 0, 0]} />
+        </BarChart>
+      </Card>
     </div>
   );
 }
