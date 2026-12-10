@@ -1424,3 +1424,28 @@ button.stop:hover:not(:disabled) {
 .progress-card th,
 .progress-card td { padding: 4px 24px 4px 0; text-align: left; border-bottom: 1px solid var(--border); }
 .progress-empty { color: var(--muted); }
+
+/* Lekcja 11: gotowy przykład do kliknięcia w pustej rozmowie. */
+.example-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 4px 0 16px;
+}
+.example-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+button.example-button {
+  height: auto;
+  min-height: 44px;
+  padding: 10px 16px;
+  text-align: left;
+  line-height: 1.4;
+  border-radius: 999px;
+  white-space: normal;
+}

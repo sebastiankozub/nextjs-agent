@@ -40,13 +40,16 @@ export default function LoginForm({
   configured,
   returnTo,
   initialError = null,
+  initialTab = "login",
 }: {
   configured: boolean;
   returnTo: string;
   /** Komunikat po nieudanym logowaniu przez Google (z /auth/callback). */
   initialError?: string | null;
+  /** Lekcja 11: zakładka na start („Zacznij za darmo” otwiera rejestrację). */
+  initialTab?: Tab;
 }) {
-  const [tab, setTab] = useState<Tab>("login");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(initialError);

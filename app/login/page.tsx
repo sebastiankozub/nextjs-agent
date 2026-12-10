@@ -18,9 +18,11 @@ export default async function LoginPage({
 }: {
   // powrot=<ścieżka> – dokąd ktoś chciał wejść przed zalogowaniem (dopisuje proxy.ts).
   // blad=<kod> – nieudane logowanie przez Google (ustawia /auth/callback).
-  searchParams: Promise<{ powrot?: string; blad?: string }>;
+  // tryb=rejestracja – od razu zakładka „Załóż konto” (przycisk „Zacznij za darmo” na stronie powitalnej).
+  searchParams: Promise<{ powrot?: string; blad?: string; tryb?: string }>;
 }) {
   const params = await searchParams;
+  const initialTab = params.tryb === "rejestracja" ? "signup" : "login";
   const returnTo = safeReturnPath(params.powrot);
   const loginError = params.blad ? (LOGIN_ERRORS[params.blad] ?? LOGIN_ERRORS.google) : null;
   if (await getSessionUser()) redirect(returnTo);
@@ -39,7 +41,7 @@ export default async function LoginPage({
             <p className="tagline">Asystent obsługi klientów. Zaloguj się albo załóż konto.</p>
           </div>
         </div>
-        <LoginForm configured={configured} returnTo={returnTo} initialError={loginError} />
+        <LoginForm configured={configured} returnTo={returnTo} initialError={loginError} initialTab={initialTab} />
       </div>
     </main>
   );

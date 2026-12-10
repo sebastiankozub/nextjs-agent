@@ -1,0 +1,162 @@
+/* ==========================================================================
+   Rolka 15 s (lekcja 11, W1 standard). Kolory i kroje – zmienne motywu i bloku .lp z landing.css.
+   Animujemy tylko transform i opacity, tak jak na stronie powitalnej.
+   Stan bazowy każdego elementu = ostatnia plansza (przy ograniczonych animacjach widać tylko ją).
+   Oś czasu: s1 0–3 s, s2 3–10 s, s3 10–15 s, pasek postępu 0–15 s.
+   ========================================================================== */
+
+.reel-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+}
+
+/* Kadr 9:16 dopasowany do okna (mieści się i w poziomie, i w pionie). */
+.reel-stage {
+  position: relative;
+  height: min(calc(100dvh - 72px), calc((100vw - 24px) * 16 / 9));
+  aspect-ratio: 9 / 16;
+  border-radius: 28px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--page-bg), var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 40px 80px -40px rgba(30, 27, 75, 0.45), var(--shadow);
+  container-type: size; /* jednostki cqh/cqw = procent kadru */
+  user-select: none;
+}
+.reel-scenes { position: absolute; inset: 0; }
+
+.reel-bg { position: absolute; inset: 0; pointer-events: none; }
+.reel-bg .lp-orb-a { width: 70cqw; height: 70cqw; left: -20cqw; top: -10cqh; }
+.reel-bg .lp-orb-b { width: 90cqw; height: 90cqw; right: -40cqw; top: auto; bottom: -10cqh; }
+.reel-bg .lp-rings { width: 140cqw; right: -50cqw; top: 20cqh; }
+
+.reel-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 8cqw;
+}
+
+.reel-kicker {
+  margin: 0 0 3cqh;
+  font-size: 3.4cqw;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.reel-big, .reel-slogan, .reel-name {
+  margin: 0;
+  font-family: var(--lp-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.reel-big { font-size: 10.5cqw; line-height: 1.05; }
+.reel-big em, .reel-slogan em { display: block; color: var(--accent); font-weight: 500; }
+
+/* --- Scena 1: 0–3 s --- */
+.reel-s1 > * { animation: reel-rise 0.7s var(--lp-ease) both; }
+.reel-s1 > :nth-child(1) { animation-delay: 0.15s; }
+.reel-s1 > :nth-child(2) { animation-delay: 0.35s; }
+/* Scena 1 jest widoczna od startu – zakrywa ją dopiero reel-out (fill: forwards). */
+.reel-s1 { opacity: 0; animation: reel-show 0.01s linear 0s both, reel-out 0.4s var(--lp-ease) 2.6s forwards; }
+
+/* --- Scena 2: 3–10 s --- */
+.reel-s2 {
+  opacity: 0;
+  animation: reel-show 0.01s linear 3s both, reel-out 0.4s var(--lp-ease) 9.6s forwards;
+}
+.reel-s2 .reel-kicker { animation: reel-rise 0.6s var(--lp-ease) 3.05s both; }
+.reel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3cqh; }
+.reel-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 4cqw;
+  align-items: baseline;
+  padding: 3.2cqh 5cqw;
+  border-radius: 5cqw;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 2cqh 5cqh -3cqh var(--brand-glow);
+}
+.reel-item-1 { animation: reel-slide 0.7s var(--lp-ease) 3.4s both; }
+.reel-item-2 { animation: reel-slide 0.7s var(--lp-ease) 5.6s both; }
+.reel-item-3 {
+  animation: reel-slide 0.7s var(--lp-ease) 7.8s both;
+  background: linear-gradient(150deg, var(--accent-btn), var(--lp-indigo-deep));
+  border-color: transparent;
+  color: var(--lp-on-band);
+}
+.reel-num { grid-row: span 2; font-family: var(--lp-display); font-style: italic; font-size: 5.6cqw; color: var(--accent); }
+.reel-item-3 .reel-num { color: var(--lp-sun); }
+.reel-item-title { font-size: 5.6cqw; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+.reel-item-text { margin-top: 0.8cqh; font-size: 3.9cqw; line-height: 1.35; color: var(--muted); }
+.reel-item-3 .reel-item-text { color: var(--lp-band-muted); }
+
+/* --- Scena 3: 10–15 s (zostaje) --- */
+.reel-s3 { align-items: center; text-align: center; }
+.reel-s3 > * { animation: reel-rise 0.8s var(--lp-ease) both; }
+.reel-s3 > :nth-child(1) { animation-name: reel-pop; animation-delay: 10.1s; }
+.reel-s3 > :nth-child(2) { animation-delay: 10.4s; }
+.reel-s3 > :nth-child(3) { animation-delay: 11s; }
+.reel-s3 > :nth-child(4) { animation-delay: 11.8s; }
+.reel-mark {
+  display: grid;
+  place-items: center;
+  width: 16cqw;
+  height: 16cqw;
+  margin-bottom: 3cqh;
+  border-radius: 4.5cqw;
+  background: var(--accent-btn);
+  color: var(--on-accent);
+  font-size: 7cqw;
+  box-shadow: 0 0 0 3cqw var(--lp-sun-soft), 0 3cqh 6cqh -2cqh var(--brand-glow);
+}
+.reel-name { font-size: 9cqw; line-height: 1.05; }
+.reel-slogan { margin-top: 3.5cqh; font-size: 7cqw; line-height: 1.1; }
+.reel-address {
+  margin: 5cqh 0 0;
+  padding: 1.6cqh 5cqw;
+  border-radius: 999px;
+  font-size: 4.2cqw;
+  font-weight: 650;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-border);
+  color: var(--accent-text);
+}
+
+/* --- Pasek postępu: 15 s --- */
+.reel-progress {
+  position: absolute;
+  left: 6cqw;
+  right: 6cqw;
+  bottom: 3cqh;
+  height: 0.5cqh;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-btn), var(--lp-sun));
+  transform-origin: left center;
+  opacity: 0;
+  animation: reel-progress 15s linear both, reel-out 0.6s ease 15s forwards;
+}
+
+.reel-hint { margin: 0; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.9rem; }
+.reel-replay { min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 0.88rem; }
+
+/* Szkielety ruchu (tylko transform i opacity). */
+@keyframes reel-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes reel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -3cqh, 0); } }
+@keyframes reel-rise { from { opacity: 0; transform: translate3d(0, 4cqh, 0); } }
+@keyframes reel-slide { from { opacity: 0; transform: translate3d(12cqw, 0, 0); } }
+@keyframes reel-pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes reel-progress { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+
+/* Ograniczone animacje: landing.css wyłącza ruch w .lp – zostaje ostatnia plansza (stan bazowy). */
