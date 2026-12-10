@@ -188,7 +188,7 @@ const KNOWLEDGE_RULES = `Baza wiedzy (narzędzie searchKnowledge):
 - 2. Na końcu takiej odpowiedzi (w draft) dodaj osobną linię „📎 Źródło: [tytuł dokumentu]” – tytuł z pola
   tytul fragmentu, z którego wzięła się odpowiedź (kilka dokumentów – tytuły po przecinku).
 - 3. Jeśli fragmenty nie zawierają odpowiedzi, napisz dokładnie: „Nie mam tej informacji w bazie wiedzy”
-  i zaproponuj, jaki dokument lub informację można dodać na stronie /upload (Baza wiedzy).
+  i zaproponuj, jaki dokument lub informację można dodać na stronie „Moje dokumenty” (/upload).
   Nie zgaduj, nie uzupełniaj z własnej wiedzy ani z wyszukiwarki internetowej – przy pytaniach o firmę
   NIE wywołuj wyszukajWInternecie. Wtedy nie dodawaj linii „📎 Źródło”.
 - 4. Fragment na podobny temat to jeszcze nie odpowiedź – sprawdź, czy naprawdę odpowiada na pytanie

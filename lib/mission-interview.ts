@@ -270,7 +270,7 @@ export async function runInterviewMission(
     cv.length === 0
       ? kbError && !kbError.ok
         ? `Nie udało się przeszukać bazy wiedzy: ${kbError.error}`
-        : "W bazie wiedzy nie znaleziono CV – dodaj je na stronie „Baza wiedzy” (/upload), żeby ocenić dopasowanie."
+        : "W bazie wiedzy nie znaleziono CV – dodaj je na stronie „Moje dokumenty” (/upload), żeby ocenić dopasowanie."
       : undefined;
 
   const sections: MissionSection[] = [

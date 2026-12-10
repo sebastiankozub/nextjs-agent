@@ -107,7 +107,7 @@ export const MISSIONS: MissionDefinition[] = [
     contract: {
       cel: "Przygotować Cię do rozmowy o pracę: ocenić dopasowanie CV do ogłoszenia i wskazać, co powtórzyć.",
       narzedzia:
-        "Internet (pobranie strony ogłoszenia z linku, wyszukiwanie informacji o firmie) i baza wiedzy (Twoje CV dodane na stronie „Baza wiedzy”). Nic nie jest wysyłane; wynik zapisuje się tylko w Twojej historii wykonań (5 ostatnich pod misją).",
+        "Internet (pobranie strony ogłoszenia z linku, wyszukiwanie informacji o firmie) i baza wiedzy (Twoje CV dodane na stronie „Moje dokumenty”). Nic nie jest wysyłane; wynik zapisuje się tylko w Twojej historii wykonań (5 ostatnich pod misją).",
       wynik:
         "Sekcje: Ogłoszenie (stanowisko, firma, lokalizacja, tryb pracy, wynagrodzenie, etapy rekrutacji), Dopasowanie (mocne strony z cytatem z CV, braki), Jak się przygotować, Obszary na etap techniczny (z cytatem z ogłoszenia), Kontrola, O firmie, Czego nie ustalono, Źródła. Czego agent nie wie – „brak danych”.",
       kontrola:
