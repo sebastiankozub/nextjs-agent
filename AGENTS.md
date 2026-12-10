@@ -42,7 +42,8 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
   5. **Panel administratora (lekcja 11): `/admin/dashboard`, `/admin/users`, `/admin/security`** (rama `app/admin/admin-shell.tsx`).
      Każda strona: `getAdminContext()` z `lib/admin-panel/guard.ts` (sesja → `isAdmin()`), dopiero potem dane z `lib/admin-panel/data.ts`
      (klucz secret): `api_usage`, `security_events`, Supabase Auth Admin API (lista kont, blokada) i z `conversations`
-     **wyłącznie kolumny `user_id`, `created_at`** (liczby rozmów) – nigdy tytułów ani wiadomości. Bez usuwania kont i podglądu rozmów.
+     **wyłącznie kolumny `user_id`, `created_at`** (liczby rozmów) – nigdy tytułów ani wiadomości; tak samo z `progress_entries`
+     (metryka „Dziennik postępów”) – bez hobby, nazw parametrów i wartości. Bez usuwania kont i podglądu rozmów.
      Blokada: akcja serwera `app/admin/users/actions.ts` (sesja, `isAdmin`, UUID, nie siebie, nie adres z `ADMIN_EMAILS`
      sprawdzony na koncie z Supabase) → `ban_duration` Supabase Auth → wpis w `security_events` („blokada konta” / „odblokowanie konta”).
      Działa od razu dla modelu: `checkRateLimit` sprawdza `banned_until` (403); strony – po wygaśnięciu tokenu sesji.

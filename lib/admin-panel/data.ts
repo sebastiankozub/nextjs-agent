@@ -2,6 +2,7 @@
 // Klucz secret (getSupabase) – świadomy wyjątek opisany w AGENTS.md:
 //   - api_usage, security_events – jak w lekcji 10 (RLS bez polityk),
 //   - conversations – TYLKO kolumny user_id i created_at (liczby rozmów); nigdy tytułów ani wiadomości,
+//   - progress_entries – TYLKO user_id i created_at (liczba wpisów i osób); bez hobby, parametrów i wartości,
 //   - Supabase Auth Admin API – lista kont (e-mail, daty, blokada).
 // Wołać WYŁĄCZNIE po sprawdzeniu isAdmin(user) na serwerze (getAdminContext w lib/admin-panel/guard.ts).
 import "server-only";
@@ -80,6 +81,13 @@ function usageSince(db: SupabaseClient, sinceIso: string) {
   );
 }
 
+/** Lekcja 11, W2 dla szybkich: tylko user_id i created_at – bez hobby, nazw parametrów i wartości. */
+function progressEntries(db: SupabaseClient, sinceIso: string) {
+  return readAll<ConversationRow>("progress_entries", (from, to) =>
+    db.from("progress_entries").select("created_at, user_id").gte("created_at", sinceIso).order("id", { ascending: true }).range(from, to),
+  );
+}
+
 /** Tylko user_id i created_at – panel nie czyta tytułów ani treści rozmów. */
 function conversations(db: SupabaseClient, sinceIso: string | null) {
   return readAll<ConversationRow>("conversations", (from, to) => {
@@ -98,8 +106,19 @@ export type DayPoint = {
   inputTokens: number;
   outputTokens: number;
   cost: number | null;
+  /** Nowe wpisy w dzienniku postępów (progress_entries.created_at). */
+  progressEntries: number;
+};
+/** Dodatkowe metryki produktu (lekcja 11, W2 dla szybkich) – obok czterech głównych, bez ich zmiany. */
+export type ProductMetrics = {
+  progressEntries: number;
+  /** Ile różnych osób dodało wpis w dzienniku. */
+  progressUsers: number;
+  /** Osoby aktywne (api_usage) w co najmniej 2 różnych dniach okresu. */
+  returningUsers: number;
 };
 export type Dashboard = {
+  product: ProductMetrics;
   period: DashboardPeriod;
   days: DayPoint[];
   totals: {
@@ -130,13 +149,17 @@ export async function loadDashboard(period: DashboardPeriod = 7): Promise<Result
   const now = Date.now();
   const { keys, sinceIso } = lastDays(now, period);
   try {
-    const [usage, convs] = await Promise.all([usageSince(db, sinceIso), conversations(db, sinceIso)]);
+    const [usage, convs, progress] = await Promise.all([
+      usageSince(db, sinceIso),
+      conversations(db, sinceIso),
+      progressEntries(db, sinceIso),
+    ]);
 
     // Każdy dzień z zerami na start – dzień bez danych zostaje na wykresie jako 0.
     const byDay = new Map(
       keys.map((key) => [
         key,
-        { users: new Set<string>(), conversations: 0, input: 0, output: 0, cost: 0, unpriced: 0, calls: 0 },
+        { users: new Set<string>(), conversations: 0, input: 0, output: 0, cost: 0, unpriced: 0, calls: 0, progress: 0 },
       ]),
     );
     const allUsers = new Set<string>();
@@ -168,6 +191,26 @@ export async function loadDashboard(period: DashboardPeriod = 7): Promise<Result
       const day = byDay.get(dayKey(Date.parse(c.created_at)));
       if (day) day.conversations += 1;
     }
+    // Dziennik postępów: wpisy dzień po dniu i liczba różnych osób.
+    const progressUsers = new Set<string>();
+    let progressCount = 0;
+    for (const p of progress) {
+      const day = byDay.get(dayKey(Date.parse(p.created_at)));
+      if (!day) continue;
+      day.progress += 1;
+      progressCount += 1;
+      if (p.user_id) progressUsers.add(p.user_id);
+    }
+    // Powracający: ta sama osoba w api_usage w co najmniej 2 różnych dniach okresu.
+    const activeDays = new Map<string, Set<string>>();
+    for (const r of usage) {
+      const key = dayKey(Date.parse(r.created_at));
+      if (!byDay.has(key)) continue;
+      const set = activeDays.get(r.user_id) ?? new Set<string>();
+      set.add(key);
+      activeDays.set(r.user_id, set);
+    }
+    const returningUsers = [...activeDays.values()].filter((s) => s.size >= 2).length;
 
     const days = keys.map((key) => {
       const d = byDay.get(key)!;
@@ -180,6 +223,7 @@ export async function loadDashboard(period: DashboardPeriod = 7): Promise<Result
         inputTokens: d.input,
         outputTokens: d.output,
         cost: d.unpriced > 0 ? null : d.cost,
+        progressEntries: d.progress,
       };
     });
     const inputTokens = days.reduce((s, d) => s + d.inputTokens, 0);
@@ -189,6 +233,7 @@ export async function loadDashboard(period: DashboardPeriod = 7): Promise<Result
       value: {
         period,
         days,
+        product: { progressEntries: progressCount, progressUsers: progressUsers.size, returningUsers },
         totals: {
           users: allUsers.size,
           conversations: convs.length,

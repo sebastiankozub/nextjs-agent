@@ -128,6 +128,10 @@
 .admin-chart h2 { font-size: 1rem; margin: 0 0 10px 6px; }
 .admin-note { color: var(--muted); font-size: 0.85rem; margin: 14px 0 0; }
 
+/* --- Postępy i nawyk (metryki produktu) --- */
+.admin-product { margin-top: 32px; }
+.admin-product-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap: 14px; align-items: stretch; }
+
 /* --- Tabela użytkowników --- */
 .admin-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
 .admin-toolbar input {
@@ -176,7 +180,9 @@
 @media (max-width: 900px) {
   .admin-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-charts { grid-template-columns: 1fr; }
+  .admin-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-product-grid .admin-chart { grid-column: 1 / -1; }
 }
 @media (max-width: 420px) {
-  .admin-tiles { grid-template-columns: 1fr; }
+  .admin-tiles, .admin-product-grid { grid-template-columns: 1fr; }
 }

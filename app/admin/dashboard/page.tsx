@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DASHBOARD_PERIODS, loadDashboard, parsePeriod } from "../../../lib/admin-panel/data";
 import { getAdminContext } from "../../../lib/admin-panel/guard";
 import AdminShell, { NoAccess } from "../admin-shell";
-import DashboardCharts from "./charts";
+import DashboardCharts, { ProgressChart } from "./charts";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel – przegląd" };
@@ -93,6 +93,37 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             </article>
           </div>
           <DashboardCharts days={result.value.days} />
+
+          {/* Lekcja 11, W2 dla szybkich: liczby ważne dla tego produktu – czy ludzie śledzą postępy i wracają. */}
+          <section className="admin-product">
+            <h2>Postępy i nawyk</h2>
+            <div className="admin-product-grid">
+              <article className="admin-tile">
+                <p className="admin-tile-label">Dziennik postępów</p>
+                <p className="admin-tile-value">{liczba(result.value.product.progressEntries)}</p>
+                <p className="admin-tile-split">
+                  <span>
+                    dodało je <b>{liczba(result.value.product.progressUsers)}</b> z{" "}
+                    <b>{liczba(result.value.totals.users)}</b> aktywnych osób
+                  </span>
+                </p>
+                <p className="admin-tile-source">Nowe wiersze w progress_entries (po created_at), {range}.</p>
+              </article>
+              <article className="admin-tile">
+                <p className="admin-tile-label">Powracający użytkownicy</p>
+                <p className="admin-tile-value">{liczba(result.value.product.returningUsers)}</p>
+                <p className="admin-tile-split">
+                  <span>
+                    z <b>{liczba(result.value.totals.users)}</b> aktywnych osób
+                  </span>
+                </p>
+                <p className="admin-tile-source">
+                  Konta z wpisami w api_usage w co najmniej 2 różnych dniach (czas polski), {range}.
+                </p>
+              </article>
+              <ProgressChart days={result.value.days} />
+            </div>
+          </section>
           <p className="admin-note">
             Dzień bez danych ma na wykresie wartość 0. Słupek kosztu znika w dniu, w którym choć jedno wywołanie nie ma ceny
             modelu („brak danych”). Ceny wpisuje się w lib/admin-panel/prices.ts.

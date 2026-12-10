@@ -37,6 +37,24 @@ function Card({ title, children }: { title: string; children: React.ReactElement
   );
 }
 
+/** Wpisy w dzienniku postępów dzień po dniu (piąta metryka). */
+export function ProgressChart({ days }: { days: DayPoint[] }) {
+  const data = days.map((d) => ({ day: dzien(d.key), value: d.progressEntries }));
+  return (
+    <Card title="Wpisy w dzienniku postępów">
+      <BarChart data={data} margin={margin}>
+        {Axes({ format: liczba })}
+        <Tooltip
+          contentStyle={tooltipStyle}
+          cursor={{ fill: "var(--accent-soft)", opacity: 0.5 }}
+          formatter={(v) => [liczba(Number(v)), "Wpisy"]}
+        />
+        <Bar dataKey="value" fill="var(--accent-btn)" radius={[6, 6, 0, 0]} />
+      </BarChart>
+    </Card>
+  );
+}
+
 export default function DashboardCharts({ days }: { days: DayPoint[] }) {
   const data = days.map((d) => ({ ...d, day: dzien(d.key) }));
   const show = (format: (n: number) => string, name: string) => (v: unknown) =>
