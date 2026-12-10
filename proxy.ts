@@ -10,5 +10,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Wszystko poza plikami statycznymi i obrazkami. Ikona, obraz podglądu i manifest są publiczne
   // (czytają je przeglądarka i serwisy pokazujące podgląd linku – bez logowania).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|opengraph-image|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|manifest-icon/|opengraph-image|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

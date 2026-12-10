@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Favicon StepByStep: trzy schodki w górę. Kolory jak LOGO w lib/brand.tsx.
+       Przeglądarka sama wybiera wersję: jasna (indygo) albo ciemna (głębokie indygo) według motywu systemu. -->
+  <style>
+    .tile { fill: #4338ca; }
+    .s1 { fill: #c7c4f5; }
+    .s2 { fill: #e9e7ff; }
+    .s3 { fill: #f2c14e; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #2a2378; }
+      .s1 { fill: #8b85f0; }
+      .s2 { fill: #c7c4f5; }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="7" />
+  <rect class="s1" x="6" y="18" width="5" height="6" rx="1.5" />
+  <rect class="s2" x="13.5" y="14" width="5" height="10" rx="1.5" />
+  <rect class="s3" x="21" y="8" width="5" height="16" rx="1.5" />
+</svg>

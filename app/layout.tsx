@@ -25,10 +25,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pl_PL",
     siteName: BRAND.name,
+    // Podgląd linku: nazwa i hasło strony powitalnej (zamiast ogólnego opisu).
     title: `${BRAND.name} – ${BRAND.headline}`,
-    description: BRAND.lead,
+    description: `${BRAND.headline} ${BRAND.headlineAccent}`,
   },
-  twitter: { card: "summary_large_image", title: `${BRAND.name} – ${BRAND.headline}`, description: BRAND.lead },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BRAND.name} – ${BRAND.headline}`,
+    description: `${BRAND.headline} ${BRAND.headlineAccent}`,
+  },
 };
 
 // Kolor paska przeglądarki na telefonie – krem w jasnym, granat w ciemnym motywie systemu.

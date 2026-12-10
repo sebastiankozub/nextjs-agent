@@ -50,6 +50,13 @@
   --shadow: 0 1px 2px rgba(60, 45, 10, 0.06), 0 6px 18px rgba(60, 45, 10, 0.07);
   --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 1px 2px rgba(60, 45, 10, 0.12), 0 2px 6px rgba(60, 45, 10, 0.08);
   --inset: inset 0 2px 4px rgba(60, 45, 10, 0.1), inset 0 1px 1px rgba(60, 45, 10, 0.08);
+
+  /* Znak marki (trzy schodki, jak favicon) – kolory ikony jasnej (lib/brand.tsx) */
+  --sun: #f2c14e;
+  --logo-tile: #4338ca;
+  --logo-step-1: #c7c4f5;
+  --logo-step-2: #e9e7ff;
+  --logo-step-3: #f2c14e;
 }
 
 /* --- Ciemny: nocny granat, poświata indygo, gwiazdy --- */
@@ -59,7 +66,7 @@
   --bg-rgb: 14, 23, 48;
   --page-bg:
     radial-gradient(1000px 620px at 10% -10%, rgba(79, 70, 229, 0.3), transparent 62%),
-    radial-gradient(900px 600px at 110% 110%, rgba(56, 189, 248, 0.1), transparent 60%),
+    radial-gradient(900px 600px at 110% 110%, rgba(242, 193, 78, 0.1), transparent 60%),
     radial-gradient(rgba(255, 255, 255, 0.32) 1px, transparent 1.6px) 0 0 / 97px 97px,
     radial-gradient(rgba(185, 194, 255, 0.22) 1px, transparent 1.6px) 41px 63px / 151px 151px,
     radial-gradient(rgba(255, 255, 255, 0.12) 0.8px, transparent 1.3px) 17px 29px / 53px 53px;
@@ -69,24 +76,29 @@
   --border: #2c3b66;
   --text: #edf0fa;
   --muted: #aab4d2;
-  --accent: #b9c2ff;
+  --accent: #c7c4f5;
   --accent-btn: #4f46e5;
   --accent-hover: #4338ca;
   --on-accent: #ffffff;
   --on-accent-muted: #ececff;
-  --accent-soft: #24305a;
-  --accent-soft-border: #36457a;
-  --accent-text: #d4d9ff;
+  --accent-soft: #262d63;
+  --accent-soft-border: #3d4590;
+  --accent-text: #e9e7ff;
   --disabled-bg: #263355;
   --disabled-text: #a1abc8;
   --danger: #ffb4a6;
   --danger-bg: #3a1c24;
   --danger-border: #6b2f38;
-  --focus: rgba(185, 194, 255, 0.5);
+  --focus: rgba(199, 196, 245, 0.5);
   --brand-glow: rgba(79, 70, 229, 0.45);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28);
   --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
   --inset: inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(0, 0, 0, 0.35);
+    /* Znak marki w ciemnym motywie – kolory ikony ciemnej: głębokie indygo jak na stronie powitalnej */
+    --logo-tile: #2a2378;
+    --logo-step-1: #8b85f0;
+    --logo-step-2: #c7c4f5;
+    --logo-step-3: #f2c14e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -96,7 +108,7 @@
     --bg-rgb: 14, 23, 48;
     --page-bg:
       radial-gradient(1000px 620px at 10% -10%, rgba(79, 70, 229, 0.3), transparent 62%),
-      radial-gradient(900px 600px at 110% 110%, rgba(56, 189, 248, 0.1), transparent 60%),
+      radial-gradient(900px 600px at 110% 110%, rgba(242, 193, 78, 0.1), transparent 60%),
     radial-gradient(rgba(255, 255, 255, 0.32) 1px, transparent 1.6px) 0 0 / 97px 97px,
     radial-gradient(rgba(185, 194, 255, 0.22) 1px, transparent 1.6px) 41px 63px / 151px 151px,
     radial-gradient(rgba(255, 255, 255, 0.12) 0.8px, transparent 1.3px) 17px 29px / 53px 53px;
@@ -106,24 +118,29 @@
     --border: #2c3b66;
     --text: #edf0fa;
     --muted: #aab4d2;
-    --accent: #b9c2ff;
+    --accent: #c7c4f5;
     --accent-btn: #4f46e5;
     --accent-hover: #4338ca;
     --on-accent: #ffffff;
     --on-accent-muted: #ececff;
-    --accent-soft: #24305a;
-    --accent-soft-border: #36457a;
-    --accent-text: #d4d9ff;
+    --accent-soft: #262d63;
+    --accent-soft-border: #3d4590;
+    --accent-text: #e9e7ff;
     --disabled-bg: #263355;
     --disabled-text: #a1abc8;
     --danger: #ffb4a6;
     --danger-bg: #3a1c24;
     --danger-border: #6b2f38;
-    --focus: rgba(185, 194, 255, 0.5);
+    --focus: rgba(199, 196, 245, 0.5);
     --brand-glow: rgba(79, 70, 229, 0.45);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28);
     --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
     --inset: inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(0, 0, 0, 0.35);
+      /* Znak marki w ciemnym motywie – kolory ikony ciemnej: głębokie indygo jak na stronie powitalnej */
+      --logo-tile: #2a2378;
+      --logo-step-1: #8b85f0;
+      --logo-step-2: #c7c4f5;
+      --logo-step-3: #f2c14e;
   }
 }
 
@@ -1755,4 +1772,4 @@ button.theme-toggle:hover:not(:disabled) { background: var(--accent-soft); color
 /* Znak marki (trzy schodki jak w favicon) wypełnia kwadrat logo. */
 .brand-steps { display: block; width: 100%; height: 100%; }
 /* Tylko kwadraty z logo (strony z emoji, np. Historia, zostają w kolorze motywu). */
-:is(.brand-mark, .lp-logo-mark, .admin-mark, .reel-mark):has(.brand-steps) { overflow: hidden; padding: 0; background: #4338ca; }
+:is(.brand-mark, .lp-logo-mark, .admin-mark, .reel-mark):has(.brand-steps) { overflow: hidden; padding: 0; background: var(--logo-tile); }
