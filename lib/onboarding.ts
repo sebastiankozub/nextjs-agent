@@ -37,6 +37,49 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/**
+ * Rozkłada nazwę „<hobby> – <parametr> (jednostka)”. null = to zwykła pozycja profilu, nie parametr.
+ * Parametrem jest tylko pozycja zaczynająca się od hobby z profilu (żeby np. „e-mail” nim nie był).
+ */
+export function parseParam(key: string, preferences: Record<string, string>): { hobby: string; metric: string } | null {
+  const lower = key.toLowerCase().trim();
+  for (const hobby of parseHobbies(preferences)) {
+    const match = lower.match(new RegExp(`^${escapeRegExp(hobby)}\\s*[–—:-]\\s*(.+)$`));
+    const metric = match?.[1].replace(/\s*\([^)]*\)?\s*$/, "").trim();
+    if (metric) return { hobby, metric };
+  }
+  return null;
+}
+
+/**
+ * Po zapisie w dzienniku: profil ma wiedzieć, CO śledzimy. Dopisuje brakujące hobby i parametr,
+ * a starą liczbę przy parametrze czyści (liczby są tylko w dzienniku). null = nic do zmiany.
+ */
+export function trackParam(
+  preferences: Record<string, string>,
+  entry: { hobby: string; metric: string; unit: string },
+): Record<string, string> | null {
+  const next = { ...preferences };
+  let changed = false;
+  const hobbies = parseHobbies(next);
+  if (!hobbies.includes(entry.hobby)) {
+    next[HOBBY_KEY] = [...hobbies, entry.hobby].join(", ");
+    changed = true;
+  }
+  const key = Object.keys(next).find((k) => {
+    const p = parseParam(k, next);
+    return p?.hobby === entry.hobby && p.metric === entry.metric;
+  });
+  if (!key) {
+    next[`${entry.hobby}${PARAM_SEPARATOR}${entry.metric}${entry.unit ? ` (${entry.unit})` : ""}`] = "";
+    changed = true;
+  } else if (next[key]) {
+    next[key] = "";
+    changed = true;
+  }
+  return changed ? next : null;
+}
+
 export function onboardingState(profile: ProfileLike): OnboardingState {
   const preferences = profile?.preferences ?? {};
   if (!Object.prototype.hasOwnProperty.call(preferences, HOBBY_KEY)) return { stage: "hobby", hobbies: [], missing: [] };

@@ -10,5 +10,6 @@ export { firma } from "./firma";
 export { wikipedia } from "./wikipedia";
 export { kalkulator } from "./kalkulator";
 export { notatki } from "./notatki";
+export { postepy } from "./postepy";
 export { createDiagnostyka } from "./diagnostyka";
 export { searchKnowledge } from "./baza-wiedzy";

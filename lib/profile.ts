@@ -5,7 +5,7 @@
 // ale jeszcze bez wartości – agent ma o nią dopytać (W3, dla szybkich).
 import "server-only";
 import { neutralizeDelimiters } from "./analysis";
-import { HOBBY_KEY, HOBBY_NONE, onboardingState, PARAM_SEPARATOR } from "./onboarding";
+import { HOBBY_KEY, HOBBY_NONE, onboardingState, PARAM_SEPARATOR, parseParam, trackParam } from "./onboarding";
 import { AUTH_NOT_CONFIGURED } from "./supabase-config";
 import { getUserDb } from "./supabase-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -119,7 +119,10 @@ export async function updateProfile(input: {
     for (const [key, value] of Object.entries(input.facts ?? {})) {
       const k = cleanKey(key);
       const v = cleanText(value, MAX_VALUE);
-      if (k && v) preferences[k] = v;
+      if (!k || !v) continue;
+      // Parametr hobby nie dostaje liczby w profilu – wyniki są w dzienniku postępów.
+      if (parseParam(k, preferences)) preferences[k] ??= "";
+      else preferences[k] = v;
     }
     if (Object.keys(preferences).length > MAX_KEYS) {
       return { ok: false, error: `Profil może mieć najwyżej ${MAX_KEYS} faktów.` };
@@ -141,12 +144,32 @@ export async function updateProfile(input: {
   }
 }
 
+/** Po zapisie w dzienniku dopisuje hobby i parametr do profilu (trackParam) – robi to kod, nie model. */
+export async function trackInProfile(entry: { hobby: string; metric: string; unit: string }): Promise<Result<null>> {
+  const db = await getUserDb();
+  if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
+  try {
+    const row = await readRow();
+    if (!row.ok) return row;
+    const preferences = trackParam(row.value?.preferences ?? {}, entry);
+    if (!preferences || Object.keys(preferences).length > MAX_KEYS) return { ok: true, value: null };
+    const { error } = row.value
+      ? await db.from("user_profiles").update({ preferences }).eq("id", row.value.id)
+      : await db.from("user_profiles").insert({ preferences });
+    if (error) return fail("zapis", error);
+    return { ok: true, value: null };
+  } catch (error) {
+    return fail("zapis", error);
+  }
+}
+
 /** Fragment instrukcji agenta z profilem – jako DANE między znacznikami, nie polecenia. */
 export function buildProfileContext(profile: Profile | null): string {
   const lines: string[] = [];
   if (profile?.name) lines.push(`imię: ${profile.name}`);
   for (const [key, value] of Object.entries(profile?.preferences ?? {})) {
-    lines.push(value ? `${key}: ${value}` : `${key}: (brak wartości – dopytaj użytkownika)`);
+    if (parseParam(key, profile?.preferences ?? {})) lines.push(`${key}: (śledzone – wyniki w dzienniku postępów)`);
+    else lines.push(value ? `${key}: ${value}` : `${key}: (brak wartości – dopytaj użytkownika)`);
   }
   const state = onboardingState(profile);
   if (profile?.trackingDeclined) lines.push("śledzenie parametrów hobby: użytkownik NIE chce (nie proponuj)");
@@ -181,7 +204,7 @@ i zapytała o hobby (może być kilka). Prowadź rozmowę dalej:
   z jednostką (np. bieganie: „dystans (km)” i „tempo (min/km)”; gitara: „czas ćwiczeń (min/tydz.)” i „opanowane utwory”),
   i zapytaj, które ma śledzić (można przyjąć propozycje, zmienić albo podać własne).
 - Gdy użytkownik wybierze: zapisz wybrane przez zapiszProfil w nowePola z nazwą „<hobby>${PARAM_SEPARATOR}<parametr>”
-  (np. „bieganie${PARAM_SEPARATOR}dystans (km)”). Gdy od razu poda wartość – zapisz ją też w fakty pod tą samą nazwą.
+  (np. „bieganie${PARAM_SEPARATOR}dystans (km)”). Gdy od razu poda wynik – zapisz go narzędziem postepy, nie w fakty.
 ${DECLINE_RULE}
 - Gdy użytkownik nie chce podać hobby: zapisz „${HOBBY_KEY}” = „${HOBBY_NONE}” i więcej o to nie pytaj.
 - Gdy pierwsza wiadomość dotyczy czegoś innego – najpierw pomóż w tej sprawie, a na końcu jednym zdaniem wróć do pytania o hobby.`;

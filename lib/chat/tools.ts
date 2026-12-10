@@ -18,6 +18,7 @@ import {
   kursKrypto,
   notatki,
   pogoda,
+  postepy,
   przeliczCzas,
   searchKnowledge,
   strefaCzasowa,
@@ -56,6 +57,8 @@ export function buildChatTools({ openrouter, modelId, writer, task, answer, user
     dniRobocze,
     firma,
     notatki,
+    // Dziennik postępów – wyniki z datą w tabeli progress_entries.
+    postepy,
     // Lekcja 6, W3: baza wiedzy (RAG) – fragmenty dokumentów z /upload.
     searchKnowledge,
     // Lekcja 5, W3: pamięć o użytkowniku w tabeli user_profiles.
@@ -112,7 +115,8 @@ function saveProfileTool() {
   return tool({
     description:
       "Zapisuje w profilu to, co użytkownik WPROST powiedział o sobie w aktualnej wiadomości: imię oraz fakty " +
-      "(miasto, upodobania, ulubione jedzenie, styl odpowiedzi, wartości preferencji jak dystans przebiegnięty). " +
+      "(miasto, upodobania, ulubione jedzenie, styl odpowiedzi). " +
+      "Wyników liczbowych z hobby (np. przebiegnięty dystans) tu NIE zapisuj – od tego jest narzędzie postepy. " +
       "Nowe fakty dopisuje do starych; ta sama nazwa = nowa wartość. " +
       "nowePola – preferencje, które użytkownik chce, żebyś śledził, a nie podał jeszcze wartości. " +
       "Nie używaj dla domysłów, planów, żartów, faktów o innych osobach ani danych wrażliwych (hasła, klucze, numery kart i kont, zdrowie).",

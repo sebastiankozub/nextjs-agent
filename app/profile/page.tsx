@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
+import { parseParam } from "../../lib/onboarding";
 import { getProfile } from "../../lib/profile";
+import { listProgress } from "../../lib/progress";
+import { summarize, warsawToday } from "../../lib/progress-stats";
 import ThemePicker from "../theme-picker";
 import ProfileEditor from "./profile-editor";
 
@@ -14,6 +17,25 @@ export default async function ProfilePage() {
   if (!(await getSessionUser())) redirect("/login");
 
   const result = await getProfile();
+
+  // Przy parametrach hobby liczby pochodzą z dziennika postępów (profil ich nie przechowuje).
+  const tracked: Record<string, string> = {};
+  if (result.ok) {
+    const journal = await listProgress();
+    const summaries = journal.ok ? summarize(journal.value, warsawToday()) : [];
+    const { preferences } = result.value;
+    for (const key of Object.keys(preferences)) {
+      const param = parseParam(key, preferences);
+      if (!param) continue;
+      const s = summaries.find((x) => x.hobby === param.hobby && x.parametr === param.metric);
+      const num = (n: number) => `${n.toLocaleString("pl-PL")} ${s?.jednostka ?? ""}`.trim();
+      tracked[key] = !journal.ok
+        ? "nie udało się odczytać dziennika"
+        : s
+          ? `ten tydzień: ${num(s.tenTydzien.suma)} · ostatnio: ${num(s.ostatniWynik.wartosc)}`
+          : "brak wyników – napisz w czacie, co udało Ci się zrobić";
+    }
+  }
 
   return (
     <main className="chat history profile">
@@ -36,7 +58,7 @@ export default async function ProfilePage() {
       </header>
 
       {result.ok ? (
-        <ProfileEditor initial={result.value} />
+        <ProfileEditor initial={result.value} tracked={tracked} />
       ) : (
         <p className="msg-error" role="alert">
           ⚠️ {result.error}

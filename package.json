@@ -10,6 +10,7 @@
     "testerzy:usun": "node scripts/testerzy.mjs usun",
     "test:security": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/security.test.mjs",
     "test:analysis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/analysis.test.mjs",
+    "test:progress": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/progress.test.mjs",
     "briefing:test": "node scripts/briefing-test.mjs",
     "briefing:prod": "node scripts/briefing-test.mjs prod",
     "webhook:test": "node scripts/webhook-test.mjs",
@@ -32,6 +33,7 @@
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "recharts": "3.11.3",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -69,6 +69,9 @@ export default function Chat({
             <Link href="/profile" className="nav-link">
             🧠 Profil
           </Link>
+          <Link href="/postepy" className="nav-link">
+              📈 Postępy
+            </Link>
           <Link href="/history" className="nav-link">
               🗂 Historia
             </Link>

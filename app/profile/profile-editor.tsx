@@ -10,7 +10,8 @@ const toRows = (preferences: Record<string, string>): Row[] =>
   Object.entries(preferences).map(([key, value]) => ({ id: nextRowId++, key, value }));
 
 // Edytor profilu na /profile: imię, pary nazwa–wartość, usuwanie pozycji, czyszczenie całości.
-export default function ProfileEditor({ initial }: { initial: Profile }) {
+// tracked: parametry hobby → tekst z dziennika postępów (zamiast pola z wartością).
+export default function ProfileEditor({ initial, tracked }: { initial: Profile; tracked: Record<string, string> }) {
   const [name, setName] = useState(initial.name ?? "");
   const [rows, setRows] = useState<Row[]>(() => toRows(initial.preferences));
   const [busy, setBusy] = useState(false);
@@ -73,8 +74,8 @@ export default function ProfileEditor({ initial }: { initial: Profile }) {
       <fieldset className="profile-prefs" disabled={busy}>
         <legend>Preferencje</legend>
         <p className="hint">
-          Dodaj własną pozycję, np. „dystans przebiegnięty”. Wartość możesz zostawić pustą – agent dopyta o nią w czacie.
-          Później zmieniaj ją tutaj albo pisząc w czacie, np. „dziś przebiegłem 5 km”.
+          Dodaj własną pozycję, np. „miasto”. Wartość możesz zostawić pustą – agent dopyta o nią w czacie.
+          Wyniki z hobby dopisujesz w czacie, np. „dziś przebiegłem 5 km” – liczby pojawią się tutaj same.
         </p>
         {rows.length === 0 && <p className="hint">Brak zapisanych preferencji.</p>}
         {rows.map((row) => (
@@ -86,13 +87,19 @@ export default function ProfileEditor({ initial }: { initial: Profile }) {
               maxLength={40}
               placeholder="nazwa, np. miasto"
             />
-            <input
-              aria-label="Wartość"
-              value={row.value}
-              onChange={(e) => update(row.id, "value", e.target.value)}
-              maxLength={200}
-              placeholder="puste = agent dopyta w czacie"
-            />
+            {row.key in tracked ? (
+              <span className="profile-tracked">
+                {tracked[row.key]} · <a href="/postepy">zobacz wykres</a>
+              </span>
+            ) : (
+              <input
+                aria-label="Wartość"
+                value={row.value}
+                onChange={(e) => update(row.id, "value", e.target.value)}
+                maxLength={200}
+                placeholder="puste = agent dopyta w czacie"
+              />
+            )}
             <button
               type="button"
               className="secondary"

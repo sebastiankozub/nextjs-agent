@@ -18,6 +18,7 @@ export const TOOL_LABELS: Record<string, string> = {
   dniRobocze: "📅 dni robocze",
   firma: "🏢 firma",
   notatki: "📝 notatki",
+  postepy: "📈 postępy",
   zapiszProfil: "🧠 zapiszProfil",
   searchKnowledge: "📚 baza wiedzy",
   diagnostyka: "🩺 diagnostyka",

@@ -82,6 +82,7 @@ Projekt rozwijany lekcja po lekcji — opisy oddanych lekcji są w `docs/`.
 | Instrukcja agenta | `lib/instructions.ts` (`CHAT_AGENT_INSTRUCTIONS`, `STUDIO_NOVA_BASE`) |
 | Analiza zdjęć dokumentów (lekcja 3) | `lib/documents.ts` — **to nie jest baza wiedzy** |
 | Baza wiedzy / RAG (lekcja 6) | `lib/knowledge.ts`, strona `/upload` |
+| Dziennik postępów | tabela `progress_entries` (RLS, `getUserDb()`), `lib/progress.ts`, liczenie `lib/progress-stats.ts`, narzędzie `lib/tools/postepy.ts`, strona `/postepy`, test `npm run test:progress`. Profil trzyma tylko CO śledzimy (`trackParam` w `lib/onboarding.ts`), liczby są wyłącznie w dzienniku |
 | Poranny briefing (lekcja 9) | `lib/briefing.ts`, **ustawienia (miasto, waluty, krypto, sekcje AI): `lib/briefing-config.ts`**, prasówka RSS `lib/tools/prasowka.ts` (`PRASOWKA_TEMAT`), endpoint `app/api/cron/morning/route.ts`, test `npm run briefing:test`, SQL `baza.sql` |
 | Webhook i historia (lekcja 9) | `app/api/webhook/route.ts` + `lib/webhook.ts` (sekret `WEBHOOK_SECRET`, 401 → 400 → rezerwacja po `event_id` → model; typy zdarzeń z własnymi polami i instrukcją: `nowa_opinia` (ogólna), `nowe_zlecenie`), zapis/odczyt `lib/briefings-store.ts`, strona `/briefings` (`app/briefings/page.tsx`, tylko zalogowani), testy `npm run webhook:test`, `:bad-secret`, `:bad-data` |
 

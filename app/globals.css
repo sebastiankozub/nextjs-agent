@@ -1202,6 +1202,8 @@ button.stop:hover:not(:disabled) {
 .profile-row input:first-child { flex: 0 1 34%; min-width: 0; }
 .profile-row input:nth-child(2) { flex: 1 1 auto; min-width: 0; }
 .profile-row button { flex: none; }
+.profile-tracked { flex: 1 1 auto; min-width: 0; align-self: center; font-size: 0.9rem; color: var(--muted); }
+.profile-tracked a { color: var(--accent); }
 .profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .profile-actions p { margin: 0; }
 /* Powitanie na starcie pustej rozmowy (nie trafia do bazy ani do modelu). */
@@ -1401,3 +1403,24 @@ button.stop:hover:not(:disabled) {
   line-height: 1.6;
 }
 .briefing-content a { color: var(--accent-text); }
+
+/* Strona /postepy – karta z wykresem dla każdego parametru. */
+.progress-card {
+  margin: 0 0 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.progress-card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.progress-card h2::first-letter { text-transform: uppercase; }
+.progress-card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 12px; font-size: 0.9rem; }
+.progress-card dt { color: var(--muted); }
+.progress-card dd { margin: 0; }
+.progress-card details { margin-top: 8px; font-size: 0.9rem; }
+.progress-card summary { cursor: pointer; color: var(--muted); }
+.progress-card table { border-collapse: collapse; margin-top: 8px; }
+.progress-card th,
+.progress-card td { padding: 4px 24px 4px 0; text-align: left; border-bottom: 1px solid var(--border); }
+.progress-empty { color: var(--muted); }
