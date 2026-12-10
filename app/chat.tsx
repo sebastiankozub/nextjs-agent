@@ -62,8 +62,9 @@ export default function Chat({
             <span className="brand-mark" aria-hidden="true"><BrandSteps /></span>
             <div>
               <h1>{PRODUCT_NAME}</h1>
-              {/* Nazwa modelu (bez klucza) z konfiguracji serwera — do porównywania testów. */}
-              <p className="model-id">model: {modelId ?? "brak konfiguracji modelu"}</p>
+              {/* Nazwa modelu (bez klucza) – tylko dla administratora (do porównywania testów);
+                  zwykły użytkownik nie musi znać nazw technicznych (uwaga 2 z lekcji 11). */}
+              {isAdmin && <p className="model-id">model: {modelId ?? "brak konfiguracji modelu"}</p>}
             </div>
           </div>
           <div className="header-account">
@@ -92,15 +93,15 @@ export default function Chat({
           </Link>
           {isAdmin && (
             <Link href="/briefings" className="nav-link">
-              <span className="nav-ico" aria-hidden="true">🌅</span> Briefingi
+              <span className="nav-ico" aria-hidden="true">🌅</span> Poranne podsumowania
             </Link>
           )}
           <Link href="/upload" className="nav-link">
-            <span className="nav-ico" aria-hidden="true">📚</span> Baza wiedzy
+            <span className="nav-ico" aria-hidden="true">📚</span> Moje dokumenty
           </Link>
           {isAdmin && (
             <Link href="/baza-firmy" className="nav-link">
-              <span className="nav-ico" aria-hidden="true">🏢</span> Baza firmy
+              <span className="nav-ico" aria-hidden="true">🏢</span> Dokumenty firmy
             </Link>
           )}
           {/* Lekcja 11: jeden link do panelu (przegląd, użytkownicy, bezpieczeństwo) – tylko dla administratora. */}
@@ -131,7 +132,7 @@ export default function Chat({
           className={mode === "analysis" ? "active" : ""}
           onClick={() => setMode("analysis")}
         >
-          Analiza wiadomości
+          Sprawdź wiadomość
         </button>
       </nav>
       {/* Miejsce na przycisk „Nowa rozmowa” – wstawia go panel czatu (portal), więc nie przewija się z rozmową. */}

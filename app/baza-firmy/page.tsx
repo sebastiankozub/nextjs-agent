@@ -10,7 +10,7 @@ import UploadForm from "../upload/upload-form";
 import { PageError } from "../ui/page-states";
 
 // Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
-export const metadata: Metadata = { title: "Baza wiedzy firmy" };
+export const metadata: Metadata = { title: "Dokumenty firmy" };
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +30,9 @@ export default async function CompanyKnowledgePage() {
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">🏢</span>
             <div>
-              <h1>Baza wiedzy firmy</h1>
+              <h1>Dokumenty firmy</h1>
               <p className="tagline">
-                Dokumenty wspólne dla wszystkich użytkowników (agent szuka w nich obok osobistej bazy wiedzy). Dodaje je tylko administrator.
+                Dokumenty wspólne dla wszystkich użytkowników (agent szuka w nich obok Twoich dokumentów). Dodaje je tylko administrator.
               </p>
             </div>
           </div>

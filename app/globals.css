@@ -185,6 +185,11 @@
   --shadow: 0 1px 2px rgba(70, 40, 15, 0.07), 0 8px 22px rgba(70, 40, 15, 0.08);
   --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 1px 2px rgba(70, 40, 15, 0.14), 0 3px 8px rgba(70, 40, 15, 0.08);
   --inset: inset 0 2px 4px rgba(70, 40, 15, 0.12), inset 0 1px 1px rgba(70, 40, 15, 0.08);
+  /* Logo – Ciepła kawiarnia: espresso, latte, krem, miód */
+  --logo-tile: #8a4521;
+  --logo-step-1: #d9b48f;
+  --logo-step-2: #f5eadb;
+  --logo-step-3: #f2c14e;
 }
 
 /* --- Techniczny i surowy: grafit, siatka, sygnałowa zieleń; IBM Plex --- */
@@ -228,6 +233,11 @@
   --shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 4px 14px rgba(0, 0, 0, 0.35);
   --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.5);
   --inset: inset 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  /* Logo – Techniczny: grafit i odcienie zieleni */
+  --logo-tile: #1d2127;
+  --logo-step-1: #2f6e52;
+  --logo-step-2: #3ccf8e;
+  --logo-step-3: #b6f5d6;
 }
 
 /* --- Spokojny gabinet: szałwia, głęboka zieleń morska; Lora + Source Sans 3 --- */
@@ -271,6 +281,11 @@
   --shadow: 0 1px 2px rgba(25, 45, 35, 0.06), 0 6px 20px rgba(25, 45, 35, 0.07);
   --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 1px 2px rgba(25, 45, 35, 0.12), 0 2px 6px rgba(25, 45, 35, 0.07);
   --inset: inset 0 2px 4px rgba(25, 45, 35, 0.1), inset 0 1px 1px rgba(25, 45, 35, 0.07);
+  /* Logo – Spokojny gabinet: morska zieleń, szałwia, piasek */
+  --logo-tile: #2c665a;
+  --logo-step-1: #a9cbbd;
+  --logo-step-2: #edf1ec;
+  --logo-step-3: #e6c98a;
 }
 
 /* --- Nocna biblioteka (mój): ciemny brąz, bordo, złoto lampy; Cormorant + Lora --- */
@@ -314,6 +329,11 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.32);
   --shadow-btn: 0 1px 0 rgba(255, 230, 200, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.45), 0 3px 8px rgba(0, 0, 0, 0.25);
   --inset: inset 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(0, 0, 0, 0.4);
+  /* Logo – Nocna biblioteka: bordo, brąz, pergamin, złoto */
+  --logo-tile: #8f3434;
+  --logo-step-1: #c98f6b;
+  --logo-step-2: #f2e7d7;
+  --logo-step-3: #e8c27a;
 }
 
 /* --- Nordycki poranek (mój): mgła, fiordowy błękit, świt; Manrope --- */
@@ -357,6 +377,111 @@
   --shadow: 0 1px 2px rgba(20, 35, 50, 0.06), 0 6px 18px rgba(20, 35, 50, 0.07);
   --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(20, 35, 50, 0.12), 0 2px 6px rgba(20, 35, 50, 0.07);
   --inset: inset 0 2px 4px rgba(20, 35, 50, 0.1), inset 0 1px 1px rgba(20, 35, 50, 0.07);
+  /* Logo – Nordycki poranek: fiord, mgła, świt */
+  --logo-tile: #2b5b87;
+  --logo-step-1: #a9c4dd;
+  --logo-step-2: #f3f5f7;
+  --logo-step-3: #ffcea0;
+}
+
+/* --- Fińska zima: śnieżna biel, granat, czarno-szaro-biały wzór jak na swetrze; Manrope --- */
+:root[data-theme="finnish"] {
+  color-scheme: light;
+  --font-body: var(--font-manrope), "Segoe UI", sans-serif;
+  --font-heading: var(--font-manrope), "Segoe UI", sans-serif;
+  --heading-weight: 800;
+  --heading-tracking: -0.025em;
+  --heading-scale: 1;
+  --radius: 6px;
+  --radius-sm: 4px;
+
+  --bg: #f3f5f8;
+  --bg-rgb: 243, 245, 248;
+  /* Granatowa poświata u góry, szary „szron” na dole i drobna kratka w romby (wzór skandynawskiego swetra). */
+  --page-bg:
+    radial-gradient(1000px 420px at 50% -12%, rgba(23, 39, 77, 0.16), transparent 70%),
+    radial-gradient(900px 600px at 100% 110%, rgba(30, 30, 30, 0.08), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(23, 39, 77, 0.06) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(20, 20, 20, 0.06) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #f7f8fa 0%, #eceff4 100%);
+  --surface: #ffffff;
+  --surface-2: #e9ecf1;
+  --field: #f0f2f6;
+  --border: #c9cfd9;
+  --text: #0d1526;
+  --muted: #4b5363;
+  --accent: #17274d;
+  --accent-btn: #17274d;
+  --accent-hover: #0d1833;
+  --on-accent: #ffffff;
+  --on-accent-muted: #d4dbea;
+  --accent-soft: #e3e8f2;
+  --accent-soft-border: #b9c3d8;
+  --accent-text: #17274d;
+  --disabled-bg: #e3e6eb;
+  --disabled-text: #4b5363;
+  --danger: #a3172b;
+  --danger-bg: #fbecee;
+  --danger-border: #efc1c8;
+  --focus: rgba(23, 39, 77, 0.4);
+  --brand-glow: rgba(23, 39, 77, 0.22);
+  --shadow: 0 0 0 1px rgba(13, 21, 38, 0.06), 0 6px 18px rgba(13, 21, 38, 0.08);
+  --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 1px 2px rgba(13, 21, 38, 0.14);
+  --inset: inset 0 2px 4px rgba(13, 21, 38, 0.08), inset 0 1px 1px rgba(13, 21, 38, 0.06);
+  --logo-tile: #17274d;
+  --logo-step-1: #9aa3b2;
+  --logo-step-2: #dfe3ea;
+  --logo-step-3: #ffffff;
+}
+
+/* --- Chorwackie lato: jasno, słońce, czerwień szachownicy i adriatycki błękit; Nunito + Fraunces --- */
+:root[data-theme="croatian"] {
+  color-scheme: light;
+  --font-body: var(--font-nunito), "Segoe UI", sans-serif;
+  --font-heading: var(--font-fraunces), Georgia, serif;
+  --heading-weight: 700;
+  --heading-tracking: -0.01em;
+  --heading-scale: 1.05;
+  --radius: 16px;
+  --radius-sm: 11px;
+
+  --bg: #fffaf2;
+  --bg-rgb: 255, 250, 242;
+  /* Słońce z lewej u góry, Adriatyk z prawej na dole i delikatna czerwona szachownica w rogu. */
+  --page-bg:
+    radial-gradient(800px 520px at 0% -10%, rgba(255, 196, 92, 0.35), transparent 62%),
+    radial-gradient(1000px 640px at 105% 110%, rgba(0, 119, 182, 0.16), transparent 60%),
+    radial-gradient(520px 360px at 100% 0%, rgba(200, 16, 46, 0.12), transparent 70%),
+    conic-gradient(from 0deg at 50% 50%, rgba(200, 16, 46, 0.035) 0 25%, transparent 0 50%, rgba(200, 16, 46, 0.035) 0 75%, transparent 0) 0 0 / 56px 56px,
+    linear-gradient(180deg, #fffcf6 0%, #fff4e6 100%);
+  --surface: #ffffff;
+  --surface-2: #fdeee4;
+  --field: #fff5ec;
+  --border: #f0d6c6;
+  --text: #2a1714;
+  --muted: #6b4a40;
+  --accent: #c8102e;
+  --accent-btn: #c8102e;
+  --accent-hover: #a20c25;
+  --on-accent: #ffffff;
+  --on-accent-muted: #ffdfe3;
+  --accent-soft: #fde5e7;
+  --accent-soft-border: #f5bcc4;
+  --accent-text: #a20c25;
+  --disabled-bg: #f6e8de;
+  --disabled-text: #6b4a40;
+  --danger: #9b1c0c;
+  --danger-bg: #fdece6;
+  --danger-border: #f2c2b4;
+  --focus: rgba(0, 119, 182, 0.45);
+  --brand-glow: rgba(200, 16, 46, 0.22);
+  --shadow: 0 1px 2px rgba(90, 30, 20, 0.06), 0 8px 22px rgba(90, 30, 20, 0.08);
+  --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(90, 30, 20, 0.12), 0 2px 6px rgba(90, 30, 20, 0.07);
+  --inset: inset 0 2px 4px rgba(90, 30, 20, 0.08), inset 0 1px 1px rgba(90, 30, 20, 0.06);
+  --logo-tile: #c8102e;
+  --logo-step-1: #ffd0d6;
+  --logo-step-2: #ffffff;
+  --logo-step-3: #0077b6;
 }
 
 /* ==========================================================================

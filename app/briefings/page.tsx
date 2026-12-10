@@ -10,7 +10,7 @@ import ThemeToggle from "../theme-toggle";
 import { EmptyState, PageError } from "../ui/page-states";
 
 // Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
-export const metadata: Metadata = { title: "Poranne briefingi" };
+export const metadata: Metadata = { title: "Poranne podsumowania" };
 
 // Lekcja 9, W3: historia tego, co agent zrobił sam – poranne briefingi (cron, ręcznie) i reakcje na webhook.
 // Wpisy są wspólne (bez user_id) – od lekcji 10 widzi je tylko administrator (ADMIN_EMAILS). Najpierw sesja; dopiero potem serwer czyta tabelę kluczem secret.
@@ -54,9 +54,9 @@ export default async function BriefingsPage() {
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">🌅</span>
             <div>
-              <h1>Poranne briefingi</h1>
+              <h1>Poranne podsumowania</h1>
               <p className="tagline">
-                Co asystent przygotował sam: poranne briefingi i reakcje na zdarzenia, 20 ostatnich. Kliknij wpis, żeby
+                Co asystent przygotował sam: poranne podsumowania i reakcje na zdarzenia, 20 ostatnich. Kliknij wpis, żeby
                 zobaczyć całą treść.
               </p>
             </div>

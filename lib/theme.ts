@@ -13,6 +13,8 @@ export const THEMES = [
   { value: "cabinet", label: "Spokojny gabinet", hint: "szałwia i morska zieleń", swatch: ["#edf1ec", "#2c665a"] },
   { value: "library", label: "Nocna biblioteka", hint: "brąz, bordo i złoto", swatch: ["#1b1310", "#e8c27a"] },
   { value: "nordic", label: "Nordycki poranek", hint: "mgła i fiordowy błękit", swatch: ["#edf0f3", "#2b5b87"] },
+  { value: "finnish", label: "Fińska zima", hint: "granat, biel i szary wzór", swatch: ["#f3f5f8", "#17274d"] },
+  { value: "croatian", label: "Chorwackie lato", hint: "słońce, czerwień i Adriatyk", swatch: ["#fffaf2", "#c8102e"] },
 ] as const;
 
 export type Theme = (typeof THEMES)[number]["value"];

@@ -264,7 +264,7 @@ export default function UploadForm({
 
         <div className="profile-actions">
           <button type="submit" disabled={busy}>
-            {busy ? "Importuję…" : "Dodaj do bazy wiedzy"}
+            {busy ? "Importuję…" : "Dodaj dokument"}
           </button>
         </div>
 
@@ -307,14 +307,14 @@ export default function UploadForm({
       </form>
 
       <section className="upload-docs" aria-labelledby="docs-heading">
-        <h2 id="docs-heading">Dokumenty w bazie wiedzy</h2>
+        <h2 id="docs-heading">Twoje dokumenty</h2>
         {listError && (
           <p className="msg-error" role="alert">
             ⚠️ {listError}
           </p>
         )}
         {documents.length === 0 && !listError ? (
-          <p className="hint">Baza wiedzy jest pusta. Dodaj pierwszy dokument formularzem powyżej.</p>
+          <p className="hint">Nie masz jeszcze dokumentów. Dodaj pierwszy dokument formularzem powyżej.</p>
         ) : (
           <ul className="history-list">
             {documents.map((doc) => (

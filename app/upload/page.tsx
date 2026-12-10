@@ -7,7 +7,7 @@ import ThemeToggle from "../theme-toggle";
 import UploadForm from "./upload-form";
 
 // Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
-export const metadata: Metadata = { title: "Baza wiedzy" };
+export const metadata: Metadata = { title: "Moje dokumenty" };
 
 // Lekcja 6, W2: wklejanie dokumentów do bazy wiedzy + lista dokumentów. Bez sesji – powrót do logowania.
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function UploadPage() {
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">📚</span>
             <div>
-              <h1>Baza wiedzy</h1>
+              <h1>Moje dokumenty</h1>
               <p className="tagline">Wklej własne notatki, np. plan treningowy albo ulubione wskazówki. Asystent odpowie na ich podstawie i poda źródło.</p>
             </div>
           </div>
