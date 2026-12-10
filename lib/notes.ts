@@ -20,7 +20,7 @@ function fail(where: string, error: { code?: string; message?: string } | null):
   if (error?.code === "42501" || /permission denied/i.test(msg)) {
     return { ok: false, error: "Brak uprawnień do tabeli notes – sprawdź politykę RLS i grant z baza.sql." };
   }
-  return { ok: false, error: "Nie udało się zapisać/odczytać notatek. Szczegóły są w terminalu serwera." };
+  return { ok: false, error: "Nie udało się zapisać ani odczytać notatek. Spróbuj ponownie za chwilę." };
 }
 
 export async function addNote(content: string): Promise<Result<Note>> {

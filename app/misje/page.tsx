@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
 import { publicMissions } from "../../lib/missions";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import MissionsPanel from "./missions-panel";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Misje" };
 
 // Lekcja 8, W2: misje – zadania od danych wejściowych do gotowego wyniku. Tylko dla zalogowanych.
 export const dynamic = "force-dynamic";
@@ -21,7 +25,7 @@ export default async function MissionsPage() {
             <div>
               <h1>Misje</h1>
               <p className="tagline">
-                Wybierz misję, podaj dane i uruchom. Agent oddaje gotowy wynik do przeczytania i niczego nie wysyła; misje z historią zapisują wynik tylko na Twoim koncie.
+                Wybierz misję, uzupełnij pola i uruchom. Asystent przygotuje gotowy wynik do przeczytania – niczego nie wysyła za Ciebie.
               </p>
             </div>
           </div>
@@ -29,7 +33,7 @@ export default async function MissionsPage() {
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
       </header>

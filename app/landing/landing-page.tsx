@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { EXAMPLE_QUESTION, PRODUCT_NAME } from "../../lib/product";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import Reveal from "./reveal";
 import TypingDemo from "./typing-demo";
 import "./landing.css";
+import BrandSteps from "../ui/brand-steps";
 
 // Strona powitalna (lekcja 11, W1) – widzi ją niezalogowana osoba pod adresem /.
 // Bez modelu i bez bazy: same stałe teksty. Każde zdanie o możliwościach odpowiada temu, co jest w kodzie
@@ -50,12 +51,12 @@ export default function LandingPage() {
       <header className="lp-nav">
         <Link href="/" className="lp-logo" aria-label={`${PRODUCT_NAME} – strona główna`}>
           <span className="lp-logo-mark" aria-hidden="true">
-            ✦
+            <BrandSteps />
           </span>
           {PRODUCT_NAME}
         </Link>
         <div className="lp-nav-actions">
-          <ThemePicker />
+          <ThemeToggle />
           <Link href={LOGIN} className="lp-nav-login">
             Zaloguj się
           </Link>
@@ -262,7 +263,7 @@ export default function LandingPage() {
       <footer className="lp-footer">
         <span className="lp-logo">
           <span className="lp-logo-mark" aria-hidden="true">
-            ✦
+            <BrandSteps />
           </span>
           {PRODUCT_NAME}
         </span>

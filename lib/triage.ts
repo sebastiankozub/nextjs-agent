@@ -211,7 +211,7 @@ export async function triageEmail(options: { apiKey: string; modelId: string; em
       return { index, ok: false, message: failed.ok ? "Nie udało się posortować maila." : failed.message };
     }
     console.error("[api/triage]", error);
-    return { index, ok: false, message: "Nie udało się posortować tego maila. Szczegóły są w terminalu serwera." };
+    return { index, ok: false, message: "Nie udało się posortować tego maila. Spróbuj ponownie za chwilę." };
   }
 }
 

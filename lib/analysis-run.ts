@@ -45,7 +45,7 @@ export function describeProviderError(error: APICallError, modelId = "OPENROUTER
     case 400:
       return fail(
         "unsupported",
-        "Dostawca odrzucił zapytanie z JSON Schema (możliwy brak obsługi structured output w tym modelu). Szczegóły są w terminalu serwera.",
+        "Dostawca odrzucił zapytanie z JSON Schema (możliwy brak obsługi structured output w tym modelu). Spróbuj ponownie za chwilę.",
         422,
       );
     case 401:
@@ -116,6 +116,6 @@ export async function runAnalysis(options: {
       return describeProviderError(error, options.modelId);
     }
     console.error(`[${options.logTag}]`, error);
-    return fail("provider", "Nie udało się uzyskać analizy. Szczegóły są w terminalu serwera.", 502);
+    return fail("provider", "Nie udało się uzyskać analizy. Spróbuj ponownie za chwilę.", 502);
   }
 }

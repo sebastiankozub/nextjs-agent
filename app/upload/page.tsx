@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
 import { getFixedChunkConfig, listDocuments } from "../../lib/knowledge";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import UploadForm from "./upload-form";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Baza wiedzy" };
 
 // Lekcja 6, W2: wklejanie dokumentów do bazy wiedzy + lista dokumentów. Bez sesji – powrót do logowania.
 export const dynamic = "force-dynamic";
@@ -23,14 +27,14 @@ export default async function UploadPage() {
             <span className="brand-mark" aria-hidden="true">📚</span>
             <div>
               <h1>Baza wiedzy</h1>
-              <p className="tagline">Wklej dokument (np. cennik, FAQ). Każdy akapit stanie się osobnym fragmentem.</p>
+              <p className="tagline">Wklej własne notatki, np. plan treningowy albo ulubione wskazówki. Asystent odpowie na ich podstawie i poda źródło.</p>
             </div>
           </div>
           <div className="header-actions">
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
       </header>

@@ -4,6 +4,7 @@ import { loadUsers } from "../../../lib/admin-panel/data";
 import { getAdminContext } from "../../../lib/admin-panel/guard";
 import AdminShell, { NoAccess } from "../admin-shell";
 import UsersTable from "./users-table";
+import { PageError } from "../../ui/page-states";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel – użytkownicy" };
@@ -23,9 +24,7 @@ export default async function AdminUsersPage() {
       {!result ? (
         <NoAccess />
       ) : !result.ok ? (
-        <p className="msg-error" role="alert">
-          ⚠️ {result.error}
-        </p>
+        <PageError message={result.error} action={null} />
       ) : (
         <UsersTable rows={result.value} currentUserId={user.id} />
       )}

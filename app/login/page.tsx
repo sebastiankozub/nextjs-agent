@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
 import { safeReturnPath } from "../../lib/safe-return-path";
 import { getSupabasePublicConfig } from "../../lib/supabase-config";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
+import { PRODUCT_NAME } from "../../lib/product";
 import LoginForm from "./login-form";
+import BrandSteps from "../ui/brand-steps";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Logowanie" };
 
 const LOGIN_ERRORS: Record<string, string> = {
   google: "Nie udało się zalogować przez Google. Spróbuj ponownie albo zaloguj się e-mailem.",
@@ -32,13 +38,13 @@ export default async function LoginPage({
     <main className="login">
       <div className="login-card">
         <div className="login-top">
-          <ThemePicker />
+          <ThemeToggle />
         </div>
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">✦</span>
+          <span className="brand-mark" aria-hidden="true"><BrandSteps /></span>
           <div>
-            <h1>Studio Nova</h1>
-            <p className="tagline">Asystent obsługi klientów. Zaloguj się albo załóż konto.</p>
+            <h1>{PRODUCT_NAME}</h1>
+            <p className="tagline">Zaloguj się albo załóż konto – asystent zapamięta Twoje cele i postępy.</p>
           </div>
         </div>
         <LoginForm configured={configured} returnTo={returnTo} initialError={loginError} initialTab={initialTab} />

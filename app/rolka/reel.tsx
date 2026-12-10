@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PRODUCT_NAME } from "../../lib/product";
 import "../landing/landing.css";
 import "./rolka.css";
+import BrandSteps from "../ui/brand-steps";
 
 // Rolka 15 s: 0–3 s problem, 3–10 s trzy funkcje, 10–15 s nazwa, hasło i adres.
 // Cały ruch to animacje CSS (rolka.css). Odtworzenie od nowa = nowy klucz, więc React buduje scenę od zera
@@ -67,7 +68,7 @@ export default function Reel({ address }: { address: string | null }) {
           {/* 10–15 s: nazwa, hasło, adres – zostaje na ekranie */}
           <section className="reel-scene reel-s3">
             <span className="reel-mark" aria-hidden="true">
-              ✦
+              <BrandSteps />
             </span>
             <p className="reel-name">{PRODUCT_NAME}</p>
             <p className="reel-slogan">

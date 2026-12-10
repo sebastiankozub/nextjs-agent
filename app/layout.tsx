@@ -1,11 +1,42 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { BRAND } from "../lib/brand";
 import { fontVariables } from "../lib/fonts";
 import { STORED_THEMES, THEME_STORAGE_KEY } from "../lib/theme";
 import BackGuard from "./back-guard";
 
+// Adres bazowy dla pełnych adresów obrazków (podgląd linku). Zły albo pusty adres = localhost (tylko lokalnie).
+function siteUrl(): URL {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  try {
+    if (raw) return new URL(raw.includes("://") ? raw : `https://${raw}`);
+  } catch {
+    // zły adres w zmiennej – niżej adres lokalny
+  }
+  return new URL(`http://localhost:${process.env.PORT ?? 3000}`);
+}
+
 export const metadata: Metadata = {
-  title: "Studio Nova",
+  metadataBase: siteUrl(),
+  title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
+  description: BRAND.description,
+  applicationName: BRAND.name,
+  openGraph: {
+    type: "website",
+    locale: "pl_PL",
+    siteName: BRAND.name,
+    title: `${BRAND.name} – ${BRAND.headline}`,
+    description: BRAND.lead,
+  },
+  twitter: { card: "summary_large_image", title: `${BRAND.name} – ${BRAND.headline}`, description: BRAND.lead },
+};
+
+// Kolor paska przeglądarki na telefonie – krem w jasnym, granat w ciemnym motywie systemu.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: BRAND.colors.cream },
+    { media: "(prefers-color-scheme: dark)", color: BRAND.colors.navy },
+  ],
 };
 
 export default function RootLayout({

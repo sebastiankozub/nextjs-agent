@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { PRODUCT_NAME } from "../../lib/product";
 import Reel from "./reel";
 
 // Rolka 15 s do wysyłania (lekcja 11, W1 standard). Publiczna (proxy.ts), bez danych, bez modelu, bez bazy.
 // Nie ma do niej linku w menu – otwiera się ją ręcznie pod /rolka i nagrywa ekran.
 export const metadata: Metadata = {
-  title: `${PRODUCT_NAME} – rolka`,
+  title: "Rolka",
   robots: { index: false },
 };
 

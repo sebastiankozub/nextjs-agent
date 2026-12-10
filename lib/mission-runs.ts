@@ -20,7 +20,7 @@ function dbError(where: string, error: { code?: string; message?: string } | nul
   if (error?.code === "42501" || /permission denied/i.test(msg)) {
     return { ok: false, error: "Brak uprawnień do tabeli mission_runs – uruchom ponownie skrypt SQL z lekcji 8 (polityka RLS i grant)." };
   }
-  return { ok: false, error: "Nie udało się zapisać/odczytać wyników misji w Supabase. Szczegóły są w terminalu serwera." };
+  return { ok: false, error: "Nie udało się zapisać ani odczytać wyników misji. Spróbuj ponownie za chwilę." };
 }
 
 /** Zapis wykonania: mission, input (JSON pól formularza), result (JSON wyniku do ponownego pokazania). */

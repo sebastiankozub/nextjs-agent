@@ -26,7 +26,7 @@ const MAX_NAME = 60;
 
 function fail(where: string, error: unknown): { ok: false; error: string } {
   console.error(`[profil ${where}]`, error);
-  return { ok: false, error: "Nie udało się połączyć z bazą Supabase. Szczegóły błędu są w terminalu serwera." };
+  return { ok: false, error: "Nie udało się połączyć z bazą danych. Spróbuj ponownie za chwilę." };
 }
 
 // Dane, których agent nie zapisuje NIGDY – nawet gdy użytkownik o to prosi.

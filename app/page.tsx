@@ -11,7 +11,7 @@ import LandingPage from "./landing/landing-page";
 
 // Lekcja 11: tytuł i opis strony głównej (podgląd w wyszukiwarce i w karcie przeglądarki).
 export const metadata: Metadata = {
-  title: "Personal Developer – asystent rozwoju osobistego",
+  title: { absolute: "StepByStep – asystent rozwoju osobistego" },
   description:
     "Każdy dzień o krok dalej. Konkretne porady, dziennik postępów z wykresem i krótkie rozmowy, które pomagają utrzymać motywację.",
 };

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import { SOURCE_LABELS, TRAVEL_SOURCES, type TravelCard, type TravelSource } from "../../lib/travel";
 
 // Stan karty: „Ładuję…”, „OK” albo „Brak danych”. Nigdy danych zastępczych.
@@ -153,7 +153,7 @@ export default function TravelDashboard() {
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
 

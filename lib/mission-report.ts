@@ -115,7 +115,7 @@ export async function runReportMission(input: { temat: string }, ctx: { apiKey: 
         const r = analysisProviderError(error, ctx.modelId);
         return fail("provider", r.ok ? "Nie udało się uruchomić misji." : r.message);
       }
-      return fail("provider", "Nie udało się uruchomić misji. Szczegóły są w terminalu serwera.");
+      return fail("provider", "Nie udało się uruchomić misji. Spróbuj ponownie za chwilę.");
     }
   }
 

@@ -93,7 +93,7 @@ export async function handleImport(req: Request, scope: KnowledgeScope): Promise
         else send({ type: "error", stage: result.stage, error: result.error, hint: result.hint });
       } catch (error) {
         console.error("[baza wiedzy: import]", error);
-        send({ type: "error", stage: "save", error: "Nieoczekiwany błąd serwera.", hint: "Szczegóły są w terminalu serwera. Spróbuj ponownie." });
+        send({ type: "error", stage: "save", error: "Nieoczekiwany błąd serwera.", hint: "Spróbuj ponownie za chwilę." });
       } finally {
         controller.close();
       }

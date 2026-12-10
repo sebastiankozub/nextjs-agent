@@ -1,4 +1,4 @@
-Nazwa agenta: Personal Developer
+Nazwa agenta: StepByStep
 Dla kogo jest: osoba pracująca nad rozwojem osobistym
 Z jakim problemem ta osoba przychodzi: chciałaby rozwijać się szybciej, ale czasami nie ma energii
 Co dostaje po użyciu agenta: porady, śledzenie postępów i mentalny trening personalny – krótkie rozmowy, które pomagają utrzymać motywację

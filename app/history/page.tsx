@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
 import { listConversations } from "../../lib/conversations";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import DeleteConversationButton from "./delete-button";
+import { EmptyState, PageError } from "../ui/page-states";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Historia rozmów" };
 
 // Lekcja 5, W2 (Standard): lista zapisanych rozmów – jak pasek boczny w ChatGPT.
 // Najpierw sesja: bez niej powrót do logowania, a baza nie jest nawet pytana.
@@ -33,14 +38,14 @@ export default async function HistoryPage() {
             <span className="brand-mark" aria-hidden="true">🗂</span>
             <div>
               <h1>Historia rozmów</h1>
-              <p className="tagline">Zapisane rozmowy ze Studio Nova – najnowsze na górze. Kliknij, żeby wrócić do rozmowy.</p>
+              <p className="tagline">Twoje zapisane rozmowy, najnowsze na górze. Kliknij rozmowę, żeby do niej wrócić.</p>
             </div>
           </div>
           <div className="header-actions">
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -52,21 +57,12 @@ export default async function HistoryPage() {
       </div>
 
       {!result.ok ? (
-        <p className="msg-error" role="alert">
-          ⚠️ {result.error}
-        </p>
+        <PageError message={result.error} />
       ) : result.value.length === 0 ? (
-        // Zachęta głosem Studio Nova (uprzejmie, forma Pan/Pani, konkretnie).
-        <div className="history-empty">
-          <p>
-            Dzień dobry! Tu jeszcze pusto – nie ma żadnej zapisanej rozmowy. Chętnie pomogę przygotować
-            pierwszy szkic odpowiedzi dla klienta: wystarczy wkleić jego wiadomość albo zapytać na przykład
-            o cenę konsultacji online.
-          </p>
-          <Link href="/?nowa=1" className="nav-link">
-            Zacznij pierwszą rozmowę
-          </Link>
-        </div>
+        <EmptyState title="Nie masz jeszcze zapisanych rozmów" action={{ href: "/?nowa=1", label: "Zacznij pierwszą rozmowę" }}>
+          Każda rozmowa z asystentem zapisuje się tutaj. Zacznij od jednego pytania, na przykład o to, co warto śledzić w
+          Twoim hobby.
+        </EmptyState>
       ) : (
         <ul className="history-list">
           {result.value.map((c) => (

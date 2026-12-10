@@ -9,7 +9,9 @@ import AccountGuard from "./account-guard";
 import ChatPanel from "./chat-panel";
 import LogoutButton from "./logout-button";
 import UserBadge from "./user-badge";
-import ThemePicker from "./theme-picker";
+import ThemeToggle from "./theme-toggle";
+import { PRODUCT_NAME } from "../lib/product";
+import BrandSteps from "./ui/brand-steps";
 
 // Wersje czatu. Każda ma własny endpoint; nowe wersje dopisujemy tutaj.
 const CHAT_VERSIONS = [
@@ -54,60 +56,63 @@ export default function Chat({
       <AccountGuard userEmail={userEmail} />
       {/* Nagłówek przyklejony u góry razem z zakładkami trybu – nie odjeżdżają przy przewijaniu. */}
       <header className="chat-header">
-        <div className="header-row">
-          {/* Logo i nazwa w jednej linii; opis niżej na całą szerokość – mniej miejsca w pionie. */}
+        {/* Rząd 1: logo i nazwa po lewej, motyw i konto po prawej (blisko nazwy, zawsze u góry). */}
+        <div className="header-row header-top">
           <div className="brand brand-compact">
-            <span className="brand-mark" aria-hidden="true">✦</span>
-            <h1>Studio Nova</h1>
+            <span className="brand-mark" aria-hidden="true"><BrandSteps /></span>
+            <div>
+              <h1>{PRODUCT_NAME}</h1>
+              {/* Nazwa modelu (bez klucza) z konfiguracji serwera — do porównywania testów. */}
+              <p className="model-id">model: {modelId ?? "brak konfiguracji modelu"}</p>
+            </div>
           </div>
-          <div className="header-desc">
-            <p className="tagline">Asystent obsługi klientów: szkice odpowiedzi, analiza wiadomości i zdjęć, sprawdzanie danych.</p>
-            {/* Nazwa modelu (bez klucza) z konfiguracji serwera — do porównywania testów. */}
-            <p className="model-id">model: {modelId ?? "brak konfiguracji modelu"}</p>
-          </div>
-          <div className="header-actions">
-            <Link href="/profile" className="nav-link">
-            🧠 Profil
-          </Link>
-          <Link href="/postepy" className="nav-link">
-              📈 Postępy
-            </Link>
-          <Link href="/history" className="nav-link">
-              🗂 Historia
-            </Link>
-            <Link href="/misje" className="nav-link">
-              🎯 Misje
-            </Link>
-            <Link href="/email-triage" className="nav-link">
-              📬 Triage
-            </Link>
-            {isAdmin && (
-              <Link href="/briefings" className="nav-link">
-                🌅 Briefingi
-              </Link>
-            )}
-            <Link href="/upload" className="nav-link">
-              📚 Baza wiedzy
-            </Link>
-            {isAdmin && (
-              <Link href="/baza-firmy" className="nav-link">
-                🏢 Baza firmy
-              </Link>
-            )}
-            {/* Lekcja 11: jeden link do panelu (przegląd, użytkownicy, bezpieczeństwo) – tylko dla administratora. */}
-            {isAdmin && (
-              <Link href="/admin/dashboard" className="nav-link">
-                🧭 Panel
-              </Link>
-            )}
-            <Link href="/dashboard" className="nav-link">
-              ✈ Asystent podróży
-            </Link>
-            <ThemePicker />
+          <div className="header-account">
+            <ThemeToggle />
             <UserBadge name={accountName} email={userEmail} avatarUrl={avatarUrl} />
             <LogoutButton />
           </div>
         </div>
+
+        {/* Rząd 2–3: wszystkie strony widoczne, zawijają się zamiast wychodzić poza ekran. */}
+        <nav className="header-nav" aria-label="Strony">
+          <Link href="/profile" className="nav-link">
+            <span className="nav-ico" aria-hidden="true">🧠</span> Profil
+          </Link>
+          <Link href="/postepy" className="nav-link">
+            <span className="nav-ico" aria-hidden="true">📈</span> Postępy
+          </Link>
+          <Link href="/history" className="nav-link">
+            <span className="nav-ico" aria-hidden="true">🗂</span> Historia
+          </Link>
+          <Link href="/misje" className="nav-link">
+            <span className="nav-ico" aria-hidden="true">🎯</span> Misje
+          </Link>
+          <Link href="/email-triage" className="nav-link">
+            <span className="nav-ico" aria-hidden="true">📬</span> Sortowanie maili
+          </Link>
+          {isAdmin && (
+            <Link href="/briefings" className="nav-link">
+              <span className="nav-ico" aria-hidden="true">🌅</span> Briefingi
+            </Link>
+          )}
+          <Link href="/upload" className="nav-link">
+            <span className="nav-ico" aria-hidden="true">📚</span> Baza wiedzy
+          </Link>
+          {isAdmin && (
+            <Link href="/baza-firmy" className="nav-link">
+              <span className="nav-ico" aria-hidden="true">🏢</span> Baza firmy
+            </Link>
+          )}
+          {/* Lekcja 11: jeden link do panelu (przegląd, użytkownicy, bezpieczeństwo) – tylko dla administratora. */}
+          {isAdmin && (
+            <Link href="/admin/dashboard" className="nav-link">
+              <span className="nav-ico" aria-hidden="true">🧭</span> Panel
+            </Link>
+          )}
+          <Link href="/dashboard" className="nav-link">
+            <span className="nav-ico" aria-hidden="true">✈</span> Asystent podróży
+          </Link>
+        </nav>
 
       <div className="modes-row">
       <nav className="modes" aria-label="Tryb">

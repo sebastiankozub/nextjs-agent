@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "../../lib/admin";
 import { getSessionUser } from "../../lib/auth";
 import { logSecurityEvent, SECURITY_KINDS } from "../../lib/security/events";
 import { getFixedChunkConfig, listDocuments } from "../../lib/knowledge";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import UploadForm from "../upload/upload-form";
+import { PageError } from "../ui/page-states";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Baza wiedzy firmy" };
 
 export const dynamic = "force-dynamic";
 
@@ -35,15 +40,13 @@ export default async function CompanyKnowledgePage() {
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
       {!documents ? (
-        <p className="msg-error" role="alert">
-          ⚠️ Brak dostępu. Ta strona jest tylko dla administratora.
-        </p>
+        <PageError title="Brak dostępu" message="Ta strona jest tylko dla administratora." />
       ) : (
         <UploadForm
           apiBase="/api/knowledge/admin"

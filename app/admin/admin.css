@@ -8,7 +8,7 @@
   --admin-display: var(--font-fraunces), Georgia, serif;
   max-width: 1160px;
   margin: 0 auto;
-  padding: 20px clamp(16px, 4vw, 40px) 64px;
+  padding: var(--space-5) var(--gutter) var(--space-8);
 }
 
 .admin-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -25,7 +25,7 @@
   color: var(--on-accent);
   box-shadow: 0 4px 14px var(--brand-glow);
 }
-.admin-top-actions { display: flex; align-items: center; gap: 10px; }
+.admin-top-actions { display: flex; align-items: center; gap: var(--space-2); }
 
 .admin-nav {
   display: flex;
@@ -51,18 +51,14 @@
 .admin-nav a:hover { color: var(--text); }
 .admin-nav a.active { background: var(--accent-btn); color: var(--on-accent); }
 
-.admin-head { margin: 28px 0 22px; }
-.admin-head h1 {
-  font-family: var(--admin-display);
-  font-weight: 600;
-  font-size: clamp(1.9rem, 4vw, 2.6rem);
-  letter-spacing: -0.03em;
-}
+.admin-head { margin: var(--space-6) 0 var(--space-5); }
+/* Tytuł strony panelu – ten sam rozmiar i krój co na pozostałych stronach (app/globals.css). */
+.admin-head h1 { font-size: calc(var(--text-2xl) * var(--heading-scale)); }
 .admin-head p { margin: 6px 0 0; color: var(--muted); max-width: 46rem; }
 
 /* Bez nagłówka z /admin/security (ma własne sekcje) – odstępy jak w panelu. */
-.admin section { margin-top: 28px; }
-.admin h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.admin section { margin-top: var(--space-6); }
+.admin h2 { font-size: var(--text-lg); margin: 0 0 var(--space-3); }
 
 /* --- Kafelki --- */
 .admin-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }

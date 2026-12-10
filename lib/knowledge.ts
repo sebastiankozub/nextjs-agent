@@ -446,5 +446,5 @@ function dbMessage(error: { code?: string; message?: string } | null, fallback: 
     return `${fallback} Brak uprawnień do tabel – uruchom w SQL Editor skrypt docs/lekcja-07-w2-baza-wiedzy.sql (polityki RLS dla zalogowanych).`;
   if (/fetch failed|network|ENOTFOUND|ECONNREFUSED/i.test(msg))
     return `${fallback} Brak połączenia z Supabase – sprawdź internet i SUPABASE_URL.`;
-  return `${fallback} Szczegóły błędu są w terminalu serwera.`;
+  return `${fallback} Spróbuj ponownie za chwilę.`;
 }
