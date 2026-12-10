@@ -1,10 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
 import { listProgress } from "../../lib/progress";
 import { groupEntries, summarize, warsawToday, type WeekStats } from "../../lib/progress-stats";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import ProgressChart from "./progress-chart";
+import { EmptyState, PageError } from "../ui/page-states";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Moje postępy" };
 
 // Dziennik postępów, etap 2: wykres dla każdego parametru. Wpisy dodaje się i usuwa w czacie.
 // Najpierw sesja: bez niej powrót do logowania, a baza nie jest nawet pytana.
@@ -28,28 +33,25 @@ export default async function ProgressPage() {
             <span className="brand-mark" aria-hidden="true">📈</span>
             <div>
               <h1>Moje postępy</h1>
-              <p className="tagline">Wyniki, które zapisałeś w czacie. Każdy widzi tylko swoje.</p>
+              <p className="tagline">Wyniki zapisane w rozmowach z asystentem. Widzisz tylko swoje.</p>
             </div>
           </div>
           <div className="header-actions">
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
-      {!result.ok && (
-        <p className="msg-error" role="alert">
-          ⚠️ {result.error}
-        </p>
-      )}
+      {!result.ok && <PageError title="Nie udało się wczytać postępów" message={result.error} />}
 
       {result.ok && entries.length === 0 && (
-        <p className="progress-empty">
-          Nie ma tu jeszcze żadnych wyników. Napisz w czacie, co udało Ci się zrobić, np. „Przebiegłem dziś 5 km”.
-        </p>
+        <EmptyState title="Nie ma tu jeszcze wyników" action={{ href: "/", label: "Przejdź do czatu" }}>
+          Napisz w czacie, co udało Ci się zrobić, na przykład „Dziś 5 km biegu”. Asystent zapisze wynik, a tutaj zobaczysz
+          go na wykresie.
+        </EmptyState>
       )}
 
       {groups.map((group, i) => {

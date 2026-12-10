@@ -561,8 +561,9 @@
 }
 @media (max-width: 480px) {
   .lp-nav { padding-top: 12px; padding-bottom: 8px; }
-  /* Na wąskim ekranie w pasku tylko logo i „Zaloguj się” – wybór motywu zostaje w aplikacji. */
-  .lp-nav .theme-picker { display: none; }
+  /* Na wąskim ekranie: logo, mały przełącznik motywu i „Zaloguj się”. */
+  .lp-nav-actions { gap: 8px; }
+  .lp-nav-login { padding: 8px 12px; }
   .lp-logo { white-space: nowrap; }
   .lp-hero { padding-top: 12px; }
   .lp-title { font-size: clamp(2.15rem, 10.5vw, 2.6rem); }

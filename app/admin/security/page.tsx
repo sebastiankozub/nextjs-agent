@@ -1,6 +1,7 @@
 import { getAdminContext } from "../../../lib/admin-panel/guard";
 import { loadSecurityReport } from "../../../lib/security/admin-report";
 import AdminShell, { NoAccess } from "../admin-shell";
+import { PageError } from "../../ui/page-states";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Panel – bezpieczeństwo" };
@@ -28,9 +29,7 @@ export default async function SecurityPage() {
       {!report ? (
         <NoAccess />
       ) : !report.ok ? (
-        <p className="msg-error" role="alert">
-          ⚠️ {report.error}
-        </p>
+        <PageError message={report.error} action={null} />
       ) : (
         <>
           <p className="tagline">

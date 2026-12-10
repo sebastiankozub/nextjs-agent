@@ -131,7 +131,7 @@ export default function ChatPanel({
       ? onboardingText
       : userName
         ? `Dzień dobry, ${userName}! W czym mogę dziś pomóc?`
-        : "Dzień dobry! Jestem asystentem Studio Nova. Jak mam się do Ciebie zwracać?";
+        : "Dzień dobry! Jestem Twoim asystentem rozwoju osobistego. Jak mam się do Ciebie zwracać?";
 
   return (
     <>

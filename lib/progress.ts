@@ -30,7 +30,7 @@ function fail(where: string, error: { code?: string; message?: string } | null):
   if (error?.code === "42501" || /permission denied/i.test(msg)) {
     return { ok: false, error: "Brak uprawnień do tabeli progress_entries – sprawdź politykę RLS i grant." };
   }
-  return { ok: false, error: "Nie udało się zapisać/odczytać postępów. Szczegóły są w terminalu serwera." };
+  return { ok: false, error: "Nie udało się zapisać ani odczytać postępów. Spróbuj ponownie za chwilę." };
 }
 
 export async function addProgress(entry: Omit<ProgressEntry, "id">): Promise<Result<ProgressEntry>> {

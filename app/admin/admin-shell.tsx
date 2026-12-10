@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { PRODUCT_NAME } from "../../lib/product";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import "./admin.css";
+import { PageError } from "../ui/page-states";
+import BrandSteps from "../ui/brand-steps";
 
 // Lekcja 11, W2: wspólna rama panelu (/admin/dashboard, /admin/users, /admin/security).
 // Sama rama nie czyta danych i nie sprawdza dostępu – robi to każda strona na serwerze (getAdminContext).
@@ -30,7 +32,7 @@ export default function AdminShell({
       <header className="admin-top">
         <Link href="/" className="admin-brand">
           <span className="admin-mark" aria-hidden="true">
-            ✦
+            <BrandSteps />
           </span>
           <span>
             {PRODUCT_NAME} <span className="admin-brand-sub">· Panel</span>
@@ -40,7 +42,7 @@ export default function AdminShell({
           <Link href="/" className="nav-link">
             ← Czat
           </Link>
-          <ThemePicker />
+          <ThemeToggle />
         </div>
       </header>
       <nav className="admin-nav" aria-label="Panel administratora">
@@ -62,8 +64,9 @@ export default function AdminShell({
 /** Wspólny komunikat dla konta spoza ADMIN_EMAILS (strona nie czyta wtedy żadnych danych). */
 export function NoAccess() {
   return (
-    <p className="msg-error" role="alert">
-      ⚠️ Brak dostępu. Ta strona jest tylko dla administratora.
-    </p>
+    <PageError
+      title="Brak dostępu"
+      message="Ta strona jest tylko dla administratora. Jeśli to pomyłka, poproś administratora o dopisanie Twojego adresu."
+    />
   );
 }

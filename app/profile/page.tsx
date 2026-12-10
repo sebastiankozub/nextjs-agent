@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
@@ -5,8 +6,12 @@ import { parseParam } from "../../lib/onboarding";
 import { getProfile } from "../../lib/profile";
 import { listProgress } from "../../lib/progress";
 import { summarize, warsawToday } from "../../lib/progress-stats";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import ProfileEditor from "./profile-editor";
+import { PageError } from "../ui/page-states";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Profil" };
 
 // Lekcja 5, W3 (Standard): to, co agent wie o użytkowniku – do poprawienia albo usunięcia.
 // Najpierw sesja: bez niej powrót do logowania, a baza nie jest nawet pytana.
@@ -45,14 +50,14 @@ export default async function ProfilePage() {
             <span className="brand-mark" aria-hidden="true">🧠</span>
             <div>
               <h1>Profil</h1>
-              <p className="tagline">To, co asystent Studio Nova o Tobie pamięta. Popraw albo usuń, co chcesz.</p>
+              <p className="tagline">To, co asystent o Tobie pamięta. Możesz to poprawić albo usunąć.</p>
             </div>
           </div>
           <div className="header-actions">
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -60,9 +65,7 @@ export default async function ProfilePage() {
       {result.ok ? (
         <ProfileEditor initial={result.value} tracked={tracked} />
       ) : (
-        <p className="msg-error" role="alert">
-          ⚠️ {result.error}
-        </p>
+        <PageError title="Nie udało się wczytać profilu" message={result.error} />
       )}
     </main>
   );

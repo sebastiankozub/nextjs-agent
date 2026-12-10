@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "../../lib/admin";
@@ -5,7 +6,11 @@ import { getSessionUser } from "../../lib/auth";
 import { logSecurityEvent, SECURITY_KINDS } from "../../lib/security/events";
 import { czasPolski, listBriefings } from "../../lib/briefings-store";
 import { DB_NOT_CONFIGURED, getSupabase } from "../../lib/supabase";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
+import { EmptyState, PageError } from "../ui/page-states";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Poranne briefingi" };
 
 // Lekcja 9, W3: historia tego, co agent zrobił sam – poranne briefingi (cron, ręcznie) i reakcje na webhook.
 // Wpisy są wspólne (bez user_id) – od lekcji 10 widzi je tylko administrator (ADMIN_EMAILS). Najpierw sesja; dopiero potem serwer czyta tabelę kluczem secret.
@@ -49,10 +54,10 @@ export default async function BriefingsPage() {
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">🌅</span>
             <div>
-              <h1>Briefingi</h1>
+              <h1>Poranne briefingi</h1>
               <p className="tagline">
-                Co agent zrobił sam: poranne briefingi i reakcje na zdarzenia – 20 ostatnich, najnowsze na górze. Widzi je tylko
-                administrator. Kliknij wpis, żeby rozwinąć pełną treść.
+                Co asystent przygotował sam: poranne briefingi i reakcje na zdarzenia, 20 ostatnich. Kliknij wpis, żeby
+                zobaczyć całą treść.
               </p>
             </div>
           </div>
@@ -60,19 +65,18 @@ export default async function BriefingsPage() {
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
       {!result.ok ? (
-        <p className="msg-error" role="alert">
-          ⚠️ {result.message}
-        </p>
+        <PageError title={admin ? "Nie udało się wczytać briefingów" : "Brak dostępu"} message={result.message} />
       ) : result.rows.length === 0 ? (
-        <div className="history-empty">
-          <p>Jeszcze nie ma żadnego briefingu. Pierwszy powstanie z harmonogramu albo po wywołaniu npm run briefing:test / briefing:prod.</p>
-        </div>
+        <EmptyState title="Nie ma jeszcze żadnego briefingu">
+          Pierwszy poranny briefing pojawi się tutaj po najbliższym zaplanowanym uruchomieniu. Reakcje na zdarzenia
+          zobaczysz tu zaraz po ich nadejściu.
+        </EmptyState>
       ) : (
         <ul className="briefing-list">
           {result.rows.map((b) => (

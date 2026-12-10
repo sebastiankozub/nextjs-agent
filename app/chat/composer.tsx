@@ -1,11 +1,11 @@
 import type { FormEvent } from "react";
 import { IMAGE_ACCEPT, type ImageAttachment } from "./use-image-attachment";
 
-// Podpowiedzi opisów obrazu w temacie Studio Nova (klik = wstawienie do pola wiadomości).
+// Podpowiedzi opisów obrazu w temacie rozwoju osobistego (klik = wstawienie do pola wiadomości).
 const IMAGE_PROMPT_HINTS = [
-  "Grafika na post: zaproszenie na 45-minutową konsultację online Studio Nova, nowoczesny minimalistyczny styl, granat i biel",
-  "Baner na stronę: osoba przy laptopie podczas rozmowy wideo z doradcą, jasne biuro, ciepłe światło, format 16:9",
-  "Ikona do newslettera: kalendarz z dymkiem czatu i gwiazdką, płaska grafika wektorowa, dwa kolory, białe tło",
+  "Tapeta na telefon: ścieżka biegowa o świcie, spokojne kolory, indygo i ciepły żółty, dużo wolnego miejsca",
+  "Plakat na biurko: schody prowadzące w górę, napis „Jeden krok dziennie”, minimalistyczny styl, kremowe tło",
+  "Ikona nawyku: kalendarz z zaznaczonymi dniami i małą gwiazdką, płaska grafika wektorowa, dwa kolory",
 ];
 
 type Props = {

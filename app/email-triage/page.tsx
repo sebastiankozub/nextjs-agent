@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
-import ThemePicker from "../theme-picker";
+import ThemeToggle from "../theme-toggle";
 import TriageForm from "./triage-form";
+
+// Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
+export const metadata: Metadata = { title: "Sortowanie maili" };
 
 // Lekcja 8, W1: triage maili – kategoria, priorytet i szkic odpowiedzi. Tylko dla zalogowanych.
 export const dynamic = "force-dynamic";
@@ -18,7 +22,7 @@ export default async function EmailTriagePage() {
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">📬</span>
             <div>
-              <h1>Triage maili</h1>
+              <h1>Sortowanie maili</h1>
               <p className="tagline">
                 Wklej maile oddzielone linią „---”. Asystent nada kategorię (praca, firma, hobby, sprawy osobiste, newslettery) i priorytet oraz przygotuje szkic odpowiedzi w Twoim imieniu.
                 Niczego nie wysyła – szkic czytasz i kopiujesz sam.
@@ -29,7 +33,7 @@ export default async function EmailTriagePage() {
             <Link href="/" className="nav-link">
               ← Czat
             </Link>
-            <ThemePicker />
+            <ThemeToggle />
           </div>
         </div>
       </header>

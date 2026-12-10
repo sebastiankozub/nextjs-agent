@@ -16,7 +16,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 function fail(where: string, error: unknown): { ok: false; error: string } {
   console.error(`[baza ${where}]`, error);
-  return { ok: false, error: "Nie udało się połączyć z bazą Supabase. Szczegóły błędu są w terminalu serwera." };
+  return { ok: false, error: "Nie udało się połączyć z bazą danych. Spróbuj ponownie za chwilę." };
 }
 
 /** Tekst wiadomości do zapisu: same części tekstowe, a zamiast każdego zdjęcia/obrazu dopisek „[obraz]”. */

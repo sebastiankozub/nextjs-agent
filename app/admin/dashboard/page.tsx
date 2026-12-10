@@ -4,6 +4,7 @@ import { DASHBOARD_PERIODS, loadDashboard, parsePeriod } from "../../../lib/admi
 import { getAdminContext } from "../../../lib/admin-panel/guard";
 import AdminShell, { NoAccess } from "../admin-shell";
 import DashboardCharts, { ProgressChart } from "./charts";
+import { PageError } from "../../ui/page-states";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel – przegląd" };
@@ -30,9 +31,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       {!result ? (
         <NoAccess />
       ) : !result.ok ? (
-        <p className="msg-error" role="alert">
-          ⚠️ {result.error}
-        </p>
+        <PageError message={result.error} action={null} />
       ) : (
         <>
           <nav className="admin-period" aria-label="Okres">
