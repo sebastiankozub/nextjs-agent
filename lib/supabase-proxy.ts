@@ -9,6 +9,11 @@ import { getSupabasePublicConfig } from "./supabase-config";
 const PUBLIC_PATHS = ["/login", "/auth"];
 
 function isPublicPath(path: string) {
+  // Lekcja 11: strona główna "/" jest publiczna TYLKO jako dokładny adres – pokazuje gościom stronę powitalną,
+  // a zalogowanym czat (decyduje app/page.tsx po sprawdzeniu sesji). Pozostałe strony nadal wymagają logowania.
+  if (path === "/") return true;
+  // Rolka 15 s (lekcja 11, W1 standard) – same stałe napisy, bez danych. Tylko dokładny adres.
+  if (path === "/rolka") return true;
   return PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 }
 

@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import type { UIMessage } from "ai";
 import { isAdmin } from "../lib/admin";
 import { getSessionUser } from "../lib/auth";
@@ -7,6 +7,14 @@ import { loadConversation, parseConversationId } from "../lib/conversations";
 import { onboardingState } from "../lib/onboarding";
 import { getProfile } from "../lib/profile";
 import Chat from "./chat";
+import LandingPage from "./landing/landing-page";
+
+// Lekcja 11: tytuł i opis strony głównej (podgląd w wyszukiwarce i w karcie przeglądarki).
+export const metadata: Metadata = {
+  title: "Personal Developer – asystent rozwoju osobistego",
+  description:
+    "Asystent dla klientów agencji rozwoju osobistego: zna Twoje cele, zapisuje postępy na wykresie i odpowiada z materiałów agencji – zawsze ze źródłem.",
+};
 
 export default async function Home({
   searchParams,
@@ -14,9 +22,10 @@ export default async function Home({
   // rozmowa=<numer> – otwiera rozmowę z /history; nowa=1 – pusta rozmowa (przycisk na /history).
   searchParams: Promise<{ rozmowa?: string; nowa?: string }>;
 }) {
-  // Zweryfikowana sesja Supabase – bez niej na /login (proxy.ts robi to samo wcześniej).
+  // Zweryfikowana sesja Supabase. Bez niej – strona powitalna (lekcja 11): same stałe teksty,
+  // bez modelu i bez bazy. Dane rozmów czytamy dopiero niżej, po sprawdzeniu sesji.
   const user = await getSessionUser();
-  if (!user) redirect("/login");
+  if (!user) return <LandingPage />;
   const params = await searchParams;
   const replyKey = getReplySigningKey();
 

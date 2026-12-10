@@ -12,6 +12,7 @@ import { useAgentStop, useContinuation } from "./chat/use-agent-controls";
 import { useConversation } from "./chat/use-conversation";
 import { useImageAttachment } from "./chat/use-image-attachment";
 import { onboardingGreeting, onboardingState, type OnboardingState } from "../lib/onboarding";
+import { EXAMPLE_QUESTION } from "../lib/product";
 
 type Props = {
   id: string;
@@ -159,6 +160,15 @@ export default function ChatPanel({
         status={status}
         generating={generating}
       />
+      {/* Lekcja 11: w pustej rozmowie czeka jeden gotowy przykład – kliknięcie wysyła go jak zwykłe pytanie. */}
+      {messages.length === 0 && !busy && (
+        <div className="example-prompt">
+          <span className="example-label">Przykład</span>
+          <button type="button" className="secondary example-button" onClick={() => sendMessage({ text: EXAMPLE_QUESTION })}>
+            {EXAMPLE_QUESTION}
+          </button>
+        </div>
+      )}
       <Composer
         input={input}
         setInput={setInput}
