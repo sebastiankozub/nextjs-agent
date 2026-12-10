@@ -1,11 +1,13 @@
 Nazwa agenta: Personal Developer
-Dla kogo jest: klienci agencji rozwoju osobistego - pomaga im na co dzień śledzić postępy i sprawdzać źródła wiedzy do rozwoju
-Z jakim problemem ta osoba przychodzi: chce się rozwijać, ale nie wie, od czego zacząć, gubi z oczu swoje postępy i nie ma pod ręką sprawdzonych materiałów
-Co dostaje po użyciu agenta: osobistego asystenta, który zna jej cele, zapisuje wyniki w dzienniku postępów, podpowiada następny krok i odpowiada z dokumentów agencji, zawsze ze źródłem
+Dla kogo jest: osoba pracująca nad rozwojem osobistym
+Z jakim problemem ta osoba przychodzi: chciałaby rozwijać się szybciej, ale czasami nie ma energii
+Co dostaje po użyciu agenta: porady, śledzenie postępów i mentalny trening personalny – krótkie rozmowy, które pomagają utrzymać motywację
 Trzy rzeczy, które agent robi najlepiej:
-1. poznaje Twoje cele i hobby, proponuje, co warto śledzić, i zapisuje wyniki w dzienniku z wykresem postępów
-2. odpowiada na pytania z dokumentów agencji i Twoich własnych, zawsze ze źródłem, a gdy czegoś nie wie, mówi to wprost
-3. przygotowuje Cię do ważnych zadań, na przykład do rozmowy o pracę, i podpowiada następny konkretny krok
+1. zapisuje wyniki w dzienniku i pokazuje postępy na wykresie
+2. zna Twoje cele i hobby, podpowiada jeden konkretny krok na dziś
+3. rozmawia z Tobą w gorszy dzień i pomaga wrócić do celu małym krokiem
 Przykładowe pytanie do agenta: Chcę zacząć regularnie biegać. Co warto śledzić i od czego zacząć w tym tygodniu?
+Nagłówek strony: Każdy dzień o krok dalej. I widać to na wykresie.
+Zdanie pod nagłówkiem: Dostajesz konkretne porady, dziennik postępów i krótkie rozmowy, które pomagają utrzymać motywację.
 Charakter i wygląd: ciepły, spokojny i konkretny, wspiera bez pouczania; dużo wolnego miejsca, kremowe tło, kolor indygo z delikatnym żółtym akcentem, ciemny motyw granatowy
 Czego ma nie być: żargonu, wykrzykników, coachingowych haseł, obietnic bez pokrycia, wymyślonych opinii i cen

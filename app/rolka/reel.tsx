@@ -11,8 +11,8 @@ import "./rolka.css";
 
 const FEATURES = [
   { title: "Postępy na wykresie", text: "Zapisuje Twoje wyniki w dzienniku." },
-  { title: "Odpowiedzi ze źródłem", text: "Z dokumentów agencji i Twoich własnych." },
-  { title: "Przygotowanie do rozmowy o pracę", text: "Wklejasz ogłoszenie – dostajesz plan." },
+  { title: "Porada na dziś", text: "Jeden konkretny krok dopasowany do Twoich celów." },
+  { title: "Trening na gorszy dzień", text: "Krótka rozmowa, która pomaga wrócić do celu." },
 ];
 
 export default function Reel({ address }: { address: string | null }) {
@@ -46,7 +46,7 @@ export default function Reel({ address }: { address: string | null }) {
           <section className="reel-scene reel-s1">
             <p className="reel-kicker">Dziś</p>
             <p className="reel-big">
-              Chcesz się rozwijać, ale <em>nie wiesz, od czego zacząć.</em>
+              Chcesz rozwijać się szybciej, ale <em>nie zawsze masz energię.</em>
             </p>
           </section>
 
@@ -71,7 +71,7 @@ export default function Reel({ address }: { address: string | null }) {
             </span>
             <p className="reel-name">{PRODUCT_NAME}</p>
             <p className="reel-slogan">
-              Wiesz, od czego zacząć. <em>Widzisz, ile już za&nbsp;Tobą.</em>
+              Każdy dzień o krok dalej. <em>I widać to na&nbsp;wykresie.</em>
             </p>
             {address && <p className="reel-address">{address}</p>}
           </section>

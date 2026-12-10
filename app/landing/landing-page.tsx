@@ -7,8 +7,9 @@ import "./landing.css";
 
 // Strona powitalna (lekcja 11, W1) – widzi ją niezalogowana osoba pod adresem /.
 // Bez modelu i bez bazy: same stałe teksty. Każde zdanie o możliwościach odpowiada temu, co jest w kodzie
-// (dziennik postępów – lib/tools/postepy.ts i /postepy, baza wiedzy ze źródłem – lib/knowledge.ts,
-// misja „Rozmowa o pracę” – lib/mission-interview.ts, limity – lib/security/rate-limit.ts).
+// (dziennik postępów – lib/tools/postepy.ts i /postepy, pamięć celów i hobby – lib/profile.ts i lib/onboarding.ts,
+// baza wiedzy ze źródłem – lib/knowledge.ts, limity – lib/security/rate-limit.ts).
+// „Trening na gorszy dzień” to zwykła rozmowa z asystentem – nie osobna funkcja w kodzie.
 
 const SIGNUP = "/login?tryb=rejestracja";
 const LOGIN = "/login";
@@ -33,8 +34,8 @@ const FAQ = [
     a: "Nie. Asystent działa w przeglądarce, na komputerze i na telefonie. Wystarczy adres e-mail albo konto Google.",
   },
   {
-    q: "Skąd asystent bierze odpowiedzi o agencji?",
-    a: "Tylko z dokumentów, które agencja dodała do bazy wiedzy. Nie dopowiada niczego z internetu – jeśli czegoś tam nie ma, mówi to wprost.",
+    q: "Skąd asystent wie, co mi doradzić?",
+    a: "Z rozmowy z Tobą oraz z tego, co zapisał w Twoim profilu i dzienniku postępów. Na pytania o dokumenty z bazy wiedzy odpowiada tylko z nich i podaje źródło.",
   },
 ];
 
@@ -78,11 +79,11 @@ export default function LandingPage() {
           <div className="lp-hero-copy">
             <p className="lp-eyebrow">Asystent rozwoju osobistego</p>
             <h1 id="lp-title" className="lp-title">
-              Wiesz, od czego zacząć.
-              <span className="lp-title-accent"> Widzisz, ile już za&nbsp;Tobą.</span>
+              Każdy dzień o krok dalej.
+              <span className="lp-title-accent"> I widać to na&nbsp;wykresie.</span>
             </h1>
             <p className="lp-lead">
-              {PRODUCT_NAME} zna Twoje cele, zapisuje postępy i odpowiada z materiałów agencji – zawsze ze źródłem.
+              Dostajesz konkretne porady, dziennik postępów i krótkie rozmowy, które pomagają utrzymać motywację.
             </p>
             <div className="lp-cta-row">
               <Link href={SIGNUP} className="lp-btn lp-btn-primary">
@@ -107,8 +108,8 @@ export default function LandingPage() {
           <div className="lp-contrast-card lp-before" data-reveal="left">
             <p className="lp-kicker">Dziś</p>
             <p className="lp-contrast-text">
-              Chcesz się rozwijać, ale nie wiesz, od czego zacząć. Wyniki giną w notatkach, a materiały z agencji leżą
-              w różnych plikach.
+              Chcesz rozwijać się szybciej, ale bywają dni bez energii. Wyniki giną w notatkach, więc trudno zobaczyć, że
+              idziesz do przodu.
             </p>
           </div>
           <div className="lp-contrast-arrow" aria-hidden="true">
@@ -119,8 +120,8 @@ export default function LandingPage() {
           <div className="lp-contrast-card lp-after" data-reveal="right">
             <p className="lp-kicker">Z asystentem</p>
             <p className="lp-contrast-text">
-              Asystent pamięta Twoje cele, podpowiada jeden konkretny krok i zapisuje każdy wynik. Pytasz o materiały
-              agencji – dostajesz odpowiedź i nazwę dokumentu.
+              Asystent pamięta Twoje cele, podpowiada jeden konkretny krok i zapisuje każdy wynik. W gorszy dzień
+              pomaga zrobić mniejszy krok, zamiast odpuścić.
             </p>
           </div>
         </section>
@@ -154,26 +155,23 @@ export default function LandingPage() {
 
             <article className="lp-feature lp-feature-source" data-reveal="right">
               <span className="lp-num">02</span>
-              <h3>Odpowiedzi ze źródłem</h3>
-              <p>
-                Odpowiada z dokumentów agencji i Twoich własnych. Gdy czegoś w nich nie ma, mówi to wprost.
-              </p>
+              <h3>Porada na dziś</h3>
+              <p>Zna Twoje cele i hobby, więc zamiast ogólnych rad podpowiada jeden konkretny krok.</p>
               <p className="lp-source-chip" aria-hidden="true">
-                📎 Źródło: dokument agencji
+                Dziś: 20 minut spokojnego biegu
               </p>
             </article>
 
             <article className="lp-feature lp-feature-prep" data-reveal="left">
               <span className="lp-num">03</span>
-              <h3>Przygotowanie do ważnych chwil</h3>
+              <h3>Trening na gorszy dzień</h3>
               <p>
-                Wklejasz ogłoszenie o pracę, a asystent pokazuje, jak się przygotować i co przypomnieć sobie przed
-                rozmową.
+                Gdy brakuje energii, krótka rozmowa pomaga ustalić, co dasz radę zrobić dziś, i wrócić do celu.
               </p>
               <ul className="lp-prep-list">
-                <li>Dopasowanie do ogłoszenia</li>
-                <li>Plan przygotowania</li>
-                <li>Co sobie przypomnieć</li>
+                <li>Mniejszy krok</li>
+                <li>Plan na miarę sił</li>
+                <li>Powrót do planu</li>
               </ul>
             </article>
           </div>
@@ -207,7 +205,7 @@ export default function LandingPage() {
                 3
               </span>
               <h3>Zadaj własne pytanie</h3>
-              <p>O swój cel, hobby albo materiały z agencji.</p>
+              <p>O swój cel, hobby albo o to, jak ruszyć w gorszy dzień.</p>
             </li>
           </ol>
         </section>
@@ -217,16 +215,16 @@ export default function LandingPage() {
           <div className="lp-who-head" data-reveal="left">
             <p className="lp-eyebrow">Dla kogo</p>
             <h2 id="lp-who" className="lp-h2">
-              Dla klientów agencji, którzy chcą widzieć efekty
+              Dla osób, które pracują nad sobą
             </h2>
           </div>
           <ul className="lp-who-list">
-            <li data-reveal="right">Wracasz do biegania po przerwie i chcesz widzieć, że idzie do przodu.</li>
+            <li data-reveal="right">Ćwiczysz od kilku tygodni i chcesz zobaczyć, czy naprawdę idzie do przodu.</li>
             <li data-reveal="right" style={{ transitionDelay: "100ms" }}>
-              Po warsztatach w agencji chcesz szybko znaleźć, co było w materiałach.
+              Masz gorszy tydzień i potrzebujesz małego kroku zamiast pełnego planu.
             </li>
             <li data-reveal="right" style={{ transitionDelay: "200ms" }}>
-              Za tydzień masz rozmowę o pracę i chcesz spokojnie się do niej przygotować.
+              Uczysz się czegoś nowego i chcesz wiedzieć, co ćwiczyć dalej.
             </li>
           </ul>
         </section>
@@ -268,7 +266,7 @@ export default function LandingPage() {
           </span>
           {PRODUCT_NAME}
         </span>
-        <span>Asystent rozwoju osobistego dla klientów agencji</span>
+        <span>Asystent rozwoju osobistego</span>
         <Link href={LOGIN}>Zaloguj się</Link>
       </footer>
     </div>

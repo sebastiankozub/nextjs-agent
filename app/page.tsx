@@ -13,7 +13,7 @@ import LandingPage from "./landing/landing-page";
 export const metadata: Metadata = {
   title: "Personal Developer – asystent rozwoju osobistego",
   description:
-    "Asystent dla klientów agencji rozwoju osobistego: zna Twoje cele, zapisuje postępy na wykresie i odpowiada z materiałów agencji – zawsze ze źródłem.",
+    "Każdy dzień o krok dalej. Konkretne porady, dziennik postępów z wykresem i krótkie rozmowy, które pomagają utrzymać motywację.",
 };
 
 export default async function Home({
