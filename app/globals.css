@@ -384,9 +384,9 @@
   --logo-step-3: #ffcea0;
 }
 
-/* --- Fińska zima: śnieżna biel, granat, czarno-szaro-biały wzór jak na swetrze; Manrope --- */
+/* --- Fińska zima (ciemny): nocny granat, śnieżna biel, czarno-szaro-biały wzór jak na swetrze; Manrope --- */
 :root[data-theme="finnish"] {
-  color-scheme: light;
+  color-scheme: dark;
   --font-body: var(--font-manrope), "Segoe UI", sans-serif;
   --font-heading: var(--font-manrope), "Segoe UI", sans-serif;
   --heading-weight: 800;
@@ -395,43 +395,44 @@
   --radius: 6px;
   --radius-sm: 4px;
 
-  --bg: #f3f5f8;
-  --bg-rgb: 243, 245, 248;
-  /* Granatowa poświata u góry, szary „szron” na dole i drobna kratka w romby (wzór skandynawskiego swetra). */
+  --bg: #0b1428;
+  --bg-rgb: 11, 20, 40;
+  /* Zimna biała poświata (zorza/śnieg) u góry, czerń na dole i kratka w romby: biała i czarna nitka (wzór swetra). */
   --page-bg:
-    radial-gradient(1000px 420px at 50% -12%, rgba(23, 39, 77, 0.16), transparent 70%),
-    radial-gradient(900px 600px at 100% 110%, rgba(30, 30, 30, 0.08), transparent 60%),
-    repeating-linear-gradient(45deg, rgba(23, 39, 77, 0.06) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(-45deg, rgba(20, 20, 20, 0.06) 0 1px, transparent 1px 22px),
-    linear-gradient(180deg, #f7f8fa 0%, #eceff4 100%);
-  --surface: #ffffff;
-  --surface-2: #e9ecf1;
-  --field: #f0f2f6;
-  --border: #c9cfd9;
-  --text: #0d1526;
-  --muted: #4b5363;
-  --accent: #17274d;
-  --accent-btn: #17274d;
-  --accent-hover: #0d1833;
-  --on-accent: #ffffff;
-  --on-accent-muted: #d4dbea;
-  --accent-soft: #e3e8f2;
-  --accent-soft-border: #b9c3d8;
-  --accent-text: #17274d;
-  --disabled-bg: #e3e6eb;
-  --disabled-text: #4b5363;
-  --danger: #a3172b;
-  --danger-bg: #fbecee;
-  --danger-border: #efc1c8;
-  --focus: rgba(23, 39, 77, 0.4);
-  --brand-glow: rgba(23, 39, 77, 0.22);
-  --shadow: 0 0 0 1px rgba(13, 21, 38, 0.06), 0 6px 18px rgba(13, 21, 38, 0.08);
-  --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 1px 2px rgba(13, 21, 38, 0.14);
-  --inset: inset 0 2px 4px rgba(13, 21, 38, 0.08), inset 0 1px 1px rgba(13, 21, 38, 0.06);
-  --logo-tile: #17274d;
+    radial-gradient(1000px 460px at 50% -14%, rgba(226, 234, 248, 0.16), transparent 70%),
+    radial-gradient(900px 600px at 100% 110%, rgba(0, 0, 0, 0.45), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #0e1832 0%, #070d1c 100%);
+  --surface: #111c36;
+  --surface-2: #18254a;
+  --field: #070e1f;
+  --border: #2b3a60;
+  --text: #f2f5fa;
+  --muted: #aab4c8;
+  --accent: #e8edf6;
+  --accent-btn: #f2f5fa;
+  --accent-hover: #d3dae7;
+  --on-accent: #0b1428;
+  --on-accent-muted: #3b4a6b;
+  --accent-soft: #1c2a4d;
+  --accent-soft-border: #34446e;
+  --accent-text: #e8edf6;
+  --disabled-bg: #1a2440;
+  --disabled-text: #9aa5bb;
+  --danger: #ffa3ac;
+  --danger-bg: #3a1620;
+  --danger-border: #6a2a36;
+  --focus: rgba(232, 237, 246, 0.45);
+  --brand-glow: rgba(226, 234, 248, 0.18);
+  --shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.4);
+  --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.5);
+  --inset: inset 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  /* Logo odwrócone: biały kafelek, schodki szary → granat → czerń */
+  --logo-tile: #f2f5fa;
   --logo-step-1: #9aa3b2;
-  --logo-step-2: #dfe3ea;
-  --logo-step-3: #ffffff;
+  --logo-step-2: #3b4a6b;
+  --logo-step-3: #0b1428;
 }
 
 /* --- Chorwackie lato: jasno, słońce, czerwień szachownicy i adriatycki błękit; Nunito + Fraunces --- */
@@ -1711,8 +1712,8 @@ button.theme-toggle:hover:not(:disabled) { background: var(--accent-soft); color
 .theme-toggle .theme-toggle-moon { fill: currentColor; stroke: none; }
 /* Jasny: księżyc („włącz ciemny”). Ciemny: słońce. Ikona zależy od tego samego, co kolory – bez mignięcia. */
 .theme-toggle-sun { display: none; }
-:root:is([data-theme="dark"], [data-theme="tech"], [data-theme="library"]) .theme-toggle-sun { display: block; }
-:root:is([data-theme="dark"], [data-theme="tech"], [data-theme="library"]) .theme-toggle-moon { display: none; }
+:root:is([data-theme="dark"], [data-theme="tech"], [data-theme="library"], [data-theme="finnish"]) .theme-toggle-sun { display: block; }
+:root:is([data-theme="dark"], [data-theme="tech"], [data-theme="library"], [data-theme="finnish"]) .theme-toggle-moon { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .theme-toggle-sun { display: block; }
   :root:not([data-theme]) .theme-toggle-moon { display: none; }

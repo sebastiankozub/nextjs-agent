@@ -49,8 +49,8 @@ Zrzuty:
 Zrzuty: przed – `zrzuty/02-w3-czat-jasny-wybor-stylu.jpg`, po – `zrzuty/07-poprawka-2-po-proste-nazwy.jpg`
 (zrzut „po” jest z konta administratora, dlatego nazwa modelu nadal jest widoczna; zwykłe konto jej nie widzi).
 
-Przy okazji dwa nowe style wyglądu w menu stylów: **Fińska zima** (granat i biel, szaro-czarny wzór w romby
-jak na swetrze) i **Chorwackie lato** (jasne tło, czerwień szachownicy, adriatycki błękit). Kontrast tekstu
+Przy okazji dwa nowe style wyglądu w menu stylów: **Fińska zima** (ciemny: nocny granat, śnieżnobiałe przyciski i dymki,
+czarno-biały wzór w romby jak na swetrze) i **Chorwackie lato** (jasne tło, czerwień szachownicy, adriatycki błękit). Kontrast tekstu
 w obu co najmniej 4.7:1 (norma WCAG AA: 4.5:1). Zrzuty: `zrzuty/08-styl-finska-zima.jpg`, `zrzuty/09-styl-chorwackie-lato.jpg`.
 
 ## Plan prezentacji (5 minut, 3 punkty)
