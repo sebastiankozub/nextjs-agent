@@ -15,7 +15,7 @@ import {
   SOURCE_LABELS,
   TRAVEL_SOURCES,
   type TravelSource,
-} from "../../../../lib/travel";
+} from "../../../../lib/travel/travel";
 import { recordStepUsage } from "../../../../lib/security/usage";
 
 // Tryb „Porównaj”: agent poleca JEDNO z dwóch miast i uzasadnia to danymi z kart.

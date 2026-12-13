@@ -1,5 +1,5 @@
 // Asystent podróży (/dashboard) – logika bez zależności (testowana w tests/analysis.test.mjs).
-// Dane pobiera lib/travel-sources.ts tymi samymi funkcjami, z których korzystają narzędzia agenta.
+// Dane pobiera lib/travel/travel-sources.ts tymi samymi funkcjami, z których korzystają narzędzia agenta.
 
 export const TRAVEL_SOURCES = ["pogoda", "waluty", "swieta", "wikipedia", "czas"] as const;
 export type TravelSource = (typeof TRAVEL_SOURCES)[number];

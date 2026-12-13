@@ -14,7 +14,7 @@ import {
   SOURCE_LABELS,
   TRAVEL_SOURCES,
   type TravelSource,
-} from "../../../../lib/travel";
+} from "../../../../lib/travel/travel";
 import { recordStepUsage } from "../../../../lib/security/usage";
 
 // Podsumowanie agenta pod kartami: 2–3 zdania (co spakować, na co uważać) TYLKO z danych kart.
