@@ -7,7 +7,7 @@ import { APICallError, generateText, NoObjectGeneratedError, NoOutputGeneratedEr
 import { z } from "zod";
 import { describeIssue, neutralizeDelimiters } from "./analysis";
 import { describeProviderError } from "./analysis-run";
-import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "./knowledge";
+import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "./knowledge/knowledge";
 import {
   TRIAGE_CATEGORIES,
   TRIAGE_MAX_EMAIL_LENGTH,

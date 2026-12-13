@@ -15,7 +15,7 @@ import { z } from "zod";
 import { describeIssue, neutralizeDelimiters } from "../analysis";
 import { describeProviderError as analysisProviderError } from "../analysis-run";
 import { asSingleUrl, fetchPageText } from "../fetch-page";
-import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "../knowledge";
+import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "../knowledge/knowledge";
 import type { MissionResponse, MissionSection } from "./missions-shared";
 import { searchWeb, type WebSource } from "../web-search";
 import { recordStepUsage } from "../security/usage";

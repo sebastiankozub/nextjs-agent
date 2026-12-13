@@ -3,14 +3,14 @@
 // Lekcja 7, W2 standard: baza wiedzy per użytkownik. Zapytania idą klientem zalogowanej osoby (getUserDb):
 // RLS pokazuje tylko jej dokumenty i fragmenty, user_id wpisuje baza (auth.uid()), match_chunks szuka
 // tylko w jej fragmentach. Klucza secret tu już nie używamy.
-import { recordUsage } from "./security/usage";
+import { recordUsage } from "../security/usage";
 import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { embed, embedMany } from "ai";
-import { describeProviderError, getEmbeddingConfig } from "./openrouter-config";
-import { AUTH_NOT_CONFIGURED } from "./supabase-config";
-import { getSupabase } from "./supabase";
-import { getUserDb } from "./supabase-server";
+import { describeProviderError, getEmbeddingConfig } from "../openrouter-config";
+import { AUTH_NOT_CONFIGURED } from "../supabase-config";
+import { getSupabase } from "../supabase";
+import { getUserDb } from "../supabase-server";
 
 // Lekcja 10: dwie bazy wiedzy.
 // - "personal" – osobista (documents/chunks): każde konto swoja, klient zalogowanej osoby + RLS.

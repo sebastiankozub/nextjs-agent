@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { isAdmin } from "../../lib/admin";
 import { getSessionUser } from "../../lib/auth";
 import { logSecurityEvent, SECURITY_KINDS } from "../../lib/security/events";
-import { getFixedChunkConfig, listDocuments } from "../../lib/knowledge";
+import { getFixedChunkConfig, listDocuments } from "../../lib/knowledge/knowledge";
 import ThemeToggle from "../theme-toggle";
 import UploadForm from "../upload/upload-form";
 import { PageError } from "../ui/page-states";

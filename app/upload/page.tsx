@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
-import { getFixedChunkConfig, listDocuments } from "../../lib/knowledge";
+import { getFixedChunkConfig, listDocuments } from "../../lib/knowledge/knowledge";
 import ThemeToggle from "../theme-toggle";
 import UploadForm from "./upload-form";
 
