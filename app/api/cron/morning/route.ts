@@ -1,6 +1,6 @@
-import { AUTOMATION_DENIED, hasValidSecret } from "../../../../lib/automation-auth";
-import { createMorningBriefing } from "../../../../lib/briefing";
-import { czasPolski } from "../../../../lib/briefings-store";
+import { AUTOMATION_DENIED, hasValidSecret } from "../../../../lib/briefing/automation-auth";
+import { createMorningBriefing } from "../../../../lib/briefing/briefing";
+import { czasPolski } from "../../../../lib/briefing/briefings-store";
 
 // Lekcja 9: GET /api/cron/morning – poranny briefing dla automatu (Vercel Cron, npm run briefing:test / briefing:prod).
 // Endpoint dla automatu: zamiast zalogowanej osoby sprawdza sekret CRON_SECRET z nagłówka Authorization

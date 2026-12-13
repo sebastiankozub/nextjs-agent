@@ -48,7 +48,7 @@ export const pogoda = tool({
 });
 
 /**
- * Prognoza na dziś (czas polski) bez narzędzia agenta – dla porannego briefingu (lib/briefing.ts).
+ * Prognoza na dziś (czas polski) bez narzędzia agenta – dla porannego briefingu (lib/briefing/briefing.ts).
  * Ta sama ścieżka co narzędzie: geokodowanie → Open-Meteo → pogodaNaDzien.
  */
 export async function pogodaDzis(miasto: string | { nazwa: string; latitude: number; longitude: number }) {

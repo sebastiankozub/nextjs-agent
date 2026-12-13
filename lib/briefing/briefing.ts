@@ -1,5 +1,5 @@
 // Lekcja 9: poranny briefing – pogoda, kursy walut, kryptowaluty, prasówka i trzy sekcje „AI tech”,
-// podsumowane przez model i zapisane w tabeli briefings. Ustawienia (miasto, waluty, krypto, sekcje AI): lib/briefing-config.ts.
+// podsumowane przez model i zapisane w tabeli briefings. Ustawienia (miasto, waluty, krypto, sekcje AI): lib/briefing/briefing-config.ts.
 // Briefing jest WSPÓLNY (bez user_id): harmonogram nie jest niczyim kontem. Zapis i odczyt tylko na serwerze,
 // połączeniem z kluczem secret (getSupabase) – świadomy wyjątek opisany w AGENTS.md.
 // Agent niczego nie wysyła: briefing to wpis w bazie, który czyta człowiek.
@@ -13,15 +13,15 @@ import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { BRIEFING_KRYPTO_LICZBA, BRIEFING_MIEJSCE, BRIEFING_SEKCJE_AI, BRIEFING_WALUTY } from "./briefing-config";
-import { describeProviderError, getBriefingConfig, publicMessage } from "./openrouter-config";
+import { describeProviderError, getBriefingConfig, publicMessage } from "../openrouter-config";
 import { findTodaysCronBriefing, saveBriefing, type BriefingStatus, type BriefingTrigger } from "./briefings-store";
-import { DB_NOT_CONFIGURED, getSupabase } from "./supabase";
-import { TIMEZONE } from "./tools/http";
-import { topKrypto } from "./tools/krypto";
-import { pogodaDzis } from "./tools/pogoda";
-import { PRASOWKA_TEMAT, pobierzPrasowke, type Wiadomosc } from "./tools/prasowka";
-import { znajdzKursNbp } from "./tools/waluty";
-import { searchWeb } from "./web-search";
+import { DB_NOT_CONFIGURED, getSupabase } from "../supabase";
+import { TIMEZONE } from "../tools/http";
+import { topKrypto } from "../tools/krypto";
+import { pogodaDzis } from "../tools/pogoda";
+import { PRASOWKA_TEMAT, pobierzPrasowke, type Wiadomosc } from "../tools/prasowka";
+import { znajdzKursNbp } from "../tools/waluty";
+import { searchWeb } from "../web-search";
 
 export type { BriefingStatus, BriefingTrigger } from "./briefings-store";
 

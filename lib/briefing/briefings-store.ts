@@ -1,12 +1,12 @@
 // Lekcja 9: zapis i odczyt tabeli briefings (wspólne wpisy z crona, ręcznych wywołań i webhooka – bez user_id).
 // Połączenie z kluczem secret (getSupabase) – świadomy wyjątek z AGENTS.md. Wywołujący sprawdza dostęp PRZED użyciem:
-// endpoint dla automatu – sekret (lib/automation-auth.ts), strona /briefings – sesję (getSessionUser).
+// endpoint dla automatu – sekret (lib/briefing/automation-auth.ts), strona /briefings – sesję (getSessionUser).
 import "server-only";
-import { publicMessage } from "./openrouter-config";
-import { getSupabase } from "./supabase";
-import { dzienPolski } from "./czas-polski";
+import { publicMessage } from "../openrouter-config";
+import { getSupabase } from "../supabase";
+import { dzienPolski } from "../czas-polski";
 
-export { czasPolski, dzienPolski } from "./czas-polski";
+export { czasPolski, dzienPolski } from "../czas-polski";
 
 export type BriefingTrigger = "ręcznie" | "cron" | "webhook";
 export type BriefingStatus = "ok" | "częściowy" | "błąd";

@@ -16,7 +16,7 @@ export type Kurs = { waluta: string; kod: string; mid: number; tabela: string; d
 // kilkudziesięciu minut to wciąż ten sam prawdziwy kurs. Zapamiętujemy też, KIEDY pobrano go z NBP.
 const nbpCache = new Map<string, { kurs: Kurs; pobranoISO: string; wygasa: number }>();
 
-/** Kurs NBP bez narzędzia agenta (używa go też poranny briefing – lib/briefing.ts). */
+/** Kurs NBP bez narzędzia agenta (używa go też poranny briefing – lib/briefing/briefing.ts). */
 export async function znajdzKursNbp(
   waluta: string,
 ): Promise<{ ok: true; kurs: Kurs; zPamieciISO?: string } | { ok: false; blad: string }> {
