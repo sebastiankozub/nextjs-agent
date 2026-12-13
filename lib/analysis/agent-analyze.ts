@@ -1,12 +1,12 @@
-import { BLOCKED_REPLY, containsLeak, payloadText } from "./security/output-filter";
+import { BLOCKED_REPLY, containsLeak, payloadText } from "../security/output-filter";
 import { buildAnalysisPrompt, buildChatReply, parseAnalyzeRequest } from "./analysis";
 import { runAnalysis } from "./analysis-run";
 import { analyzeDocumentImage } from "./analyze-image-run";
-import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "./images";
-import { ANALYSIS_INSTRUCTIONS } from "./instructions";
-import { getOpenRouterConfig } from "./openrouter-config";
-import type { SessionUser } from "./auth";
-import { logSecurityEvent, SECURITY_KINDS } from "./security/events";
+import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "../images";
+import { ANALYSIS_INSTRUCTIONS } from "../instructions";
+import { getOpenRouterConfig } from "../openrouter-config";
+import type { SessionUser } from "../auth";
+import { logSecurityEvent, SECURITY_KINDS } from "../security/events";
 
 // Tryb "analyze" endpointu /api/agent: wynik ustrukturyzowany (JSON), bez streamingu i bez narzędzi.
 // - { message }: analiza wiadomości (category, priority, draft, needs_review) + reply (wspólne buildChatReply),

@@ -2,7 +2,7 @@
 
 import type { ChatStatus, UIMessage } from "ai";
 import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
-import { markInterrupted } from "../../lib/analysis";
+import { markInterrupted } from "../../lib/analysis/analysis";
 
 /**
  * Agent nie zdążył wszystkiego (limit kroków): serwer podsyła propozycję następnej wiadomości.

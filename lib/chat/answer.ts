@@ -8,7 +8,7 @@ import {
   type KnowledgeSource,
   type ToolCallRecord,
   validateAnalysis,
-} from "../analysis";
+} from "../analysis/analysis";
 
 export const ANSWER_TOOL = "odpowiedz";
 

@@ -1,6 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { neutralizeDelimiters } from "../analysis";
+import { neutralizeDelimiters } from "../analysis/analysis";
 import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge as searchKnowledgeInDb } from "../knowledge/knowledge";
 
 // Wyszukiwanie po znaczeniu w tabeli chunks (Supabase pgvector, funkcja match_chunks).

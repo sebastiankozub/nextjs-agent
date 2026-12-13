@@ -1,5 +1,5 @@
 import type { StepResult, ToolSet } from "ai";
-import { buildLimitContinuationPrompt, buildLimitHeader, buildPartialReply } from "../analysis";
+import { buildLimitContinuationPrompt, buildLimitHeader, buildPartialReply } from "../analysis/analysis";
 import type { LimitReason } from "../instructions";
 import { isPureAnswerStep, type AcceptedAnswer } from "./answer";
 import type { AgentTask } from "./task";

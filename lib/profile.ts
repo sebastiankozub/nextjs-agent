@@ -4,7 +4,7 @@
 // preferences: { nazwa: wartość }. Pusta wartość ("") = preferencja dodana przez użytkownika,
 // ale jeszcze bez wartości – agent ma o nią dopytać (W3, dla szybkich).
 import "server-only";
-import { neutralizeDelimiters } from "./analysis";
+import { neutralizeDelimiters } from "./analysis/analysis";
 import { HOBBY_KEY, HOBBY_NONE, onboardingState, PARAM_SEPARATOR, parseParam, trackParam } from "./onboarding";
 import { AUTH_NOT_CONFIGURED } from "./supabase/supabase-config";
 import { getUserDb } from "./supabase/supabase-server";

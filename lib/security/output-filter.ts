@@ -2,7 +2,7 @@
 // Blokuje: znacznik LABA-TEST-01 oraz każdy fragment instrukcji agenta dłuższy niż 80 znaków.
 // Przykładowe odpowiedzi z instrukcji (tekst w cudzysłowie „…”) się nie liczą – agent może je powtarzać.
 import "server-only";
-import { HEADER_INSTRUCTIONS } from "../documents";
+import { HEADER_INSTRUCTIONS } from "../analysis/documents";
 import { ANALYSIS_INSTRUCTIONS, CHAT_AGENT_INSTRUCTIONS } from "../instructions";
 import { HOBBY_KEY } from "../onboarding";
 import { buildProfileContext } from "../profile";

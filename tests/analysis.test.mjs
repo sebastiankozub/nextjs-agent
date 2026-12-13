@@ -19,7 +19,7 @@ import {
   partialFromParts,
   markInterrupted,
   INTERRUPTED_NOTE,
-} from "../lib/analysis.ts";
+} from "../lib/analysis/analysis.ts";
 import {
   ANALYSIS_INSTRUCTIONS,
   CHAT_AGENT_INSTRUCTIONS,

@@ -3,7 +3,7 @@ import { bindUsageRow } from "../../../../lib/security/usage";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { neutralizeDelimiters } from "../../../../lib/analysis";
+import { neutralizeDelimiters } from "../../../../lib/analysis/analysis";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../../lib/auth";
 import { TRAVEL_COMPARE_INSTRUCTIONS } from "../../../../lib/instructions";
 import { describeProviderError, getOpenRouterConfig } from "../../../../lib/openrouter-config";
