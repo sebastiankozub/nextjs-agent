@@ -7,10 +7,10 @@ Skrót najważniejszych zasad jest w [`AGENTS.md`](../../AGENTS.md). Tu są szcz
 
 - Z bazą łączy się **wyłącznie serwer**.
 - Dane użytkownika (rozmowy, wiadomości, profil, osobista baza wiedzy, notatki, dziennik postępów, wyniki misji) –
-  klientem zalogowanej osoby `getUserDb()` z `lib/supabase-server.ts` (klucz publishable + sesja, pilnuje RLS).
-- `getSupabase()` z `lib/supabase.ts` (klucz secret, **omija RLS**) – tylko w świadomych wyjątkach niżej i w skryptach.
-- Klienci Supabase Auth (`@supabase/ssr`): `lib/supabase-server.ts` (serwer), `lib/supabase-browser.ts` (tylko `/login`),
-  odświeżanie sesji: `proxy.ts` → `lib/supabase-proxy.ts`. `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` może trafić do przeglądarki.
+  klientem zalogowanej osoby `getUserDb()` z `lib/supabase/supabase-server.ts` (klucz publishable + sesja, pilnuje RLS).
+- `getSupabase()` z `lib/supabase/supabase.ts` (klucz secret, **omija RLS**) – tylko w świadomych wyjątkach niżej i w skryptach.
+- Klienci Supabase Auth (`@supabase/ssr`): `lib/supabase/supabase-server.ts` (serwer), `lib/supabase/supabase-browser.ts` (tylko `/login`),
+  odświeżanie sesji: `proxy.ts` → `lib/supabase/supabase-proxy.ts`. `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` może trafić do przeglądarki.
 - RLS włączony na **wszystkich** tabelach. Polityki „tylko własne wiersze” (`user_id = auth.uid()`) dla roli `authenticated`;
   `user_id` wpisuje baza – nigdy nie przyjmujemy go z przeglądarki ani od modelu. Brak polityk dla `anon`.
 
@@ -27,13 +27,13 @@ Skrót najważniejszych zasad jest w [`AGENTS.md`](../../AGENTS.md). Tu są szcz
 1. **`briefings`** (lekcja 9) – wspólne, bez `user_id` (harmonogram i webhook nie są niczyim kontem). RLS bez polityk.
    Strona `/briefings` tylko dla administratora (pozostali: „Brak dostępu” + wpis w `security_events`).
 2. **Endpointy automatu `/api/cron/*`, `/api/webhook`** sprawdzają sekret zamiast osoby: nagłówek
-   `Authorization: Bearer <CRON_SECRET | WEBHOOK_SECRET>` przez `hasValidSecret()` z `lib/automation-auth.ts`.
+   `Authorization: Bearer <CRON_SECRET | WEBHOOK_SECRET>` przez `hasValidSecret()` z `lib/briefing/automation-auth.ts`.
    Zły/brak sekretu → **401** przed danymi i modelem. Sekretu nigdy w adresie URL ani w logach.
    `proxy.ts` nie przekierowuje `/api/*` na /login. Agent niczego nie wysyła na zewnątrz – wyniki to wpisy w `briefings`.
 3. **`api_usage`, `security_events`** (lekcja 10) – RLS bez polityk. Zapis/odczyt tylko w `lib/security/`
    (`rate-limit.ts`, `usage.ts`, `events.ts`, `admin-report.ts`) i dopiero po sprawdzeniu sesji (panel – po `isAdmin()`).
 4. **Baza wiedzy firmy `admin_documents` / `admin_chunks`** (lekcja 10). Lista, import, usuwanie – kluczem secret tylko
-   w `/api/knowledge/admin*` (`lib/knowledge-http.ts`) po `isAdmin()`. Wyszukiwanie (`searchKnowledge`) – klientem
+   w `/api/knowledge/admin*` (`lib/knowledge/knowledge-http.ts`) po `isAdmin()`. Wyszukiwanie (`searchKnowledge`) – klientem
    zalogowanej osoby (polityka „zalogowani czytają”, `match_admin_chunks`). Osobista baza (`documents`/`chunks`) bez zmian.
 5. **Panel administratora** (lekcja 11): `/admin/dashboard`, `/admin/users`, `/admin/security` (rama `app/admin/admin-shell.tsx`).
    Każda strona: `getAdminContext()` z `lib/admin-panel/guard.ts` (sesja → `isAdmin()`), potem dane z `lib/admin-panel/data.ts`:

@@ -24,7 +24,7 @@ Projekt rozwijany lekcja po lekcji. `CLAUDE.md` tylko importuje ten plik.
 - **Każdy endpoint najpierw `getSessionUser()`** (`lib/auth.ts`) → bez sesji **401** (`NO_SESSION_MESSAGE`), zanim dotknie bazy
   albo modelu. Strony bez sesji → `redirect("/login")`. Wyjątki: `/api/cron/*`, `/api/webhook` – sekret przez `hasValidSecret()`.
 - **Endpoint z modelem:** sesja → `checkRateLimit` → `bindUsageRow` → walidacja → model; tokeny przez `recordStepUsage` / `recordUsage`.
-- **Dane użytkownika tylko przez `getUserDb()`** (`lib/supabase-server.ts`, RLS). `getSupabase()` (klucz secret) – wyłącznie
+- **Dane użytkownika tylko przez `getUserDb()`** (`lib/supabase/supabase-server.ts`, RLS). `getSupabase()` (klucz secret) – wyłącznie
   w wyjątkach opisanych w `bezpieczenstwo.md`. Tożsamość tylko z sesji – nigdy z formularza, adresu ani od modelu.
 - RLS na wszystkich tabelach zostaje włączony; `user_id` wpisuje baza. **Każda zmiana w bazie = dopisek w `supabase/schema.sql`**
   (idempotentnie: `if not exists`, `drop policy if exists`). Starych skryptów lekcji nie edytujemy.

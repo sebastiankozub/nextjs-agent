@@ -24,7 +24,7 @@ Dokumenty z zakazanymi zwrotami (np. próby zmiany zasad asystenta) są odrzucan
 ## 🌅 Poranne podsumowania (`/briefings`)
 
 - Codziennie o 05:00 UTC (ok. 6:00/7:00 w Polsce) cron tworzy podsumowanie: pogoda, kursy walut i krypto, prasówka.
-  Ustawienia (miasto, waluty, sekcje): `lib/briefing-config.ts`.
+  Ustawienia (miasto, waluty, sekcje): `lib/briefing/briefing-config.ts`.
 - Tu trafiają też reakcje na zdarzenia z webhooka (`nowa_opinia`, `nowe_zlecenie`). Asystent niczego nie wysyła na zewnątrz.
 - Działa tylko na Vercelu (lokalnie: `npm.cmd run briefing:test`). Wymaga `CRON_SECRET`.
 
