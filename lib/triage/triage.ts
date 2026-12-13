@@ -5,9 +5,9 @@ import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { APICallError, generateText, NoObjectGeneratedError, NoOutputGeneratedError, Output } from "ai";
 import { z } from "zod";
-import { describeIssue, neutralizeDelimiters } from "./analysis/analysis";
-import { describeProviderError } from "./analysis/analysis-run";
-import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "./knowledge/knowledge";
+import { describeIssue, neutralizeDelimiters } from "../analysis/analysis";
+import { describeProviderError } from "../analysis/analysis-run";
+import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "../knowledge/knowledge";
 import {
   TRIAGE_CATEGORIES,
   TRIAGE_MAX_EMAIL_LENGTH,
@@ -15,7 +15,7 @@ import {
   type TriageItem,
   type TriageResult,
 } from "./triage-shared";
-import { recordStepUsage } from "./security/usage";
+import { recordStepUsage } from "../security/usage";
 
 export const TRIAGE_SIGNATURE = "Sebastian";
 /** Szkic dla maili, na które nie odpowiadamy (newsletter, reklama) – bez podpisu. */

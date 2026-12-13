@@ -10,7 +10,7 @@ import {
   splitEmails,
   type TriageItem,
   type TriagePriority,
-} from "../../lib/triage-shared";
+} from "../../lib/triage/triage-shared";
 
 // Lekcja 8, W1: formularz triage. Wynik: karty w kolejności maili. Brak przycisku „Wyślij” – tylko „Kopiuj szkic”.
 

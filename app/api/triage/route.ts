@@ -2,8 +2,8 @@ import { checkRateLimit, limitJson } from "../../../lib/security/rate-limit";
 import { bindUsageRow } from "../../../lib/security/usage";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { getOpenRouterConfig } from "../../../lib/openrouter-config";
-import { triageEmails } from "../../../lib/triage";
-import { TRIAGE_MAX_EMAILS, TRIAGE_MAX_TOTAL_LENGTH, splitEmails } from "../../../lib/triage-shared";
+import { triageEmails } from "../../../lib/triage/triage";
+import { TRIAGE_MAX_EMAILS, TRIAGE_MAX_TOTAL_LENGTH, splitEmails } from "../../../lib/triage/triage-shared";
 
 // Lekcja 8, W1: POST /api/triage { text } → { ok, items: [...] } – po jednym wyniku na mail, w kolejności maili.
 // Agent niczego nie wysyła: odpowiedź to szkice do przeczytania przez człowieka.
