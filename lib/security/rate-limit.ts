@@ -5,7 +5,7 @@
 // Gdy licznika nie da się odczytać – odmawiamy (nie przepuszczamy bez limitu).
 import "server-only";
 import type { SessionUser } from "../auth";
-import { getSupabase } from "../supabase";
+import { getSupabase } from "../supabase/supabase";
 import { dailyTokenLimit, decideDaily, decideLimit, LIMIT_WINDOW_MS, sumTokensSince, warsawDayStart } from "./limit-decision";
 import { logSecurityEvent, SECURITY_KINDS } from "./events";
 

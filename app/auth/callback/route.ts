@@ -3,7 +3,7 @@ import { requestOrigin } from "../../../lib/request-origin";
 import { safeReturnPath } from "../../../lib/safe-return-path";
 import { firstName, googleFullName } from "../../../lib/auth";
 import { fillProfileNameIfEmpty } from "../../../lib/profile";
-import { createSupabaseServerClient } from "../../../lib/supabase-server";
+import { createSupabaseServerClient } from "../../../lib/supabase/supabase-server";
 
 // Powrót z Google (lekcja 7, W3): Supabase odsyła tu z jednorazowym kodem (?code=…).
 // Serwer wymienia kod na sesję (ciasteczka) i przenosi do czatu albo na zapamiętaną stronę.

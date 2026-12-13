@@ -2,7 +2,7 @@
 // klucz secret nigdy nie trafia do przeglądarki.
 // Używamy go tylko świadomie (AGENTS.md): skrypty oraz tabela briefings (lekcja 9 – wspólne wpisy z crona
 // i webhooka, bez właściciela). Rozmów, wiadomości, profili ani bazy wiedzy NIE czytamy tym połączeniem –
-// do danych użytkownika służy getUserDb() z lib/supabase-server.ts (sesja + RLS).
+// do danych użytkownika służy getUserDb() z lib/supabase/supabase-server.ts (sesja + RLS).
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 

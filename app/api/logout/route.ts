@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "../../../lib/supabase-server";
+import { createSupabaseServerClient } from "../../../lib/supabase/supabase-server";
 
 // Wylogowanie (lekcja 7): Supabase kończy sesję na tym urządzeniu i czyści swoje ciasteczka.
 // Odpowiedź: przekierowanie na /login (działa też zwykłym formularzem, bez JavaScriptu).

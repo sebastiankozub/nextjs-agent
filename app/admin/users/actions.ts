@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { isAdmin, isAdminEmail, NO_ADMIN_MESSAGE } from "../../../lib/admin";
 import { getSessionUser, NO_SESSION_MESSAGE } from "../../../lib/auth";
 import { logSecurityEvent, SECURITY_KINDS } from "../../../lib/security/events";
-import { getSupabase } from "../../../lib/supabase";
+import { getSupabase } from "../../../lib/supabase/supabase";
 
 export type BanResult = { ok: boolean; message: string };
 

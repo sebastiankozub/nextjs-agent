@@ -8,9 +8,9 @@ import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { embed, embedMany } from "ai";
 import { describeProviderError, getEmbeddingConfig } from "../openrouter-config";
-import { AUTH_NOT_CONFIGURED } from "../supabase-config";
-import { getSupabase } from "../supabase";
-import { getUserDb } from "../supabase-server";
+import { AUTH_NOT_CONFIGURED } from "../supabase/supabase-config";
+import { getSupabase } from "../supabase/supabase";
+import { getUserDb } from "../supabase/supabase-server";
 
 // Lekcja 10: dwie bazy wiedzy.
 // - "personal" – osobista (documents/chunks): każde konto swoja, klient zalogowanej osoby + RLS.

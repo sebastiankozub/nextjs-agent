@@ -3,7 +3,7 @@
 // endpoint dla automatu – sekret (lib/briefing/automation-auth.ts), strona /briefings – sesję (getSessionUser).
 import "server-only";
 import { publicMessage } from "../openrouter-config";
-import { getSupabase } from "../supabase";
+import { getSupabase } from "../supabase/supabase";
 import { dzienPolski } from "../czas-polski";
 
 export { czasPolski, dzienPolski } from "../czas-polski";

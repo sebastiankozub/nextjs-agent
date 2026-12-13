@@ -3,7 +3,7 @@
 // Endpointy /api/* nie są tu przekierowywane – każdy sam sprawdza sesję i zwraca 401.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { safeReturnPath } from "./safe-return-path";
+import { safeReturnPath } from "../safe-return-path";
 import { getSupabasePublicConfig } from "./supabase-config";
 
 const PUBLIC_PATHS = ["/login", "/auth"];

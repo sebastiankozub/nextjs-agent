@@ -15,7 +15,7 @@ import { generateText } from "ai";
 import { BRIEFING_KRYPTO_LICZBA, BRIEFING_MIEJSCE, BRIEFING_SEKCJE_AI, BRIEFING_WALUTY } from "./briefing-config";
 import { describeProviderError, getBriefingConfig, publicMessage } from "../openrouter-config";
 import { findTodaysCronBriefing, saveBriefing, type BriefingStatus, type BriefingTrigger } from "./briefings-store";
-import { DB_NOT_CONFIGURED, getSupabase } from "../supabase";
+import { DB_NOT_CONFIGURED, getSupabase } from "../supabase/supabase";
 import { TIMEZONE } from "../tools/http";
 import { topKrypto } from "../tools/krypto";
 import { pogodaDzis } from "../tools/pogoda";

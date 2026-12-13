@@ -2,8 +2,8 @@
 // Połączenie zalogowanej osoby (getUserDb, jak profil): RLS „tylko własne notatki” pilnuje rozdziału kont.
 // user_id NIE jest tu podawany – wpisuje go baza (default auth.uid()) z tokenu sesji, nie model.
 import "server-only";
-import { AUTH_NOT_CONFIGURED } from "./supabase-config";
-import { getUserDb } from "./supabase-server";
+import { AUTH_NOT_CONFIGURED } from "./supabase/supabase-config";
+import { getUserDb } from "./supabase/supabase-server";
 
 export const NOTE_MAX = 500;
 const LIST_LIMIT = 50;

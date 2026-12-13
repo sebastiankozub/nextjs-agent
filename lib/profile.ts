@@ -6,8 +6,8 @@
 import "server-only";
 import { neutralizeDelimiters } from "./analysis";
 import { HOBBY_KEY, HOBBY_NONE, onboardingState, PARAM_SEPARATOR, parseParam, trackParam } from "./onboarding";
-import { AUTH_NOT_CONFIGURED } from "./supabase-config";
-import { getUserDb } from "./supabase-server";
+import { AUTH_NOT_CONFIGURED } from "./supabase/supabase-config";
+import { getUserDb } from "./supabase/supabase-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Profile = {

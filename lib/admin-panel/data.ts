@@ -7,7 +7,7 @@
 // Wołać WYŁĄCZNIE po sprawdzeniu isAdmin(user) na serwerze (getAdminContext w lib/admin-panel/guard.ts).
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getSupabase } from "../supabase";
+import { getSupabase } from "../supabase/supabase";
 import { SECURITY_KINDS } from "../security/events";
 import { warsawDayStart } from "../security/limit-decision";
 import { estimateCost } from "./prices";

@@ -1,6 +1,6 @@
 // Adres projektu i klucz publishable Supabase – do logowania użytkowników (lekcja 7).
 // Klucz publishable jest publiczny z założenia (trafia do przeglądarki). Sam niczego nie otwiera:
-// danych pilnują reguły RLS w bazie. Klucz secret zostaje wyłącznie w lib/supabase.ts.
+// danych pilnują reguły RLS w bazie. Klucz secret zostaje wyłącznie w lib/supabase/supabase.ts.
 // Uwaga: Next.js wstawia zmienne NEXT_PUBLIC_* do kodu przeglądarki tylko przy bezpośrednim
 // odwołaniu process.env.NEXT_PUBLIC_..., dlatego nie czytamy ich dynamicznie.
 export function getSupabasePublicConfig(): { url: string; key: string } | null {

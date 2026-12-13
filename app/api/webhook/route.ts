@@ -1,7 +1,7 @@
 import { AUTOMATION_DENIED, hasValidSecret } from "../../../lib/briefing/automation-auth";
 import { claimEvent, czasPolski, finishEvent, releaseClaim } from "../../../lib/briefing/briefings-store";
 import { getBriefingConfig, publicMessage } from "../../../lib/openrouter-config";
-import { DB_NOT_CONFIGURED, getSupabase } from "../../../lib/supabase";
+import { DB_NOT_CONFIGURED, getSupabase } from "../../../lib/supabase/supabase";
 import { WEBHOOK_MAX_BODY, opisBledowKsztaltu, reactToEvent, sprawdzTypZdarzenia, trescReakcji, webhookEventSchema } from "../../../lib/briefing/webhook";
 
 // Lekcja 9, W3: POST /api/webhook – inny system zgłasza zdarzenie, agent zapisuje notatkę w tabeli briefings.

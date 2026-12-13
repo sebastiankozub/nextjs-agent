@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
 import { safeReturnPath } from "../../lib/safe-return-path";
-import { getSupabasePublicConfig } from "../../lib/supabase-config";
+import { getSupabasePublicConfig } from "../../lib/supabase/supabase-config";
 import ThemeToggle from "../theme-toggle";
 import { PRODUCT_NAME } from "../../lib/product";
 import LoginForm from "./login-form";

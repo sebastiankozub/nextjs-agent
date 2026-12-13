@@ -7,7 +7,7 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { SessionUser } from "../auth";
-import { getSupabase } from "../supabase";
+import { getSupabase } from "../supabase/supabase";
 
 type UsageRow = { id: number; chain: Promise<void>; user: SessionUser | null };
 const store = new AsyncLocalStorage<UsageRow>();
