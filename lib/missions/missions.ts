@@ -82,7 +82,7 @@ export const MISSIONS: MissionDefinition[] = [
       ),
   },
   {
-    // Lekcja 8, W3 – moja misja (kontrakt w lib/mission-interview.ts).
+    // Lekcja 8, W3 – moja misja (kontrakt w lib/missions/mission-interview.ts).
     id: "rozmowa",
     name: "Rozmowa o pracę",
     description:

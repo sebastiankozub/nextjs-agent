@@ -8,11 +8,11 @@ import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { APICallError, generateText, NoObjectGeneratedError, Output } from "ai";
 import { z } from "zod";
-import { describeIssue, neutralizeDelimiters } from "./analysis";
-import { describeProviderError as analysisProviderError } from "./analysis-run";
+import { describeIssue, neutralizeDelimiters } from "../analysis";
+import { describeProviderError as analysisProviderError } from "../analysis-run";
 import type { MissionResponse, MissionSection } from "./missions-shared";
-import { searchWeb, type WebSource } from "./web-search";
-import { recordStepUsage } from "./security/usage";
+import { searchWeb, type WebSource } from "../web-search";
+import { recordStepUsage } from "../security/usage";
 
 export const NO_DATA = "brak danych";
 export const MIN_CRITERIA = 2;

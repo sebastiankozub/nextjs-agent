@@ -1,6 +1,6 @@
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../../lib/auth";
-import { listMissionRuns } from "../../../../lib/mission-runs";
-import { findMission } from "../../../../lib/missions";
+import { listMissionRuns } from "../../../../lib/missions/mission-runs";
+import { findMission } from "../../../../lib/missions/missions";
 
 // Lekcja 8, W3 🟣: GET /api/missions/runs?mission=rozmowa → 5 ostatnich wykonań zalogowanej osoby.
 export async function GET(req: Request) {

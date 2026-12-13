@@ -7,12 +7,12 @@ import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { APICallError, generateText, isStepCount, NoObjectGeneratedError, Output, tool } from "ai";
 import { z } from "zod";
-import { describeIssue, neutralizeDelimiters } from "./analysis";
-import { describeProviderError as analysisProviderError } from "./analysis-run";
-import { AGENT_LIMITS } from "./instructions";
+import { describeIssue, neutralizeDelimiters } from "../analysis";
+import { describeProviderError as analysisProviderError } from "../analysis-run";
+import { AGENT_LIMITS } from "../instructions";
 import type { MissionResponse, MissionSection } from "./missions-shared";
-import { searchWeb, type WebSource, type WebSourceWithFragment } from "./web-search";
-import { recordStepUsage } from "./security/usage";
+import { searchWeb, type WebSource, type WebSourceWithFragment } from "../web-search";
+import { recordStepUsage } from "../security/usage";
 
 /** Najwyżej tyle wyszukiwań na jedną misję (każde to osobne wywołanie modelu z wyszukiwarką). */
 const MAX_SEARCHES = 3;

@@ -7,7 +7,7 @@ import {
   type MissionResult,
   type MissionRunInfo,
   type PublicMission,
-} from "../../lib/missions-shared";
+} from "../../lib/missions/missions-shared";
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", dateStyle: "medium", timeStyle: "short" });
 
