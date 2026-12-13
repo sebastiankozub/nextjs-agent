@@ -15,7 +15,7 @@ Dziennik zapisuje **każdy** wynik z datą, więc agent może odpowiedzieć na p
 | 4. Podłączenie do czatu | asystent | lista narzędzi, etykieta „📈 postępy”, reguła w instrukcji | build przechodzi |
 | 5. Build | asystent | `npm run build`, `npm run test:progress` | bez błędów |
 | 6. Test | Ty | trzy wiadomości w czacie + drugie konto | drugie konto nie widzi wpisów |
-| 7. Zapis w repo | asystent, po zgodzie | `baza.sql`, `AGENTS.md`, commit | commit w historii |
+| 7. Zapis w repo | asystent, po zgodzie | `supabase/schema.sql`, `AGENTS.md`, commit | commit w historii |
 
 ### Tabela `progress_entries` – jeden wiersz = jeden wynik
 
