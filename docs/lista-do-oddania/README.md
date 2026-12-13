@@ -35,3 +35,22 @@ Kryteria: landing i CTA (2 pkt); dashboard z użytkownikami, rozmowami, tokenami
 ## Pozostałe
 
 - ⬜ Zadanie 12 (projekt końcowy) – jeszcze nie sprawdzone. Na platformie przy certyfikatach widnieje „Zablokowane do 16 Dec 2026”.
+
+## Stan wszystkich zadań na platformie (sprawdzone 14.12.2026)
+
+| Zadanie | Platforma | Termin (z dokumentów) | Co brakuje lokalnie (⬜ w `docs/lekcja-NN-*`) |
+|---|---|---|---|
+| 1 – pierwszy chatbot | ✅ Zaliczono | – | – |
+| 2 – instrukcje | ✅ Przesłano | – | – |
+| 3 – narzędzia | ✅ Przesłano | 24.11.2026 (minął) | – |
+| 4 – ReAct, asystent podróży | ⬜ W trakcie | nieznany (`____`) | zrzut z krokami, dwa zdania, testy W1 (tabela ⬜) |
+| 5 – pamięć w Supabase | ⬜ W trakcie | nieznany (`____`) | zmienne na Vercelu, testy W2/W3 (⬜) |
+| 6 – baza wiedzy RAG | ⬜ Nie rozpoczęto | nieznany (`____`) | zmienne na Vercelu, testy W2/W3 (⬜) |
+| 7 – logowanie | ⬜ W trakcie | **8.12.2026 (minął)** | zrzuty testerów, opinia testerów (⬜) |
+| 8 – misje | ⬜ W trakcie | **10.12.2026 (minął)** | własna misja W3, zrzut na czacie (⬜) |
+| 9 – cron i webhook | ⬜ W trakcie | nieznany (`____`) | zrzuty crona, wpis „cron” po 7:00, zrzut na czacie (⬜) |
+| 10 – bezpieczeństwo | ⬜ W trakcie | 17.12.2026 | patrz wyżej: 3 próby osób, zrzut, przesłanie |
+| 11 – produkt | ⬜ W trakcie | 22.12.2026 | patrz wyżej |
+| 12 – projekt końcowy | ⬜ Nie rozpoczęto | – | prezentacja końcowa |
+
+Uwaga: platforma pokazuje status „W trakcie” lub „Nie rozpoczęto” przy przycisku „test” każdego zadania. Nie wiem, czy to oznacza brak przesłanej pracy dla wszystkich, czy tylko dla quizu. Sprawdź to przed jutrem na stronie konkretnego zadania.
