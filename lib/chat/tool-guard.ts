@@ -1,4 +1,4 @@
-import { hasError } from "../analysis";
+import { hasError } from "../analysis/analysis";
 import type { AgentTask } from "./task";
 
 type Execute = (input: unknown, options: unknown) => unknown;

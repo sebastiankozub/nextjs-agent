@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requestOrigin } from "../../../lib/request-origin";
 import { safeReturnPath } from "../../../lib/safe-return-path";
-import { createSupabaseServerClient } from "../../../lib/supabase-server";
+import { createSupabaseServerClient } from "../../../lib/supabase/supabase-server";
 
 // Start logowania przez Google (lekcja 7, W3) – po stronie serwera, przepływ PKCE z dokumentacji Supabase.
 // Serwer prosi Supabase o adres strony Google; przy okazji zapisuje w ciasteczku „code verifier”,

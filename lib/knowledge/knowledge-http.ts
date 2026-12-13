@@ -1,13 +1,13 @@
 // Wspólna obsługa endpointów bazy wiedzy (osobistej /api/knowledge i firmy /api/knowledge/admin).
 // Kolejność: sesja (i rola admina dla bazy firmy) → limit wywołań (tylko import – embeddingi są płatne) → walidacja → model.
 import "server-only";
-import { isAdmin, NO_ADMIN_MESSAGE } from "./admin";
-import { NO_SESSION_MESSAGE, getSessionUser, type SessionUser } from "./auth";
+import { isAdmin, NO_ADMIN_MESSAGE } from "../admin";
+import { NO_SESSION_MESSAGE, getSessionUser, type SessionUser } from "../auth";
 import { deleteDocument, findDocumentsByTitle, importDocument, listDocuments, validateDocument, type KnowledgeScope } from "./knowledge";
-import { validateDocumentSafety } from "./security/input-guard";
-import { checkRateLimit, limitJson } from "./security/rate-limit";
-import { bindUsageRow } from "./security/usage";
-import { logSecurityEvent, SECURITY_KINDS } from "./security/events";
+import { validateDocumentSafety } from "../security/input-guard";
+import { checkRateLimit, limitJson } from "../security/rate-limit";
+import { bindUsageRow } from "../security/usage";
+import { logSecurityEvent, SECURITY_KINDS } from "../security/events";
 
 type Access = { ok: true; user: SessionUser } | { ok: false; response: Response };
 

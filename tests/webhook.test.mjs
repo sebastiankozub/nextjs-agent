@@ -8,7 +8,7 @@ import {
   opisBledowKsztaltu,
   zlecenieSchema,
   WEBHOOK_MAX_DATA,
-} from "../lib/webhook-schema.ts";
+} from "../lib/briefing/webhook-schema.ts";
 import { parsujRss, najnowsze, adresKanalu } from "../lib/tools/prasowka-rss.ts";
 import { dzienPolski, czasPolski } from "../lib/czas-polski.ts";
 

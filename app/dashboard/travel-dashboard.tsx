@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import ThemeToggle from "../theme-toggle";
-import { SOURCE_LABELS, TRAVEL_SOURCES, type TravelCard, type TravelSource } from "../../lib/travel";
+import { SOURCE_LABELS, TRAVEL_SOURCES, type TravelCard, type TravelSource } from "../../lib/travel/travel";
 
 // Stan karty: „Ładuję…”, „OK” albo „Brak danych”. Nigdy danych zastępczych.
 type CardState = { status: "idle" } | { status: "loading" } | { status: "done"; card: TravelCard };

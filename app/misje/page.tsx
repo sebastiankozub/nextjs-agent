@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
-import { publicMissions } from "../../lib/missions";
+import { publicMissions } from "../../lib/missions/missions";
 import ThemeToggle from "../theme-toggle";
 import MissionsPanel from "./missions-panel";
 

@@ -3,11 +3,11 @@
 import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
-import { describeProviderError, publicMessage, type BriefingConfig } from "./openrouter-config";
-import { TIMEZONE } from "./tools/http";
+import { describeProviderError, publicMessage, type BriefingConfig } from "../openrouter-config";
+import { TIMEZONE } from "../tools/http";
 import type { WebhookEvent } from "./webhook-schema";
 
-// Kształt zdarzeń (walidacja, limity, typy z własnymi polami) jest w lib/webhook-schema.ts.
+// Kształt zdarzeń (walidacja, limity, typy z własnymi polami) jest w lib/briefing/webhook-schema.ts.
 export { WEBHOOK_MAX_BODY, opisBledowKsztaltu, sprawdzTypZdarzenia, webhookEventSchema } from "./webhook-schema";
 export type { WebhookEvent } from "./webhook-schema";
 

@@ -9,7 +9,7 @@ type DocumentInfo = { id: number; title: string; createdAt: string; chunkCount: 
 type Stage = "split" | "embed" | "save";
 type StageState = "waiting" | "active" | "done" | "failed";
 
-// Etapy importu – te same, które zgłasza serwer (lib/knowledge.ts).
+// Etapy importu – te same, które zgłasza serwer (lib/knowledge/knowledge.ts).
 const STAGES: { id: Stage; label: string; name: string }[] = [
   { id: "split", label: "Dzielę tekst…", name: "dzielenie tekstu" },
   { id: "embed", label: "Tworzę embeddingi…", name: "tworzenie embeddingów" },

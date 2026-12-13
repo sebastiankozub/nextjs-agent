@@ -1,9 +1,9 @@
 import { checkRateLimit, limitJson } from "../../../lib/security/rate-limit";
 import { bindUsageRow } from "../../../lib/security/usage";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
-import { findMission, parseMissionInput } from "../../../lib/missions";
+import { findMission, parseMissionInput } from "../../../lib/missions/missions";
 import { getOpenRouterConfig } from "../../../lib/openrouter-config";
-import { saveMissionRun } from "../../../lib/mission-runs";
+import { saveMissionRun } from "../../../lib/missions/mission-runs";
 
 // Lekcja 8, W2: POST /api/missions { missionId, input } → { ok, result } | { ok: false, message }.
 // Niczego nie wysyła. Wyniki misji z saveRuns (W3 🟣) zapisuje w mission_runs klientem zalogowanej osoby (RLS).

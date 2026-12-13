@@ -9,7 +9,7 @@ import {
 import type { z } from "zod";
 import { describeIssue } from "./analysis";
 import { describeProviderError } from "./analysis-run";
-import { publicMessage } from "./openrouter-config";
+import { publicMessage } from "../openrouter-config";
 import {
   bodyStepSchema,
   DOCUMENT_TYPES,
@@ -17,7 +17,7 @@ import {
   headerSchema,
   type DocumentTypeKey,
 } from "./documents";
-import { recordStepUsage } from "./security/usage";
+import { recordStepUsage } from "../security/usage";
 
 // Analiza zdjęcia dokumentu w dwóch krokach (bez streamingu):
 // 1. header – rozpoznanie typu, czytelność, needs_review,

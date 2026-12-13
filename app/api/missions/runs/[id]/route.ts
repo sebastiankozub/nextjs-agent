@@ -1,5 +1,5 @@
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../../../lib/auth";
-import { getMissionRun } from "../../../../../lib/mission-runs";
+import { getMissionRun } from "../../../../../lib/missions/mission-runs";
 
 // Lekcja 8, W3 🟣: GET /api/missions/runs/{id} → zapisany wynik (cudzy = „nie znaleziono” dzięki RLS).
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {

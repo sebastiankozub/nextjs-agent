@@ -2,7 +2,7 @@
 // Uruchom w folderze projektu:  node --env-file=.env.local scripts/proba-podobienstwa.mjs
 // Własny próg do porównania:    node --env-file=.env.local scripts/proba-podobienstwa.mjs 0.55
 // Skrypt NIE wypisuje kluczy – tylko pytania, podobieństwa i początki fragmentów.
-// Próg używany przez aplikację: KNOWLEDGE_MIN_SIMILARITY w lib/knowledge.ts.
+// Próg używany przez aplikację: KNOWLEDGE_MIN_SIMILARITY w lib/knowledge/knowledge.ts.
 import { createClient } from "@supabase/supabase-js";
 import { embedMany } from "ai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";

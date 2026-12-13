@@ -1,5 +1,5 @@
 import type { ModelMessage, UIMessage } from "ai";
-import { toChatModelMessages } from "../analysis";
+import { toChatModelMessages } from "../analysis/analysis";
 import { isValidReplySignature, type ReplySigningKey } from "../reply-signature";
 import { messageTextForDb, parseConversationId } from "../conversations";
 import { validateImages } from "../images";

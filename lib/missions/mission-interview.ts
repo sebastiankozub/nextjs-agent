@@ -12,13 +12,13 @@ import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { APICallError, generateText, NoObjectGeneratedError, Output } from "ai";
 import { z } from "zod";
-import { describeIssue, neutralizeDelimiters } from "./analysis";
-import { describeProviderError as analysisProviderError } from "./analysis-run";
-import { asSingleUrl, fetchPageText } from "./fetch-page";
-import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "./knowledge";
+import { describeIssue, neutralizeDelimiters } from "../analysis/analysis";
+import { describeProviderError as analysisProviderError } from "../analysis/analysis-run";
+import { asSingleUrl, fetchPageText } from "../fetch-page";
+import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge, type KnowledgeMatch } from "../knowledge/knowledge";
 import type { MissionResponse, MissionSection } from "./missions-shared";
-import { searchWeb, type WebSource } from "./web-search";
-import { recordStepUsage } from "./security/usage";
+import { searchWeb, type WebSource } from "../web-search";
+import { recordStepUsage } from "../security/usage";
 
 const MIN_POSTING_CHARS = 300;
 /** Minimalna długość wklejonego ogłoszenia (nie linku) – krótszy tekst to zwykle „zrób to” albo sam tytuł. */

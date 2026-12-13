@@ -1,4 +1,4 @@
-import { handleAnalyze } from "../../../lib/agent-analyze";
+import { handleAnalyze } from "../../../lib/analysis/agent-analyze";
 import { handleChat } from "../../../lib/agent-chat";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
 import { getReplySigningKey } from "../../../lib/reply-signature";

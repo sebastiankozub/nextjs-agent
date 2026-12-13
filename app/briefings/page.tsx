@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { isAdmin } from "../../lib/admin";
 import { getSessionUser } from "../../lib/auth";
 import { logSecurityEvent, SECURITY_KINDS } from "../../lib/security/events";
-import { czasPolski, listBriefings } from "../../lib/briefings-store";
-import { DB_NOT_CONFIGURED, getSupabase } from "../../lib/supabase";
+import { czasPolski, listBriefings } from "../../lib/briefing/briefings-store";
+import { DB_NOT_CONFIGURED, getSupabase } from "../../lib/supabase/supabase";
 import ThemeToggle from "../theme-toggle";
 import { EmptyState, PageError } from "../ui/page-states";
 

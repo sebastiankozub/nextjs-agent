@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { AUTH_NOT_CONFIGURED } from "../../lib/supabase-config";
-import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
+import { AUTH_NOT_CONFIGURED } from "../../lib/supabase/supabase-config";
+import { getSupabaseBrowserClient } from "../../lib/supabase/supabase-browser";
 import { safeReturnPath } from "../../lib/safe-return-path";
 
 type Tab = "login" | "signup";

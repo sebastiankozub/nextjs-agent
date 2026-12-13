@@ -3,8 +3,8 @@
 // user_id NIE jest tu podawany: wpisuje go baza (default auth.uid()). Sesję sprawdza endpoint.
 import "server-only";
 import type { MissionResult } from "./missions-shared";
-import { AUTH_NOT_CONFIGURED } from "./supabase-config";
-import { getUserDb } from "./supabase-server";
+import { AUTH_NOT_CONFIGURED } from "../supabase/supabase-config";
+import { getUserDb } from "../supabase/supabase-server";
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 export type MissionRunInfo = { id: number; createdAt: string; label: string };

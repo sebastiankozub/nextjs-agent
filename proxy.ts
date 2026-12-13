@@ -1,7 +1,7 @@
 // Next.js 16: plik pośredniczący nazywa się proxy.ts (dawniej middleware.ts).
-// Odświeża sesję Supabase i odsyła niezalogowanych na /login – szczegóły w lib/supabase-proxy.ts.
+// Odświeża sesję Supabase i odsyła niezalogowanych na /login – szczegóły w lib/supabase/supabase-proxy.ts.
 import type { NextRequest } from "next/server";
-import { updateSession } from "./lib/supabase-proxy";
+import { updateSession } from "./lib/supabase/supabase-proxy";
 
 export async function proxy(request: NextRequest) {
   return updateSession(request);

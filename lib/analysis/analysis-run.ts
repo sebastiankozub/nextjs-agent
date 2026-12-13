@@ -7,8 +7,8 @@ import {
   Output,
 } from "ai";
 import { analysisSchema, interpretModelOutput, type AnalysisOutcome } from "./analysis";
-import { describeProviderError as providerMessage, publicMessage } from "./openrouter-config";
-import { recordStepUsage } from "./security/usage";
+import { describeProviderError as providerMessage, publicMessage } from "../openrouter-config";
+import { recordStepUsage } from "../security/usage";
 
 // Wspólne wywołanie modelu dla analizy wiadomości. Używają go:
 // - /api/analyze (panel „Analiza wiadomości”).

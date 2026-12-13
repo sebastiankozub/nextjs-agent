@@ -1,6 +1,6 @@
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../lib/auth";
-import { fetchTravelCard } from "../../../lib/travel-sources";
-import { isValidDate, TRAVEL_SOURCES, type TravelSource } from "../../../lib/travel";
+import { fetchTravelCard } from "../../../lib/travel/travel-sources";
+import { isValidDate, TRAVEL_SOURCES, type TravelSource } from "../../../lib/travel/travel";
 
 // Asystent podróży: jedna karta = jedno zapytanie (GET ?zrodlo=pogoda&miasto=Lizbona&data=2026-12-01).
 // Karty pobierane osobno – gdy jedno źródło nie odpowiada, pozostałe działają normalnie.

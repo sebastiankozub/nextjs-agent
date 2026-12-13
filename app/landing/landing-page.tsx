@@ -9,7 +9,7 @@ import BrandSteps from "../ui/brand-steps";
 // Strona powitalna (lekcja 11, W1) – widzi ją niezalogowana osoba pod adresem /.
 // Bez modelu i bez bazy: same stałe teksty. Każde zdanie o możliwościach odpowiada temu, co jest w kodzie
 // (dziennik postępów – lib/tools/postepy.ts i /postepy, pamięć celów i hobby – lib/profile.ts i lib/onboarding.ts,
-// baza wiedzy ze źródłem – lib/knowledge.ts, limity – lib/security/rate-limit.ts).
+// baza wiedzy ze źródłem – lib/knowledge/knowledge.ts, limity – lib/security/rate-limit.ts).
 // „Trening na gorszy dzień” to zwykła rozmowa z asystentem – nie osobna funkcja w kodzie.
 
 const SIGNUP = "/login?tryb=rejestracja";

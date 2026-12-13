@@ -3,7 +3,7 @@
 // Przekroczenia limitów: najwyżej raz na 10 minut dla jednej osoby i jednego rodzaju limitu.
 import "server-only";
 import type { SessionUser } from "../auth";
-import { getSupabase } from "../supabase";
+import { getSupabase } from "../supabase/supabase";
 
 export const SECURITY_KINDS = {
   input: "odrzucone wejście",

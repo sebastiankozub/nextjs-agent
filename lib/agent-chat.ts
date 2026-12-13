@@ -7,7 +7,7 @@ import {
   toUIMessageStream,
   type UIMessageStreamWriter,
 } from "ai";
-import { INTERRUPTED_NOTE } from "./analysis";
+import { INTERRUPTED_NOTE } from "./analysis/analysis";
 import { signReply } from "./reply-signature";
 import { conversationExists, ensureConversation, IMAGE_MARK, notFoundMessage, saveExchange } from "./conversations";
 import { buildLastStepRule, CHAT_AGENT_INSTRUCTIONS } from "./instructions";

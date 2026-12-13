@@ -2,7 +2,7 @@
 // Tożsamość ustala WYŁĄCZNIE serwer ze zweryfikowanej sesji: getClaims() sprawdza podpis tokenu z ciasteczka.
 // Nigdy nie bierzemy identyfikatora użytkownika z formularza, adresu strony ani od modelu.
 import "server-only";
-import { createSupabaseServerClient } from "./supabase-server";
+import { createSupabaseServerClient } from "./supabase/supabase-server";
 
 export type SessionUser = {
   id: string;

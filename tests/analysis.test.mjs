@@ -19,7 +19,7 @@ import {
   partialFromParts,
   markInterrupted,
   INTERRUPTED_NOTE,
-} from "../lib/analysis.ts";
+} from "../lib/analysis/analysis.ts";
 import {
   ANALYSIS_INSTRUCTIONS,
   CHAT_AGENT_INSTRUCTIONS,
@@ -463,7 +463,7 @@ import {
   isValidDate,
   ensureMissingMentioned,
   noDataSummary,
-} from "../lib/travel.ts";
+} from "../lib/travel/travel.ts";
 
 test("podróże: waluta kraju – strefa euro, Polska, brak kraju = brak danych (bez zgadywania)", () => {
   assert.equal(CURRENCY_BY_COUNTRY.PT, "EUR");
@@ -522,7 +522,7 @@ test("strażnik narzędzi: czat NIE podmienia execute we wspólnych obiektach na
 
 // --- Asystent podróży: tryb „Porównaj” ---
 
-import { ensureCompareMissingMentioned, noDataCompareSummary, formatRecommendation } from "../lib/travel.ts";
+import { ensureCompareMissingMentioned, noDataCompareSummary, formatRecommendation } from "../lib/travel/travel.ts";
 
 test("porównaj: rekomendacja zaczyna się od „Polecam: <miasto>.”", () => {
   assert.equal(formatRecommendation("Porto", " Cieplej o 3 °C. "), "Polecam: Porto. Cieplej o 3 °C.");

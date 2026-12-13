@@ -4,8 +4,8 @@
 // user_id NIE jest tu nigdzie podawany: wpisuje go baza (domyślnie auth.uid()) z tokenu sesji.
 import "server-only";
 import type { UIMessage } from "ai";
-import { AUTH_NOT_CONFIGURED } from "./supabase-config";
-import { getUserDb } from "./supabase-server";
+import { AUTH_NOT_CONFIGURED } from "./supabase/supabase-config";
+import { getUserDb } from "./supabase/supabase-server";
 
 export const IMAGE_MARK = "[obraz]";
 const TITLE_MAX = 60;

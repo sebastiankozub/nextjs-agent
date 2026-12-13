@@ -1,7 +1,7 @@
 // Lekcja 10, W3: dane panelu /admin/security. Tylko klucz secret (RLS bez polityk na obu tabelach).
 // Wołać WYŁĄCZNIE po sprawdzeniu isAdmin(user) na serwerze.
 import "server-only";
-import { getSupabase } from "../supabase";
+import { getSupabase } from "../supabase/supabase";
 import { SECURITY_KINDS } from "./events";
 import { DAILY_WARN_RATIO, dailyTokenLimit, nextWarsawMidnight, warsawDayStart } from "./limit-decision";
 

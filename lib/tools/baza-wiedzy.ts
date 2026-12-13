@@ -1,7 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { neutralizeDelimiters } from "../analysis";
-import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge as searchKnowledgeInDb } from "../knowledge";
+import { neutralizeDelimiters } from "../analysis/analysis";
+import { KNOWLEDGE_MIN_SIMILARITY, searchKnowledge as searchKnowledgeInDb } from "../knowledge/knowledge";
 
 // Wyszukiwanie po znaczeniu w tabeli chunks (Supabase pgvector, funkcja match_chunks).
 // Narzędzie działa tylko w /api/agent, który najpierw sprawdza sesję.
@@ -24,7 +24,7 @@ export const searchKnowledge = tool({
     if (result.value.length === 0) {
       return { fragmenty: [], uwaga: "Baza wiedzy jest pusta – nie ma w niej żadnych fragmentów." };
     }
-    // Próg w jednym miejscu: KNOWLEDGE_MIN_SIMILARITY w lib/knowledge.ts.
+    // Próg w jednym miejscu: KNOWLEDGE_MIN_SIMILARITY w lib/knowledge/knowledge.ts.
     const pasujace = result.value.filter((m) => m.similarity >= KNOWLEDGE_MIN_SIMILARITY);
     const pominieto = result.value.length - pasujace.length;
     if (pasujace.length === 0) {

@@ -1,4 +1,4 @@
-import type { ToolCallRecord } from "../analysis";
+import type { ToolCallRecord } from "../analysis/analysis";
 import { AGENT_LIMITS, type LimitReason } from "../instructions";
 
 /** Statystyki zadania wysyłane do przeglądarki (pokazywane małym tekstem pod odpowiedzią). */

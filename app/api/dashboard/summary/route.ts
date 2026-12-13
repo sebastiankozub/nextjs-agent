@@ -3,7 +3,7 @@ import { bindUsageRow } from "../../../../lib/security/usage";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { z } from "zod";
-import { neutralizeDelimiters } from "../../../../lib/analysis";
+import { neutralizeDelimiters } from "../../../../lib/analysis/analysis";
 import { NO_SESSION_MESSAGE, getSessionUser } from "../../../../lib/auth";
 import { TRAVEL_SUMMARY_INSTRUCTIONS } from "../../../../lib/instructions";
 import { describeProviderError, getOpenRouterConfig } from "../../../../lib/openrouter-config";
@@ -14,7 +14,7 @@ import {
   SOURCE_LABELS,
   TRAVEL_SOURCES,
   type TravelSource,
-} from "../../../../lib/travel";
+} from "../../../../lib/travel/travel";
 import { recordStepUsage } from "../../../../lib/security/usage";
 
 // Podsumowanie agenta pod kartami: 2–3 zdania (co spakować, na co uważać) TYLKO z danych kart.

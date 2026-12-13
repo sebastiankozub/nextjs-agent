@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { analysisSchema } from "./analysis";
-import { ANALYSIS_INSTRUCTIONS } from "./instructions";
+import { ANALYSIS_INSTRUCTIONS } from "../instructions";
 
 // Analiza zdjęć dokumentów (lekcja 3, W2 „dla szybkich”).
 // Wynik: koperta { header, body }.
