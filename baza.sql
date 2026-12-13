@@ -1,3 +1,4 @@
+-- ARCHIWUM: pełny, aktualny schemat jest w supabase/schema.sql – nowe zmiany dopisuj tam, nie tutaj.
 -- Zmiany w bazie Supabase od lekcji 9 (wcześniejsze skrypty: docs/lekcja-07-*.sql).
 -- Skrypt tworzy tylko to, czego brakuje – można go uruchomić ponownie w SQL Editor.
 
