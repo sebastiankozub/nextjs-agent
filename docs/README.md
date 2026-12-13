@@ -8,6 +8,7 @@
 | [`techniczne/skrypty-i-testy.md`](techniczne/skrypty-i-testy.md) | agenci AI, programista | polecenia npm, testy, skrypty |
 | [`../supabase/schema.sql`](../supabase/schema.sql) | wszyscy | pełny schemat bazy – jedyne źródło prawdy |
 | [`plan-dziennik-postepow.md`](plan-dziennik-postepow.md) | programista | projekt dziennika postępów |
+| [`plany-na-przyszlosc.md`](plany-na-przyszlosc.md) | wszyscy | pomysły na głos (lektor, dyktowanie), koszty, domena |
 
 ## Archiwum lekcji (prace oddane – nie zmieniamy)
 
