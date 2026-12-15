@@ -5,7 +5,16 @@
 // ale jeszcze bez wartości – agent ma o nią dopytać (W3, dla szybkich).
 import "server-only";
 import { neutralizeDelimiters } from "./analysis/analysis";
-import { HOBBY_KEY, HOBBY_NONE, onboardingState, PARAM_SEPARATOR, parseParam, trackParam } from "./onboarding";
+import {
+  HOBBY_KEY,
+  HOBBY_NONE,
+  itemListKey,
+  onboardingState,
+  PARAM_SEPARATOR,
+  parseItemList,
+  parseParam,
+  trackParam,
+} from "./onboarding";
 import { AUTH_NOT_CONFIGURED } from "./supabase/supabase-config";
 import { getUserDb } from "./supabase/supabase-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -145,7 +154,13 @@ export async function updateProfile(input: {
 }
 
 /** Po zapisie w dzienniku dopisuje hobby i parametr do profilu (trackParam) – robi to kod, nie model. */
-export async function trackInProfile(entry: { hobby: string; metric: string; unit: string }): Promise<Result<null>> {
+export async function trackInProfile(entry: {
+  hobby: string;
+  metric: string;
+  unit: string;
+  item?: string;
+  itemsLabel?: string;
+}): Promise<Result<null>> {
   const db = await getUserDb();
   if (!db) return { ok: false, error: AUTH_NOT_CONFIGURED };
   try {
@@ -169,6 +184,7 @@ export function buildProfileContext(profile: Profile | null): string {
   if (profile?.name) lines.push(`imię: ${profile.name}`);
   for (const [key, value] of Object.entries(profile?.preferences ?? {})) {
     if (parseParam(key, profile?.preferences ?? {})) lines.push(`${key}: (śledzone – wyniki w dzienniku postępów)`);
+    else if (value && parseItemList(key, profile?.preferences ?? {})) lines.push(`${key}: ${value} (elementy – każdy ma osobne wpisy)`);
     else lines.push(value ? `${key}: ${value}` : `${key}: (brak wartości – dopytaj użytkownika)`);
   }
   const state = onboardingState(profile);
@@ -220,10 +236,23 @@ Aplikacja w powitaniu nowej rozmowy zapytała, czy zaproponować parametry.
 ${DECLINE_RULE}`;
 }
 
+// Elementy hobby (utwory, trasy, książki…): osobne wpisy i wykresy zamiast jednej sumy.
+const ITEMS_RULES = `Elementy hobby (utwory, trasy, książki, ćwiczenia…): lista jest w profilu jako „<hobby>${PARAM_SEPARATOR}lista (<rodzaj>)”,
+np. „${itemListKey("pianino", "utwory")}” = „sonata księżycowa, etiuda bertiniego”.
+- Gdy użytkownik podaje wynik dla KILKU konkretnych elementów (np. „sonata 30 minut i etiuda 40 minut”): zapisz
+  OSOBNY wpis postepy dla każdego elementu (pole element, ten sam parametr), NIGDY jednej sumy. Sumę policzy serwer.
+- Nazwę elementu bierz dokładnie z listy w profilu, jeśli tam jest; nowy element serwer sam dopisze do listy.
+  Przy pierwszym elemencie hobby podaj też rodzajElementow w liczbie mnogiej (np. „utwory”, „trasy”, „książki”).
+- Gdy użytkownik wymienia, nad czym pracuje (np. „gram te utwory: …”), zapisz listę przez zapiszProfil w fakty:
+  nazwa „<hobby>${PARAM_SEPARATOR}lista (<rodzaj>)”, wartość = PEŁNA lista elementów po przecinku, małymi literami.
+- Wynik bez konkretnego elementu („ćwiczyłem 30 minut”) zapisz bez pola element.`;
+
 const HOBBY_RULES = `Hobby i parametry: hobby użytkownika są w parametrze „${HOBBY_KEY}” – NIE pytaj o nie ponownie.
 Gdy wspomni o NOWYM hobby: zapisz „${HOBBY_KEY}” z PEŁNĄ listą (stare + nowe, po przecinku) i – jeśli użytkownik
 nie odmówił śledzenia parametrów – zaproponuj dla nowego dokładnie 2 parametry (nazwa „<hobby>${PARAM_SEPARATOR}<parametr>”).
-Gdy użytkownik, który wcześniej odmówił, sam poprosi o śledzenie – dodaj parametry i zapisz nieSledzParametrow = false.`;
+Gdy użytkownik, który wcześniej odmówił, sam poprosi o śledzenie – dodaj parametry i zapisz nieSledzParametrow = false.
+
+${ITEMS_RULES}`;
 
 /**
  * Zapis całego profilu ze strony /profile (poprawki i usunięcia pozycji).

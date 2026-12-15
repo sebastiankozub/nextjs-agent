@@ -30,8 +30,8 @@ czy człowiek powinien to sprawdzić. Można też dodać **zdjęcie dokumentu** 
 
 | Strona | Co tu zrobisz |
 |---|---|
-| 🧠 **Profil** | zobaczysz i poprawisz, co asystent o Tobie pamięta (imię, cele, hobby, co śledzimy) |
-| 📈 **Postępy** | dziennik wyników z wykresem; wpisy dodaje asystent, gdy w rozmowie podasz wynik |
+| 🧠 **Profil** | zobaczysz i poprawisz, co asystent o Tobie pamięta (imię, cele, hobby, co śledzimy). Elementy hobby są jedną pozycją z listą, np. „pianino – lista (utwory)”: „sonata księżycowa, etiuda bertiniego” – nowe dopisują się same |
+| 📈 **Postępy** | dziennik wyników z wykresem; wpisy dodaje asystent, gdy w rozmowie podasz wynik. Wynik dla konkretnych elementów hobby (np. „sonata 30 minut i etiuda 40 minut”) to osobne wykresy dla każdego utworu, trasy czy książki plus wykres „Razem” dla całego parametru i suma od początku („Łącznie”). Przełącznik **Dni / Tygodnie / Miesiące** nad wykresem łączy wpisy z danego okresu; dla tygodni i miesięcy drugi przełącznik **Suma / Maks. / Średnia** (np. czas – suma, ciężar – maksimum, tempo – średnia). Dni zawsze sumują |
 | 🗂 **Historia** | lista rozmów: otwórz, zacznij nową, usuń |
 | 🎯 **Misje** | dłuższe zadania: **Raport** (szukanie w internecie), **Porównanie trzech firm** (tabela wg Twoich kryteriów), **Rozmowa o pracę** (ogłoszenie + CV z Twoich dokumentów). Wyniki zostają na liście |
 | 📬 **Sortowanie maili** | wklej maile oddzielone linią „---” → kategoria, priorytet i szkic odpowiedzi. Niczego nie wysyła |

@@ -8,6 +8,8 @@
 //   null        – wszystko ustalone albo użytkownik powiedział, że nie chce śledzić parametrów.
 //
 // Parametr do śledzenia = pozycja profilu o nazwie „<hobby> – <parametr>”, np. „bieganie – dystans (km)”.
+// Lista elementów hobby = pozycja „<hobby> – lista (<rodzaj>)”, np. „pianino – lista (utwory)”, wartość to elementy
+// po przecinku („sonata księżycowa, etiuda bertiniego”). Każdy element ma w dzienniku własne wpisy i własny wykres.
 
 /** Nazwa parametru w profilu z listą hobby (kilka hobby po przecinku). */
 export const HOBBY_KEY = "hobby";
@@ -15,6 +17,12 @@ export const HOBBY_KEY = "hobby";
 export const HOBBY_NONE = "nie podano";
 /** Separator w nazwie parametru: „<hobby> – <parametr>”. */
 export const PARAM_SEPARATOR = " – ";
+/** Słowo w nazwie listy elementów: „<hobby> – lista (<rodzaj>)”. */
+export const ITEMS_WORD = "lista";
+/** Rodzaj elementów, gdy agent go nie podał. */
+export const DEFAULT_ITEMS_LABEL = "elementy";
+/** Najdłuższa lista elementów w profilu (tyle mieści wartość pozycji profilu). */
+const MAX_ITEMS_TEXT = 200;
 
 export type OnboardingStage = "hobby" | "parametry" | null;
 export type OnboardingState = {
@@ -37,27 +45,54 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/**
- * Rozkłada nazwę „<hobby> – <parametr> (jednostka)”. null = to zwykła pozycja profilu, nie parametr.
- * Parametrem jest tylko pozycja zaczynająca się od hobby z profilu (żeby np. „e-mail” nim nie był).
- */
-export function parseParam(key: string, preferences: Record<string, string>): { hobby: string; metric: string } | null {
+/** „<hobby> – <reszta>” dla hobby z profilu: reszta bez nawiasu na końcu (metric) i treść nawiasu (label). */
+function splitKey(key: string, preferences: Record<string, string>): { hobby: string; metric: string; label: string } | null {
   const lower = key.toLowerCase().trim();
   for (const hobby of parseHobbies(preferences)) {
     const match = lower.match(new RegExp(`^${escapeRegExp(hobby)}\\s*[–—:-]\\s*(.+)$`));
-    const metric = match?.[1].replace(/\s*\([^)]*\)?\s*$/, "").trim();
-    if (metric) return { hobby, metric };
+    if (!match) continue;
+    const label = match[1].match(/\(([^)]*)\)?\s*$/)?.[1]?.trim() ?? "";
+    const metric = match[1].replace(/\s*\([^)]*\)?\s*$/, "").trim();
+    if (metric) return { hobby, metric, label };
   }
   return null;
 }
 
 /**
- * Po zapisie w dzienniku: profil ma wiedzieć, CO śledzimy. Dopisuje brakujące hobby i parametr,
- * a starą liczbę przy parametrze czyści (liczby są tylko w dzienniku). null = nic do zmiany.
+ * Rozkłada nazwę „<hobby> – <parametr> (jednostka)”. null = to zwykła pozycja profilu, nie parametr.
+ * Parametrem jest tylko pozycja zaczynająca się od hobby z profilu (żeby np. „e-mail” nim nie był).
+ * Lista elementów („<hobby> – lista (…)”) nie jest parametrem – ma zwykłą wartość tekstową.
+ */
+export function parseParam(key: string, preferences: Record<string, string>): { hobby: string; metric: string } | null {
+  const parts = splitKey(key, preferences);
+  if (!parts || parts.metric === ITEMS_WORD) return null;
+  return { hobby: parts.hobby, metric: parts.metric };
+}
+
+/** Rozkłada nazwę listy elementów „<hobby> – lista (<rodzaj>)”. null = to nie lista. */
+export function parseItemList(key: string, preferences: Record<string, string>): { hobby: string; label: string } | null {
+  const parts = splitKey(key, preferences);
+  if (!parts || parts.metric !== ITEMS_WORD) return null;
+  return { hobby: parts.hobby, label: parts.label || DEFAULT_ITEMS_LABEL };
+}
+
+/** Elementy z wartości listy: po przecinku/średniku, małymi literami, bez powtórzeń. */
+export function parseItems(value: string | null | undefined): string[] {
+  return [...new Set((value ?? "").split(/[,;]/).map((i) => i.replace(/\s+/g, " ").trim().toLowerCase()).filter(Boolean))];
+}
+
+/** Nazwa listy elementów hobby w profilu, np. „pianino – lista (utwory)”. */
+export const itemListKey = (hobby: string, label?: string) =>
+  `${hobby}${PARAM_SEPARATOR}${ITEMS_WORD} (${label?.trim().toLowerCase() || DEFAULT_ITEMS_LABEL})`;
+
+/**
+ * Po zapisie w dzienniku: profil ma wiedzieć, CO śledzimy. Dopisuje brakujące hobby, parametr i element
+ * (do listy „<hobby> – lista (…)”), a starą liczbę przy parametrze czyści (liczby są tylko w dzienniku).
+ * null = nic do zmiany.
  */
 export function trackParam(
   preferences: Record<string, string>,
-  entry: { hobby: string; metric: string; unit: string },
+  entry: { hobby: string; metric: string; unit: string; item?: string; itemsLabel?: string },
 ): Record<string, string> | null {
   const next = { ...preferences };
   let changed = false;
@@ -77,6 +112,16 @@ export function trackParam(
     next[key] = "";
     changed = true;
   }
+  if (entry.item) {
+    const listKey = Object.keys(next).find((k) => parseItemList(k, next)?.hobby === entry.hobby);
+    const items = parseItems(listKey ? next[listKey] : "");
+    const text = [...items, entry.item].join(", ");
+    // Za długa lista: wynik i tak jest w dzienniku, tylko profil go nie wymienia.
+    if (!items.includes(entry.item) && text.length <= MAX_ITEMS_TEXT) {
+      next[listKey ?? itemListKey(entry.hobby, entry.itemsLabel)] = text;
+      changed = true;
+    }
+  }
   return changed ? next : null;
 }
 
@@ -84,7 +129,10 @@ export function onboardingState(profile: ProfileLike): OnboardingState {
   const preferences = profile?.preferences ?? {};
   if (!Object.prototype.hasOwnProperty.call(preferences, HOBBY_KEY)) return { stage: "hobby", hobbies: [], missing: [] };
   const hobbies = parseHobbies(preferences);
-  const keys = Object.keys(preferences).map((k) => k.toLowerCase());
+  // Lista elementów („pianino – lista (utwory)”) to nie parametr do śledzenia.
+  const keys = Object.keys(preferences)
+    .filter((k) => !parseItemList(k, preferences))
+    .map((k) => k.toLowerCase());
   // Tolerancyjnie: „bieganie – dystans”, „bieganie - dystans”, „bieganie: dystans” – każdy zapis się liczy.
   const hasParam = (hobby: string) =>
     keys.some((k) => k !== HOBBY_KEY && new RegExp(`^${escapeRegExp(hobby)}\\s*[–—:-]\\s*\\S`).test(k));

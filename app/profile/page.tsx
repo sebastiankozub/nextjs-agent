@@ -5,7 +5,7 @@ import { getSessionUser } from "../../lib/auth";
 import { parseParam } from "../../lib/onboarding";
 import { getProfile } from "../../lib/profile";
 import { listProgress } from "../../lib/progress";
-import { summarize, warsawToday } from "../../lib/progress-stats";
+import { buildCards, warsawToday } from "../../lib/progress-stats";
 import ThemeToggle from "../theme-toggle";
 import ProfileEditor from "./profile-editor";
 import { PageError } from "../ui/page-states";
@@ -27,17 +27,25 @@ export default async function ProfilePage() {
   const tracked: Record<string, string> = {};
   if (result.ok) {
     const journal = await listProgress();
-    const summaries = journal.ok ? summarize(journal.value, warsawToday()) : [];
+    const cards = journal.ok ? buildCards(journal.value, warsawToday()) : [];
     const { preferences } = result.value;
     for (const key of Object.keys(preferences)) {
       const param = parseParam(key, preferences);
       if (!param) continue;
-      const s = summaries.find((x) => x.hobby === param.hobby && x.parametr === param.metric);
-      const num = (n: number) => `${n.toLocaleString("pl-PL")} ${s?.jednostka ?? ""}`.trim();
+      // Ta sama jednostka może mieć kilka kart (np. min i h) – bierzemy tę z najnowszym wynikiem.
+      const card = cards
+        .filter((c) => c.hobby === param.hobby && c.metric === param.metric)
+        .sort((a, b) => b.razem.ostatniWynik.data.localeCompare(a.razem.ostatniWynik.data))[0];
+      const num = (n: number) => `${n.toLocaleString("pl-PL")} ${card?.unit ?? ""}`.trim();
+      // Elementy (utwory, trasy…) z wynikiem w tym tygodniu – w nawiasie po sumie.
+      const parts = card?.series
+        .filter((x) => x.element && x.summary.tenTydzien.liczbaWpisow > 0)
+        .map((x) => `${x.element} ${num(x.summary.tenTydzien.suma)}`);
       tracked[key] = !journal.ok
         ? "nie udało się odczytać dziennika"
-        : s
-          ? `ten tydzień: ${num(s.tenTydzien.suma)} · ostatnio: ${num(s.ostatniWynik.wartosc)}`
+        : card
+          ? `ten tydzień: ${num(card.razem.tenTydzien.suma)}${parts?.length ? ` (${parts.join(", ")})` : ""}` +
+            ` · łącznie: ${num(card.razem.lacznie.suma)} · ostatnio: ${num(card.razem.ostatniWynik.wartosc)}`
           : "brak wyników – napisz w czacie, co udało Ci się zrobić";
     }
   }

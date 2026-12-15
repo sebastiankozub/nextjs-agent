@@ -1642,6 +1642,15 @@ button.stop:hover:not(:disabled) {
 .progress-card th,
 .progress-card td { padding: 4px 24px 4px 0; text-align: left; border-bottom: 1px solid var(--border); }
 .progress-empty { color: var(--muted); }
+/* Element hobby (utwór, trasa…) w karcie parametru: własne statystyki i wykres. */
+.progress-card > h3 { margin: 0 0 6px; font-size: var(--text-md); }
+/* Przełącznik Dni / Tygodnie / Miesiące nad wykresem – mniejsza wersja przełącznika trybów czatu. */
+.progress-chart-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.progress-period { box-shadow: none; }
+.progress-period button { min-height: 30px; padding: 0 12px; font-size: var(--text-sm); }
+.progress-series { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.progress-series h3 { margin: 0 0 6px; font-size: var(--text-md); }
+.progress-series h3::first-letter { text-transform: uppercase; }
 
 /* Lekcja 11: gotowy przykład do kliknięcia w pustej rozmowie. */
 .example-prompt {

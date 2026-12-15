@@ -76,6 +76,8 @@ export default function ProfileEditor({ initial, tracked }: { initial: Profile; 
         <p className="hint">
           Dodaj własną pozycję, np. „miasto”. Wartość możesz zostawić pustą – agent dopyta o nią w czacie.
           Wyniki z hobby dopisujesz w czacie, np. „dziś przebiegłem 5 km” – liczby pojawią się tutaj same.
+          Lista elementów hobby, np. „pianino – lista (utwory)”, to utwory, trasy czy książki po przecinku – każdy
+          ma na stronie Postępy własny wykres.
         </p>
         {rows.length === 0 && <p className="hint">Brak zapisanych preferencji.</p>}
         {rows.map((row) => (

@@ -21,7 +21,7 @@ W kodzie zostały nazwy z wcześniejszych lekcji (np. `STUDIO_NOVA_BASE`, dokume
 | Obrazy | `lib/images.ts` (formaty, 4 MB), `lib/image-gen.ts` (wspólne generowanie), `app/api/image/route.ts` |
 | Rozmowy, tytuły | `lib/conversations.ts`, `lib/conversation-title.ts`, `lib/chat/conversation-title-job.ts`, `/history` |
 | Profil i onboarding | `lib/profile.ts`, `lib/onboarding.ts` (`trackParam`), `/profile`, `/api/profile` |
-| Dziennik postępów | tabela `progress_entries`, `lib/progress.ts`, `lib/progress-stats.ts`, narzędzie `lib/tools/postepy.ts`, `/postepy`. Profil trzyma tylko CO śledzimy, liczby są wyłącznie w dzienniku. Plan: `docs/plan-dziennik-postepow.md` |
+| Dziennik postępów | tabela `progress_entries`, `lib/progress.ts`, `lib/progress-stats.ts`, narzędzie `lib/tools/postepy.ts`, `/postepy`. Profil trzyma tylko CO śledzimy, liczby są wyłącznie w dzienniku. Kolumna `item` = element hobby (utwór, trasa…): osobny wpis i wykres na element (`buildCards`), w profilu lista `<hobby> – lista (<rodzaj>)` (`parseItemList`, dopisuje `trackParam`). Plan: `docs/plan-dziennik-postepow.md` |
 | Notatki | tabela `notes`, `lib/notes.ts`, `lib/tools/notatki.ts` |
 | Osobista baza wiedzy (RAG) | `lib/knowledge/knowledge.ts`, `lib/knowledge/knowledge-http.ts`, `/upload` („Moje dokumenty”), `/api/knowledge` |
 | Baza wiedzy firmy | `admin_documents`/`admin_chunks`, `/baza-firmy` („Dokumenty firmy”), `/api/knowledge/admin*` |

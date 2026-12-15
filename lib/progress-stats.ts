@@ -8,6 +8,8 @@ export type ProgressEntry = {
   metric: string;
   value: number;
   unit: string;
+  /** Element hobby (utwór, trasa, książka…); "" = wynik ogólny dla całego hobby. */
+  item: string;
 };
 
 export type WeekStats = { liczbaWpisow: number; suma: number; srednia: number | null };
@@ -16,8 +18,12 @@ export type ProgressSummary = {
   hobby: string;
   parametr: string;
   jednostka: string;
+  /** Element hobby, którego dotyczy podsumowanie; "" = ogólnie (albo suma wszystkich elementów w `razem`). */
+  element: string;
   tenTydzien: WeekStats;
   poprzedniTydzien: WeekStats;
+  /** Wszystkie wpisy od początku (np. cały czas spędzony na pianinie). */
+  lacznie: WeekStats;
   ostatniWynik: { data: string; wartosc: number };
 };
 
@@ -56,30 +62,109 @@ function stats(entries: ProgressEntry[]): WeekStats {
   };
 }
 
-/** Wpisy pogrupowane po trójce hobby + parametr + jednostka; w grupie od najstarszego (kolejność do wykresu). */
+const sortByDate = (g: ProgressEntry[]) => g.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+
+/** Wpisy pogrupowane po: hobby + parametr + jednostka + element; w grupie od najstarszego (kolejność do wykresu). */
 export function groupEntries(entries: ProgressEntry[]): ProgressEntry[][] {
   const groups = new Map<string, ProgressEntry[]>();
   for (const e of entries) {
-    const key = JSON.stringify([e.hobby, e.metric, e.unit]);
+    const key = JSON.stringify([e.hobby, e.metric, e.unit, e.item]);
     groups.set(key, [...(groups.get(key) ?? []), e]);
   }
-  return [...groups.values()].map((g) => g.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id));
+  return [...groups.values()].map(sortByDate);
 }
 
-/** Podsumowanie dla każdej grupy z groupEntries (ta sama kolejność). */
-export function summarize(entries: ProgressEntry[], today: string): ProgressSummary[] {
+function weeks(today: string) {
   const thisWeek = weekStart(today);
-  const lastWeek = addDays(thisWeek, -7);
+  return { thisWeek, lastWeek: addDays(thisWeek, -7) };
+}
 
-  return groupEntries(entries).map((group) => {
-    const latest = group.reduce((a, b) => (b.date > a.date || (b.date === a.date && b.id > a.id) ? b : a));
+function summarizeGroup(group: ProgressEntry[], today: string, element: string): ProgressSummary {
+  const { thisWeek, lastWeek } = weeks(today);
+  const latest = group.reduce((a, b) => (b.date > a.date || (b.date === a.date && b.id > a.id) ? b : a));
+  return {
+    hobby: latest.hobby,
+    parametr: latest.metric,
+    jednostka: latest.unit,
+    element,
+    tenTydzien: stats(group.filter((e) => e.date >= thisWeek && e.date <= today)),
+    poprzedniTydzien: stats(group.filter((e) => e.date >= lastWeek && e.date < thisWeek)),
+    lacznie: stats(group),
+    ostatniWynik: { data: latest.date, wartosc: latest.value },
+  };
+}
+
+/** Podsumowanie dla każdej grupy z groupEntries (ta sama kolejność) – osobno dla każdego elementu. */
+export function summarize(entries: ProgressEntry[], today: string): ProgressSummary[] {
+  return groupEntries(entries).map((group) => summarizeGroup(group, today, group[0].item));
+}
+
+/** Jeden wykres: element hobby (albo "" = ogólnie) z wpisami od najstarszego. */
+export type ProgressSeries = { element: string; entries: ProgressEntry[]; summary: ProgressSummary };
+
+/** Karta parametru hobby: suma wszystkich elementów + osobna seria dla każdego elementu. */
+export type ProgressCard = {
+  hobby: string;
+  metric: string;
+  unit: string;
+  /** Wszystkie wpisy parametru razem (np. cały czas ćwiczeń na pianinie). */
+  razem: ProgressSummary;
+  series: ProgressSeries[];
+};
+
+/**
+ * Karty do strony /postepy i profilu: parametr (hobby + parametr + jednostka) → serie dla elementów.
+ * Elementy alfabetycznie, wpisy ogólne (bez elementu) na końcu.
+ */
+export function buildCards(entries: ProgressEntry[], today: string): ProgressCard[] {
+  const params = new Map<string, ProgressEntry[]>();
+  for (const e of entries) {
+    const key = JSON.stringify([e.hobby, e.metric, e.unit]);
+    params.set(key, [...(params.get(key) ?? []), e]);
+  }
+  return [...params.values()].map((all) => {
+    const series = groupEntries(all)
+      .map((group) => ({ element: group[0].item, entries: group, summary: summarizeGroup(group, today, group[0].item) }))
+      .sort((a, b) => (!a.element ? 1 : !b.element ? -1 : a.element.localeCompare(b.element, "pl")));
+    const first = all[0];
     return {
-      hobby: latest.hobby,
-      parametr: latest.metric,
-      jednostka: latest.unit,
-      tenTydzien: stats(group.filter((e) => e.date >= thisWeek && e.date <= today)),
-      poprzedniTydzien: stats(group.filter((e) => e.date >= lastWeek && e.date < thisWeek)),
-      ostatniWynik: { data: latest.date, wartosc: latest.value },
+      hobby: first.hobby,
+      metric: first.metric,
+      unit: first.unit,
+      razem: summarizeGroup(sortByDate([...all]), today, ""),
+      series,
     };
   });
+}
+
+/** Okres na wykresie: wpisy z jednego dnia, tygodnia (od poniedziałku) albo miesiąca są sumowane w jeden punkt. */
+export type ChartPeriod = "dzien" | "tydzien" | "miesiac";
+
+/** Jak łączyć wpisy z jednego okresu: suma (czas, dystans), maksimum (ciężar, rekord) albo średnia (tempo, ocena). */
+export type ChartAggregate = "suma" | "max" | "srednia";
+
+/** Punkt wykresu: początek okresu (RRRR-MM-DD), wartość po złączeniu i liczba wpisów. */
+export type PeriodPoint = { date: string; value: number; count: number };
+
+/** Łączy wpisy w okresach (domyślnie sumuje); wynik od najstarszego okresu. */
+export function bucketPoints(
+  points: { date: string; value: number }[],
+  period: ChartPeriod,
+  aggregate: ChartAggregate = "suma",
+): PeriodPoint[] {
+  const start = (date: string) =>
+    period === "tydzien" ? weekStart(date) : period === "miesiac" ? `${date.slice(0, 7)}-01` : date;
+  const buckets = new Map<string, { sum: number; max: number; count: number }>();
+  for (const p of points) {
+    const date = start(p.date);
+    const b = buckets.get(date) ?? { sum: 0, max: -Infinity, count: 0 };
+    buckets.set(date, { sum: b.sum + p.value, max: Math.max(b.max, p.value), count: b.count + 1 });
+  }
+  return [...buckets.entries()]
+    .map(([date, b]) => ({
+      date,
+      value: round(aggregate === "max" ? b.max : aggregate === "srednia" ? b.sum / b.count : b.sum),
+      count: b.count,
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }

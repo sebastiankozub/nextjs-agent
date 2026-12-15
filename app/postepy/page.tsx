@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../lib/auth";
 import { listProgress } from "../../lib/progress";
-import { groupEntries, summarize, warsawToday, type WeekStats } from "../../lib/progress-stats";
+import { buildCards, warsawToday, type ProgressSummary, type WeekStats } from "../../lib/progress-stats";
 import ThemeToggle from "../theme-toggle";
 import ProgressChart from "./progress-chart";
 import { EmptyState, PageError } from "../ui/page-states";
@@ -11,7 +11,7 @@ import { EmptyState, PageError } from "../ui/page-states";
 // Tytuł karty przeglądarki (szablon „… · StepByStep” w app/layout.tsx).
 export const metadata: Metadata = { title: "Moje postępy" };
 
-// Dziennik postępów, etap 2: wykres dla każdego parametru. Wpisy dodaje się i usuwa w czacie.
+// Dziennik postępów, etap 2: karta dla każdego parametru, wykres dla każdego elementu (utworu, trasy…). Wpisy dodaje się i usuwa w czacie.
 // Najpierw sesja: bez niej powrót do logowania, a baza nie jest nawet pytana.
 export const dynamic = "force-dynamic";
 
@@ -22,8 +22,8 @@ export default async function ProgressPage() {
 
   const result = await listProgress();
   const entries = result.ok ? result.value : [];
-  const groups = groupEntries(entries);
-  const summaries = summarize(entries, warsawToday()); // ta sama kolejność co groups
+  // Karta = parametr hobby; w karcie osobny wykres dla każdego elementu (utworu, trasy…).
+  const cards = buildCards(entries, warsawToday());
 
   return (
     <main className="chat history progress">
@@ -54,49 +54,78 @@ export default async function ProgressPage() {
         </EmptyState>
       )}
 
-      {groups.map((group, i) => {
-        const s = summaries[i];
-        const unit = s.jednostka;
-        const title = `${s.hobby} – ${s.parametr}${unit ? ` (${unit})` : ""}`;
+      {cards.map((card) => {
+        const unit = card.unit;
+        const title = `${card.hobby} – ${card.metric}${unit ? ` (${unit})` : ""}`;
         const week = (w: WeekStats) =>
           w.srednia === null
             ? "brak wpisów"
             : `suma ${w.suma.toLocaleString("pl-PL")} ${unit}, średnia ${w.srednia.toLocaleString("pl-PL")} ${unit}`;
+        const weeks = (s: ProgressSummary) => (
+          <dl>
+            <dt>Ten tydzień</dt>
+            <dd>{week(s.tenTydzien)}</dd>
+            <dt>Poprzedni tydzień</dt>
+            <dd>{week(s.poprzedniTydzien)}</dd>
+            <dt>Łącznie</dt>
+            <dd>{week(s.lacznie)}</dd>
+          </dl>
+        );
+        // Tylko wpisy ogólne (bez elementów) – jak dawniej: jeden wykres na kartę.
+        const split = card.series.length > 1 || Boolean(card.series[0]?.element);
         return (
           <section key={title} className="progress-card">
             <h2>{title}</h2>
-            <dl>
-              <dt>Ten tydzień</dt>
-              <dd>{week(s.tenTydzien)}</dd>
-              <dt>Poprzedni tydzień</dt>
-              <dd>{week(s.poprzedniTydzien)}</dd>
-            </dl>
-            <ProgressChart
-              label={title}
-              unit={unit}
-              points={group.map(({ id, date, value }) => ({ id, date, value }))}
-            />
-            <details>
-              <summary>Wszystkie wpisy ({group.length})</summary>
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Data</th>
-                    <th scope="col">Wynik</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...group].reverse().map((e) => (
-                    <tr key={e.id}>
-                      <td>{dataPl(e.date)}</td>
-                      <td>
-                        {e.value.toLocaleString("pl-PL")} {unit}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </details>
+            {split ? (
+              <>
+                <h3>Razem ({card.series.length} {card.series.length === 1 ? "pozycja" : "pozycje"})</h3>
+                {weeks(card.razem)}
+                {/* Suma wszystkich elementów: np. cały czas na pianinie, niezależnie od utworu. */}
+                <ProgressChart
+                  label={`${title}: razem`}
+                  unit={unit}
+                  points={card.series.flatMap((x) => x.entries).map(({ id, date, value }) => ({ id, date, value }))}
+                />
+              </>
+            ) : (
+              weeks(card.series[0].summary)
+            )}
+            {card.series.map((series) => {
+              const label = series.element || (split ? "ogólnie (bez konkretnego elementu)" : "");
+              const chartLabel = label ? `${title}: ${label}` : title;
+              return (
+                <div key={series.element || "-"} className="progress-series">
+                  {split && <h3>{label}</h3>}
+                  {split && weeks(series.summary)}
+                  <ProgressChart
+                    label={chartLabel}
+                    unit={unit}
+                    points={series.entries.map(({ id, date, value }) => ({ id, date, value }))}
+                  />
+                  <details>
+                    <summary>Wszystkie wpisy ({series.entries.length})</summary>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Data</th>
+                          <th scope="col">Wynik</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[...series.entries].reverse().map((e) => (
+                          <tr key={e.id}>
+                            <td>{dataPl(e.date)}</td>
+                            <td>
+                              {e.value.toLocaleString("pl-PL")} {unit}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </details>
+                </div>
+              );
+            })}
           </section>
         );
       })}

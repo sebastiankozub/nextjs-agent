@@ -267,6 +267,9 @@ create table if not exists public.progress_entries (
   value numeric not null,
   unit text not null default ''
 );
+-- Element hobby, którego dotyczy wynik (utwór, trasa, książka…); '' = wynik ogólny dla całego hobby.
+-- Dzięki temu „sonata 30 min” i „etiuda 40 min” to dwa wpisy i dwa wykresy, a nie jeden zsumowany.
+alter table public.progress_entries add column if not exists item text not null default '';
 create index if not exists progress_entries_user_date on public.progress_entries (user_id, entry_date);
 alter table public.progress_entries enable row level security;
 drop policy if exists "tylko wlasne postepy" on public.progress_entries;
