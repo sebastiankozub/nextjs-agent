@@ -10,6 +10,7 @@ Projekt rozwijany lekcja po lekcji. `CLAUDE.md` tylko importuje ten plik.
 | zaczniesz szukać, gdzie co jest | [docs/techniczne/architektura.md](docs/techniczne/architektura.md) (mapa kodu, czat, narzędzia, RAG) |
 | zmienisz endpoint, zapytanie do bazy, narzędzie agenta, stronę admina | [docs/techniczne/bezpieczenstwo.md](docs/techniczne/bezpieczenstwo.md) – **obowiązkowo** |
 | uruchomisz testy albo skrypt | [docs/techniczne/skrypty-i-testy.md](docs/techniczne/skrypty-i-testy.md) |
+| zrobisz commit/push do `main` albo zmienisz bazę | [docs/techniczne/wdrozenie.md](docs/techniczne/wdrozenie.md) – push do `main` = deploy na produkcję, baza wspólna z produkcją |
 | zmienisz coś, co widzi użytkownik, instalację, zmienne albo bazę | [docs/uzytkownik/](docs/uzytkownik/README.md) – i zaktualizuj odpowiedni plik |
 | użyjesz API AI SDK | `node_modules/ai/docs/` (np. `03-ai-sdk-core/30-embeddings.mdx`); dostawca: `node_modules/@openrouter/ai-sdk-provider/dist/index.d.ts` |
 | użyjesz API Next.js | `node_modules/next/dist/docs/` (Next 16 różni się od starszych, np. `proxy.ts` zamiast `middleware.ts`) |
